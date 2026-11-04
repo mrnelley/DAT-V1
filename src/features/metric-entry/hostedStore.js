@@ -18,7 +18,7 @@ async function directRpc(name, args) {
 }
 const workspace = createWorkspaceSession(directRpc, () => window.dispatchEvent(new Event('compass-workspace-changed')));
 const rpc = (name, args) => workspace.call(name, args);
-window.CompassMetricStore = {
+export const metricStore = {
   session: () => authSession.session(),
   workspaceSession: () => workspace.current(),
   startWorkspace: (userId, allowWrites) => {selectedPosition=null;return workspace.start(userId, allowWrites);},
@@ -79,3 +79,4 @@ window.CompassMetricStore = {
   weekly: week => rpc('compass_weekly_context', week ? { week_date: week } : {}),
   saveWeekly: (payload, finalizing) => rpc('compass_save_weekly', { payload, finalizing }),
 };
+

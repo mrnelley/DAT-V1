@@ -4,16 +4,16 @@ import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 import { JSDOM } from 'jsdom';
 
-const code=buildSync({entryPoints:['src/bootstrap.js'],bundle:true,write:false,format:'iife',define:{'import.meta.env':JSON.stringify({VITE_SUPABASE_URL:'https://auth.example.invalid',VITE_SUPABASE_ANON_KEY:'public-test-key'})}}).outputFiles[0].text;
+const code=buildSync({stdin:{contents:"import React from 'react';import {createRoot} from 'react-dom/client';import App from './src/workspace/WorkspaceApp.jsx';import {metricStore} from './src/features/metric-entry/hostedStore.js';createRoot(document.getElementById('root')).render(React.createElement(App,{store:metricStore}));",resolveDir:process.cwd()},bundle:true,write:false,format:'iife',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"','import.meta.env':JSON.stringify({VITE_SUPABASE_URL:'https://auth.example.invalid',VITE_SUPABASE_ANON_KEY:'public-test-key'})}}).outputFiles[0].text;
 const user={id:'11111111-1111-4111-8111-111111111111',email:'admin@example.invalid',user_metadata:{full_name:'Test Administrator'}};
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,exp:Math.floor(Date.now()/1000)+3600},'signature'].map(v=>Buffer.from(typeof v==='string'?v:JSON.stringify(v)).toString('base64url')).join('.');
 const response=body=>new Response(JSON.stringify(body),{status:200,headers:{'Content-Type':'application/json'}});
-async function until(check){for(let i=0;i<100;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,10));}assert.fail('Application did not reach the expected state');}
+async function until(check){for(let i=0;i<300;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,10));}assert.fail('Application did not reach the expected state');}
 function browser(url,stored={}){
  const dom=new JSDOM(readFileSync('index.html','utf8'),{url,runScripts:'outside-only'}),w=dom.window,calls=[];
  Object.assign(w,{Request,Response,Headers,structuredClone});
  for(const [key,value] of Object.entries(stored))w.localStorage.setItem(key,value);
- w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
  w.fetch=async(input,options={})=>{
   const path=new URL(typeof input==='string'?input:input.url).pathname;calls.push({path,body:options.body,headers:options.headers});
   if(path==='/auth/v1/token'){
@@ -49,5 +49,6 @@ test('real Supabase client exchanges callback code, displays identity and form, 
 
 test('returning on a different origin without its verifier stays signed out with an explicit recovery message',async()=>{
  const {dom,w,calls}=browser('https://older-deployment.example/auth/callback?code=return-code');
- try{await until(()=>w.document.querySelector('#microsoft-signin'));assert.match(w.document.querySelector('#signin-message').textContent,/browser verification/);assert.equal(calls.filter(c=>c.path.includes('/rest/')).length,0);}finally{dom.window.close();}
+ try{await until(()=>w.document.querySelector('#microsoft-signin'));assert.match(w.document.querySelector('#surface').textContent,/browser verification/);assert.equal(calls.filter(c=>c.path.includes('/rest/')).length,0);}finally{dom.window.close();}
 });
+

@@ -1,17 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {JSDOM} from 'jsdom';
-import {mountArchive} from '../src/features/admin/archive.js';
-test('archive offers Q1/Q2 and escaped read-only notes',async()=>{
- const dom=new JSDOM('<section></section>'),root=dom.window.document.querySelector('section'),calls=[];
- await mountArchive(root,{adminArchive:async(period,search)=>{calls.push({period,search});return [{period,content:{title:'<script>unsafe</script>',positionTitles:['Director of HR'],progressNote:'Historical note',reportedFacts:[]}}];}});
- assert.equal(root.querySelectorAll('option').length,2);assert.equal(root.querySelectorAll('textarea,[contenteditable]').length,0);
- assert.equal(root.querySelectorAll('script').length,0);assert.match(root.textContent,/Historical note/);assert.match(root.textContent,/Read-only/);
- const select=root.querySelector('select');select.value='2026-Q2';select.dispatchEvent(new dom.window.Event('change'));await new Promise(r=>setImmediate(r));
- assert.equal(calls.at(-1).period,'2026-Q2');dom.window.close();
+import {mount,until,change} from './react-workspace-helpers.mjs';
+test('React archive offers Q1/Q2 and escapes read-only notes',async()=>{
+ const h=await mount('Archive',{adminArchive:async()=>[{id:'one',period:'2026-Q1',content:{title:'<img src=x onerror=alert(1)>',positionTitles:['Director'],progressNote:'Historical progress',reportedFacts:[{name:'Total',value:2,unit:'units',basis:'Reported'}]}}]});try{await until(()=>h.d.body.textContent.includes('Historical progress'));assert.equal(h.d.querySelectorAll('option').length,2);assert.equal(h.d.querySelector('img'),null);assert.match(h.d.body.textContent,/<img/);assert.match(h.d.body.textContent,/Read-only/);assert.equal(h.d.querySelector('[type="number"]'),null);}finally{h.close();}
 });
-test('archive permission errors do not reveal cached records',async()=>{
- const dom=new JSDOM('<section>Old content</section>'),root=dom.window.document.querySelector('section');
- await mountArchive(root,{adminArchive:async()=>{throw new Error('Admin access required');}});
- assert.match(root.textContent,/Admin access required/);assert.ok(!root.textContent.includes('Old content'));dom.window.close();
+test('archive access errors never retain records from the previous quarter',async()=>{
+ const h=await mount('Archive',{adminArchive:async period=>{if(period==='2026-Q2')throw new Error('Permission denied');return [{id:'one',period,content:{title:'Q1 private record',positionTitles:[]}}];}});try{await until(()=>h.d.body.textContent.includes('Q1 private record'));change(h.w,h.d.querySelector('[name="period"]'),'2026-Q2');await until(()=>h.d.body.textContent.includes('Permission denied'));assert.doesNotMatch(h.d.body.textContent,/Q1 private record/);}finally{h.close();}
 });

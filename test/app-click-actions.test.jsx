@@ -96,7 +96,7 @@ const { CalendarEventProvider } = await import('../src/context/CalendarEventCont
 const { FeatureAccessProvider } = await import('../src/context/FeatureAccessContext.jsx');
 const { NotificationsProvider } = await import('../src/context/NotificationsContext.jsx');
 const { OperatingDataProvider } = await import('../src/context/OperatingDataContext.jsx');
-const { ReportingPeriodProvider } = await import('../src/context/ReportingPeriodContext.jsx');
+const { ReportingPeriodProvider, useReportingPeriod } = await import('../src/context/ReportingPeriodContext.jsx');
 const { default: theme } = await import('../src/theme/index.js');
 const { default: CompanyDashboardOverview } = await import('../src/components/dashboard/CompanyDashboardOverview.jsx');
 const { default: CurrentWeekPrioritiesSection } = await import('../src/components/dashboard/CurrentWeekPrioritiesSection.jsx');
@@ -211,7 +211,13 @@ const resetDocumentState = () => {
   Array.from(document.body.children).forEach((node) => node.removeAttribute('aria-hidden'));
 };
 
-const renderWithProviders = (ui, path = '/', userId = 'u1', operatingData = null) => {
+const FixturePeriod = ({ periodId }) => {
+  const { setSelectedPeriodId } = useReportingPeriod();
+  React.useLayoutEffect(() => { if (periodId) setSelectedPeriodId(periodId); }, [periodId]);
+  return null;
+};
+
+const renderWithProviders = (ui, path = '/', userId = 'u1', operatingData = null, periodId = null) => {
   cleanup();
   resetDocumentState();
   window.localStorage.clear();
@@ -228,7 +234,7 @@ const renderWithProviders = (ui, path = '/', userId = 'u1', operatingData = null
         <CssBaseline />
         <MemoryRouter initialEntries={[path]}>
           <AuthProvider>
-            <ReportingPeriodProvider>
+            <ReportingPeriodProvider><FixturePeriod periodId={periodId} />
               <ActionFeedbackProvider>
                 <FeatureAccessProvider>
                   <NotificationsProvider>
@@ -831,7 +837,7 @@ describe('clickable user actions', () => {
     });
     const { user } = renderWithProviders(<PrioritiesPage />, '/priorities', 'u1', {
       enterprisePriorities: [q2Priority, q3Priority],
-    });
+    }, '2026-Q3');
 
     expect(await screen.findByText('Q3 active priority')).to.exist;
     expect(screen.queryByText('Q2 closeout priority')).to.equal(null);
@@ -844,7 +850,7 @@ describe('clickable user actions', () => {
   });
 
   it('creates an Enterprise Priority from owned Key Objectives and rolls up its signal', async () => {
-    const { user } = renderWithProviders(<StrategicPlanSection />, '/metrics', 'u1');
+    const { user } = renderWithProviders(<StrategicPlanSection />, '/metrics', 'u1', null, '2026-Q3');
 
     await user.click((await screen.findAllByRole('button', { name: /open .* q3 2026 roadmap/i }))[0]);
     await user.click(await screen.findByRole('button', { name: /add Enterprise Priority/i }));
@@ -965,6 +971,7 @@ describe('clickable user actions', () => {
         onMetricClick={() => {}}
       />,
       '/dashboard/organization',
+      'u1', null, '2026-Q3',
     );
 
     expect(await screen.findByText(/executive quarter pulse/i)).to.exist;
@@ -1013,6 +1020,7 @@ describe('clickable user actions', () => {
       '/dashboard/organization',
       'u1',
       { enterprisePriorities: [priority] },
+      '2026-Q3',
     );
 
     expect(await screen.findByText('Canonical Enterprise Priority')).to.exist;
@@ -1330,4 +1338,5 @@ describe('clickable user actions', () => {
     });
   });
 });
+
 

@@ -1,0 +1,60 @@
+.react-workspace{font-family:var(--hdc-body-font);color:var(--hdc-indigo);min-height:100vh}
+.react-workspace .workspace-panel{padding:24px;margin:20px 0;border-color:var(--hdc-line);background:var(--hdc-white);border-radius:12px;color:var(--hdc-indigo)}
+.workspace-panel p{line-height:1.7;margin:10px 0}
+.workspace-form,.workspace-fieldset{display:grid;gap:20px;min-width:0}
+.workspace-fieldset{padding:0;border:0;margin:0}
+.workspace-form fieldset:not(.MuiOutlinedInput-notchedOutline){border-color:var(--hdc-line);border-radius:8px}
+.workspace-form legend,.workspace-fieldset legend{font-family:var(--hdc-heading-font);font-weight:600;margin-bottom:12px}
+.workspace-actions,.workspace-choices{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.workspace-choices .MuiButton-root{min-height:44px}
+.main-navigation{padding:8px;border:1px solid var(--hdc-line);border-radius:12px;background:var(--hdc-white)}
+.react-workspace .MuiButton-root{font-family:var(--hdc-heading-font);font-weight:600}
+.react-workspace .MuiButton-outlined{color:var(--hdc-indigo);border-color:var(--hdc-line)}
+.react-workspace .MuiButton-containedPrimary{background:var(--hdc-indigo);color:var(--hdc-white)}
+.react-workspace .MuiButton-root:focus-visible{outline:3px solid var(--hdc-grass);outline-offset:2px}
+.react-workspace .MuiTextField-root{min-width:0}
+.react-workspace .MuiInputBase-root,.react-workspace .MuiInputLabel-root{font-family:var(--hdc-heading-font);color:var(--hdc-indigo)}
+.react-workspace .MuiInputBase-root{background:var(--hdc-white)}
+.react-workspace .MuiInputBase-input{font:inherit;box-sizing:content-box;border:0;border-radius:0;width:100%;min-width:0}
+.react-workspace .MuiOutlinedInput-input{padding:12px 14px}
+.react-workspace .MuiInputBase-inputMultiline{padding:0}
+.react-workspace .MuiOutlinedInput-notchedOutline{border:1px solid var(--hdc-line)}
+.react-workspace .MuiInputBase-input:focus{outline:none}
+.react-workspace .MuiFormControlLabel-root{margin-left:0}
+.react-workspace .MuiAlert-root{margin:12px 0;overflow-wrap:anywhere;font-family:var(--hdc-heading-font)}
+.react-workspace .MuiCheckbox-root,.react-workspace .MuiRadio-root{color:var(--hdc-indigo)}
+.react-workspace .hero{gap:24px;align-items:center}
+.react-workspace .hero .MuiFormLabel-root{color:var(--hdc-white)}
+.react-workspace .hero .MuiInputLabel-root{background:var(--hdc-indigo);padding:0 5px;border-radius:3px}
+.react-workspace .hero .health-signal{color:var(--hdc-white)}
+.react-workspace .card-head{display:flex;width:100%;justify-content:space-between;gap:16px;text-align:left;padding:22px 24px 17px}
+.react-workspace .metric{display:grid;grid-template-columns:minmax(210px,1.5fr) 135px minmax(150px,1fr) 12px;align-items:center;gap:22px;width:100%;text-align:left;padding:15px 8px;border-top:1px solid var(--hdc-line)}
+.react-workspace .annual .metric{grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:10px}
+.react-workspace .metric>span:empty{display:none}
+.react-workspace .metric:hover{background:var(--hdc-sky-tint)}
+.react-workspace .badge.watch{color:var(--hdc-indigo);border-color:var(--hdc-sunshine);background:var(--hdc-sand-tint)}
+.react-workspace .badge.risk{color:var(--hdc-brick-ink);border-color:var(--hdc-brick)}
+.react-workspace .badge{font-family:var(--hdc-heading-font);height:auto;min-height:28px;white-space:normal}
+.react-workspace .badge .MuiChip-label{white-space:normal;padding:2px 8px}
+.react-workspace .account>.MuiFormControl-root{width:210px}
+.react-workspace .account{gap:12px}
+.react-workspace .profile-link{color:var(--hdc-indigo);text-transform:none}
+.react-workspace .profile-link strong,.react-workspace .profile-link small{display:block}
+.react-workspace .workspace-filter{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.workspace-filter>.MuiFormControl-root{flex:1;min-width:180px}
+.react-workspace .admin-grid{margin:20px 0}
+.react-workspace .admin-grid>.MuiButton-root{justify-content:flex-start;text-align:left;display:block;padding:18px}
+.workspace-priority-editor{border-top:1px solid var(--hdc-line);padding-top:24px;margin-top:20px}
+.react-workspace .weekly-controls{align-items:center;margin-bottom:20px}
+.react-workspace .weekly-controls>.MuiFormControl-root{max-width:280px}
+.react-workspace .week-picker{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;max-width:100%}
+.react-workspace .week-picker>.MuiFormControl-root{width:190px;min-width:0;flex:1}
+.react-workspace .week-picker>.MuiButton-root{min-width:40px;padding:8px}
+.react-workspace .board-filterbar{gap:18px;align-items:center;margin:24px 0}
+.react-workspace .board-summary{margin-top:20px}
+.scorecard-drawer .drawer-top,.scorecard-drawer .drawer-body{font-family:var(--hdc-body-font);color:var(--hdc-indigo)}
+.react-workspace #microsoft-signin{width:100%;padding:16px;gap:12px;justify-content:center}
+@media(max-width:600px){.react-workspace .workspace-panel{padding:18px}.workspace-filter{flex-direction:column;align-items:stretch}.workspace-filter>.MuiFormControl-root{width:100%}.main-navigation .MuiButton-root{flex:1 1 140px}.react-workspace .weekly-controls>.MuiFormControl-root{max-width:none;flex:1;min-width:160px}.react-workspace .board-filterbar{display:grid;grid-template-columns:1fr}.react-workspace .account>.MuiFormControl-root{width:100%}.react-workspace .workspace-choices{gap:8px}.react-workspace .hero{align-items:stretch}}
+@media(prefers-reduced-motion:reduce){.react-workspace *, .scorecard-drawer{animation:none!important;transition:none!important}}
+@media print{.main-navigation,.workspace-choices,.account{display:none!important}}
+@media(max-width:800px){.react-workspace .metric{grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:10px}.react-workspace .metric>span:nth-child(3){grid-column:1/-1}.react-workspace .card-head{padding:18px 16px;flex-wrap:wrap}}
