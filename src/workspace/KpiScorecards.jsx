@@ -23,7 +23,7 @@ export function KpiChart({ metric, series }) {
           ? <rect x={x(i) - 10} y={Math.min(y(0), y(p.value))} width="20" height={Math.max(1, Math.abs(y(0) - y(p.value)))} fill="currentColor"><title>{p.period}: {formatKpi(p.value, metric.unit)}</title></rect>
           : <><circle cx={x(i)} cy={y(p.value)} r="4" fill="currentColor"><title>{p.period}: {formatKpi(p.value, metric.unit)}</title></circle>{i > 0 && series[i - 1].value != null && series[i - 1].methodId === p.methodId && <line x1={x(i - 1)} x2={x(i)} y1={y(series[i - 1].value)} y2={y(p.value)} stroke="currentColor" strokeWidth="2" />}</>)}</g>)}
       </svg>)}
-    <details><summary>Monthly values</summary><table><thead><tr><th>Month</th><th>Result</th><th>Rules</th><th>Target</th></tr></thead><tbody>{series.map(p => <tr key={p.period}><td>{p.period}</td><td>{p.state === "not_started" ? "Not tracking yet" : formatKpi(p.value, p.unit || metric.unit)}</td><td>{p.version ? "Version " + p.version : "—"}</td><td>{p.target?.value == null ? "—" : formatKpi(p.target.value,p.unit||metric.unit)}</td></tr>)}</tbody></table></details>
+    <details><summary>Monthly values</summary><table><thead><tr><th>Month</th><th>Result</th><th>Last updated</th><th>Rules</th><th>Target</th></tr></thead><tbody>{series.map(p => <tr key={p.period}><td>{p.period}</td><td>{p.state === "not_started" ? "Not tracking yet" : formatKpi(p.value, p.unit || metric.unit)}</td><td>{p.baseline ? "Opening assumption" : p.observedOn || "—"}{p.carried ? " · latest available" : ""}</td><td>{p.version ? "Version " + p.version : "—"}</td><td>{p.target?.value == null ? "—" : formatKpi(p.target.value,p.unit||metric.unit)}</td></tr>)}</tbody></table></details>
   </div>;
 }
 export function KpiCard({ metric, observations, month, leadershipPriorities, leadership = false, relationships = [], allMetrics = [], workContributions = [] }) {
@@ -34,6 +34,8 @@ export function KpiCard({ metric, observations, month, leadershipPriorities, lea
   return <Panel className="kpi-card"><div className="kpi-card-heading"><h3>{metric.name}</h3><Status value={progressStatus(value, metric.target)} /></div>
     <p>{metric.scope === 'enterprise' ? 'Enterprise KPI' : 'Department KPI'} · Owners: {(metric.ownerDepartments || []).join(', ') || 'Not assigned'}</p>
     <strong className="kpi-current">{formatKpi(value, metric.unit)}</strong>
+    {series.at(-1)?.baseline ? <p>Assumed opening balance · {metric.baseline?.date}. No reported update yet.</p> : series.at(-1)?.observedOn && <p>Last reported {series.at(-1).observedOn}{series.at(-1).carried ? ' · latest available update' : ''}</p>}
+    {metric.baseline && value!=null && !series.at(-1)?.baseline && <p>{value<=metric.baseline.value ? 'Reduction' : 'Increase'} from {formatKpi(metric.baseline.value,metric.unit)} opening assumption: {formatKpi(Math.abs(metric.baseline.value-value),metric.unit)}.</p>}
     {metric.target && <p>Target: {{gte: 'At least', gt: 'Greater than', lte: 'At most', lt: 'Less than'}[metric.target.operator]} {formatKpi(metric.target.value, metric.unit)}</p>}
     <KpiChart metric={metric} series={series} />
     {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p><p>The result above includes all departments.</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}

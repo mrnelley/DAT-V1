@@ -37,7 +37,7 @@ export function methodDescription(config) {
   const type = config.formula || 'reported', labels = config.inputLabels || {}, defaults = formulas[type]?.defaults || ['Result'];
   const a = labels.numerator || defaults[0], b = labels.denominator || defaults[1];
   const equation = type === 'reported' ? (labels.value || 'Reported result') : type === 'percentage' ? `${a} ÷ ${b} × 100` : type === 'ratio' ? `${a} ÷ ${b}` : type === 'difference' ? `${a} − ${b}` : `(${a} − ${b}) ÷ |${b}| × 100`;
-  return `${equation}. ${aggregations[config.aggregation] || ''}.`;
+  return config.reportingMode==='snapshot' ? equation + '. Latest reported value; the original reporting date stays visible between updates.' : `${equation}. ${aggregations[config.aggregation] || ''}.`;
 }
 export function compatibleAggregations(formula, unit) {
   return Object.entries(aggregations).filter(([key]) => {
