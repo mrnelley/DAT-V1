@@ -36,7 +36,7 @@ export function KpiCard({ metric, observations, month, leadershipPriorities, lea
     <strong className="kpi-current">{formatKpi(value, metric.unit)}</strong>
     {metric.target && <p>Target: {{gte: 'At least', gt: 'Greater than', lte: 'At most', lt: 'Less than'}[metric.target.operator]} {formatKpi(metric.target.value, metric.unit)}</p>}
     <KpiChart metric={metric} series={series} />
-    {leadership && <div className="leadership-contribution"><h4>ELT contribution</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p><p>The result above includes all departments.</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
+    {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p><p>The result above includes all departments.</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
     <details><summary>{leadership ? 'ELT evidence' : 'Results and supporting work'} ({(leadership ? elt : entries).length})</summary>{(leadership ? elt : entries).map(e => <article key={e.id}><p><strong>{e.kind === 'support' ? 'Supporting work' : formatKpi(e.value, metric.unit)}</strong> · {e.observedOn} · {e.department}</p><p>{e.description}</p><small>{e.contributor}</small></article>)}</details>
     {!!directWork.length && <details><summary>Weekly priorities and action plans ({directWork.length})</summary>{directWork.map((w,i)=><article key={i}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>)}</details>}
     {!!relationships.length && <ConnectedWork metric={metric} relationships={relationships} metrics={allMetrics} work={workContributions} observations={observations} month={month} leadership={leadership}/>}
@@ -59,7 +59,7 @@ export default function KpiScorecards({ kind }) {
   const { store } = useWorkspace(), [month, setMonth] = useState(monthNow), [department, setDepartment] = useState(''), [region, setRegion] = useState('');
   const resource = useResource(() => store.scorecards(month), [store, month]);
   const leadership = kind === 'leadership', strategic = kind === 'strategic';
-  return <><Hero title={leadership ? 'ELT contributions to goals' : strategic ? '2030 Plan Scorecard' : 'Annual Scorecard'}>{leadership ? 'Leadership commitments, supporting work and reported results.' : 'Progress over time, connected to our strategy.'}</Hero>
+  return <><Hero title={leadership ? 'ELT' : strategic ? '2030 Plan Scorecard' : 'Annual Scorecard'}>{leadership ? 'Leadership commitments, supporting work and reported results.' : 'Progress over time, connected to our strategy.'}</Hero>
     <Field label="Reporting month" id="report-month" type="month" value={month} onChange={e => { if (e.target.value) setMonth(e.target.value); }} />
     <ResourceState resource={resource}>{data => {
       const observations = (data.observations || []).filter(e => !region || e.regionId === region);

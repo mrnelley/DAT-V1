@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Autocomplete, TextField, createFilterOptions } from '@mui/material';
 import { useOperation, useResource, useUnsaved, useWorkspace, navigation, roleLabels } from './hooks.js';
 import { Action, Check, Field, Notice, Panel, ResourceState } from './ui.jsx';
 export const positionFeatures = [...navigation.filter(([key]) => key !== 'admin'), ['myDashboard', 'Profile and working dashboard (off by default)']];
@@ -32,9 +33,28 @@ export function MetricGovernance({ roster }) {
     const metric = data.metrics.find(m => m.id === selected) || data.metrics[0];
     if (!metric) return <Notice>No metric definitions available.</Notice>;
     const dep = department;
-    return <><h3>Metric governance</h3><p>Grant additional contributing departments to leadership positions. KPI ownership is managed in KPI planning.</p><div className="workspace-form"><Field id="governance-metric" label="Measure" value={metric.id} onChange={e => { if (canNavigate()) setSelected(e.target.value); }}>{data.metrics.map(m => <option key={m.id} value={m.id}>{m.name} · {m.department || m.tracking_area}</option>)}</Field><Field id="governance-department" label="Reporting department" value={dep}  onChange={e => { if (canNavigate()) setDepartment(e.target.value); }}>{roster.departments.map(d => <option key={d}>{d}</option>)}</Field></div><GrantEditor key={`${metric.id}:${dep}:${metric.governance_revision}`} data={data} metric={metric} department={dep} reload={resource.reload} /></>;
+    return <><h3>Metric governance</h3><p>Grant additional contributing departments to leadership positions. KPI ownership is managed in KPI planning.</p><div className="workspace-form"><GovernanceMeasurePicker metrics={data.metrics} metric={metric} onSelect={id => { if (!canNavigate()) return false; setSelected(id); return true; }} /><Field id="governance-department" label="Reporting department" value={dep}  onChange={e => { if (canNavigate()) setDepartment(e.target.value); }}>{roster.departments.map(d => <option key={d}>{d}</option>)}</Field></div><GrantEditor key={`${metric.id}:${dep}:${metric.governance_revision}`} data={data} metric={metric} department={dep} reload={resource.reload} /></>;
   }}</ResourceState>;
 }
+
+const measureDepartment = metric => metric.department?.trim() || 'Enterprise / cross-department';
+const filterMeasures = createFilterOptions({ stringify: metric => metric.name + ' ' + measureDepartment(metric) });
+function GovernanceMeasurePicker({ metrics, metric, onSelect }) {
+  const [input, setInput] = useState(metric.name);
+  useEffect(() => { setInput(metric.name); }, [metric.id, metric.name]);
+  const options = [...metrics].sort((a,b) => measureDepartment(a).localeCompare(measureDepartment(b)) || a.name.localeCompare(b.name));
+  return <Autocomplete id="governance-metric" fullWidth size="small" disableClearable selectOnFocus openOnFocus
+    options={options} groupBy={measureDepartment} filterOptions={filterMeasures}
+    getOptionLabel={option => option.name} isOptionEqualToValue={(a,b) => a.id === b.id}
+    value={metric} inputValue={input} onInputChange={(_,value) => setInput(value)}
+    onChange={(_,next) => { if (next && onSelect(next.id)) setInput(next.name); else setInput(metric.name); }}
+    noOptionsText="No measures match. Try a measure name or department."
+    ListboxProps={{ style: { maxHeight:'40vh' } }}
+    renderOption={(props,option) => <li {...props} key={option.id} style={{whiteSpace:'normal',overflowWrap:'anywhere',minHeight:44}}>{option.name}</li>}
+    renderInput={params => <TextField {...params} label="Measure" placeholder="Search measures or departments" helperText={'Selected: ' + metric.name + ' · ' + measureDepartment(metric) + '. Type a name or department to narrow the list.'} InputLabelProps={{shrink:true}} />}
+  />;
+}
+
 function GrantEditor({ data, metric, department, reload }) {
   const { store } = useWorkspace(), op = useOperation({ target: '#governance-form' });
   const [grants, setGrants] = useState(() => Object.fromEntries(data.grants.filter(g => g.metric_id === metric.id && g.department === department).map(g => [g.position_id, !!g.can_write]))), [dirty, setDirty] = useState(false), [committed, setCommitted] = useState(false);
