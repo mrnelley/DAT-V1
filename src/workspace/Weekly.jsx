@@ -82,6 +82,10 @@ export default function Weekly() {
   </div>;
 }
 function PriorityEditor({ entry, index, data, position, disabled, onChange, remove }) {
+  const [kpiSearch, setKpiSearch] = useState('');
+  const chosenKpis = entry.kpiIds || [];
+  const kpis = data.kpis || [];
+  const visibleKpis = kpis.filter(kpi => chosenKpis.includes(kpi.id) || (kpi.name+' '+kpi.scope).toLowerCase().includes(kpiSearch.trim().toLowerCase()));
   const text = (key, label, multiline = false, type = 'text') => <Field required={['title','desiredResult','due'].includes(key)} label={label} type={type} multiline={multiline} value={entry[key] || ''} inputProps={{ maxLength: multiline ? 2000 : 250, 'data-entry': index, 'data-field': key }} onChange={e => onChange({ [key]: e.target.value })} />;
   const type = typeOf(entry), rows = (data.departmentalObjectives || []).filter(o => o.active !== false || o.id === entry.departmentPriorityId);
   const departments = [...new Set(rows.map(o => o.department))].sort((a, b) => a === position.department ? -1 : b === position.department ? 1 : a.localeCompare(b));
@@ -117,7 +121,11 @@ function PriorityEditor({ entry, index, data, position, disabled, onChange, remo
       ])}
     </Field>}
     {text('projectReference', 'Project or workplan reference (optional)')}{text('due', 'Due date', false, 'date')}<Field label="Progress" value={entry.status} onChange={e => onChange({ status: e.target.value })}>{[['good', 'On track'], ['watch', 'Watch'], ['risk', 'Off track']].map(([key, label]) => <option key={key} value={key}>{label}</option>)}</Field>{text('support', 'Support or risk', true)}
-    <fieldset><legend>KPIs affected by this priority</legend>{(data.kpis || []).map(k => <Check key={k.id} label={k.name + " · " + k.scope} checked={(entry.kpiIds || []).includes(k.id)} onChange={checked => onChange({kpiIds:checked ? [...(entry.kpiIds || []),k.id] : (entry.kpiIds || []).filter(id => id !== k.id)})} />)}{!data.kpis?.length && <p>No KPIs planned for this year. Ask an administrator to connect KPIs to annual objectives.</p>}</fieldset>
+    <fieldset><legend>KPIs affected by this priority</legend>
+      {kpis.length > 10 && <Field label="Find affected KPIs" type="search" value={kpiSearch} onChange={event => setKpiSearch(event.target.value)} />}
+      <div className={kpis.length > 10 ? 'weekly-kpi-options' : undefined}>{visibleKpis.map(kpi => <Check key={kpi.id} label={kpi.name + ' · ' + kpi.scope} checked={chosenKpis.includes(kpi.id)} onChange={checked => onChange({kpiIds:checked ? [...chosenKpis,kpi.id] : chosenKpis.filter(id => id !== kpi.id)})} />)}</div>
+      {!kpis.length ? <p>No KPIs planned for this year. Ask an administrator to connect KPIs to annual objectives.</p> : !visibleKpis.length && <p>No KPIs match that search.</p>}
+    </fieldset>
     <h4>Action items</h4>{entry.tasks.map((task, taskIndex) => { const change = (key, value) => onChange({ tasks: entry.tasks.map((t, i) => i === taskIndex ? { ...t, [key]: value } : t) }); return <Panel key={task.id} className="workspace-form"><Field label="Action item" value={task.title} inputProps={{ maxLength: 250, 'data-entry': index, 'data-task': taskIndex, 'data-field': 'title' }} onChange={e => change('title', e.target.value)} /><Field label="Responsible position" value={task.owner} onChange={e => change('owner', e.target.value)}>{data.actionPositions.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</Field><Field label="Due date" type="date" value={task.due} onChange={e => change('due', e.target.value)} /><Field label="Status" value={task.status} onChange={e => change('status', e.target.value)}>{['open', 'in_progress', 'complete', 'blocked', 'cancelled'].map(status => <option key={status} value={status}>{actionLabel(status)}</option>)}</Field><Action data-remove-task={taskIndex} onClick={() => onChange({ tasks: entry.tasks.filter((_, i) => i !== taskIndex) })}>Remove action item</Action></Panel>; })}
     <Action data-add-task={index} onClick={() => onChange({ tasks: [...entry.tasks, { id: crypto.randomUUID(), title: '', owner: data.actionPositions.find(p => p.title === data.positionTitle)?.id || data.actionPositions[0]?.id || '', due: addDays(data.week, 4), status: 'open' }] })}>Add action item</Action>
   </div></section>;

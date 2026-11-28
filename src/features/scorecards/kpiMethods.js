@@ -1,3 +1,7 @@
+export function annualTargetAt(metric, month, fallback) {
+  const latest = (metric.annualTargets || []).filter(t => t.effectiveMonth.slice(0,4) === month.slice(0,4) && t.effectiveMonth.slice(0,7) <= month).at(-1);
+  return latest ? latest.target : fallback;
+}
 export const formulas = {
   reported: { label: 'Use the reported number', inputs: ['value'], defaults: ['Reported result'], equation: 'Reported result' },
   percentage: { label: 'Percentage', inputs: ['numerator', 'denominator'], defaults: ['Participating or successful count', 'Eligible total'], equation: 'A ÷ B × 100' },
@@ -27,11 +31,11 @@ export function methodAt(metric, date) {
   return (metric.methods || []).filter(m => m.state === 'published' && m.effective_from <= date).sort((a, b) => a.effective_from.localeCompare(b.effective_from) || a.version - b.version).at(-1);
 }
 export function metricForMonth(metric, month) {
-  if (!metric.methods) return metric;
+  if (!metric.methods) return { ...metric, target: annualTargetAt(metric, month, metric.target) };
   const method = methodAt(metric, month + '-31');
   if (!method) return { ...metric, planned: false, method: null };
   const config = method.configuration;
-  return { ...metric, ...config, id: metric.id, methods: metric.methods, department: config.relatedDepartment, method, planned: config.year === Number(month.slice(0,4)) && !!config.annualObjectiveId, target: config.target || null };
+  return { ...metric, ...config, id: metric.id, methods: metric.methods, department: config.relatedDepartment, method, planned: config.year === Number(month.slice(0,4)) && !!config.annualObjectiveId, target: annualTargetAt(metric, month, config.target || null) };
 }
 export function methodDescription(config) {
   const type = config.formula || 'reported', labels = config.inputLabels || {}, defaults = formulas[type]?.defaults || ['Result'];

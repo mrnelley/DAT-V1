@@ -71,6 +71,7 @@ export const metricStore = {
   assignProperty: payload => rpc('compass_admin_assign_property', {payload}),
   targets: year => rpc('compass_scorecard_targets',{target_year:year}),
   saveTarget: payload => rpc('compass_set_scorecard_target',{payload}),
+  saveAnnualTarget: payload => rpc('compass_admin_save_annual_target',{payload}),
   members: () => rpc('compass_admin_members'),
   saveMember: payload => rpc('compass_set_metric_member', { payload }),
   adminWorkspace: () => rpc('compass_admin_workspace'),

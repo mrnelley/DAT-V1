@@ -1,12 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mount, until, change, click, submit, button, weeklyFixture, tick } from './react-workspace-helpers.mjs';
+import { monthNow } from '../src/workspace/hooks.js';
 
 const field = (d, label) => {
   const node = [...d.querySelectorAll('label')].find(n => n.textContent.replace(/\s*\*$/, '') === label);
   return node && d.getElementById(node.htmlFor);
 };
 const catalog = () => ({ year: 2026, departments: ['Finance', 'Fundraising'], metrics: [], strategicObjectives: [{ id: 'strategy', title: 'Financial resilience', pillar_id: 'growth' }], strategicMeasures: [{ id: 'outcome', title: 'Days cash on hand', pillar_id: 'growth' }], annualObjectives: [{ id: 'annual', title: 'Build operating reserves', strategic_objective_id: 'strategy', strategic_measure_id: 'outcome', year: 2026 }] });
+
+test('annual scorecard records an update and edits its target without leaving the card', async () => {
+  const month = monthNow();
+  const year = Number(month.slice(0,4));
+  const configuration = { name:'Days cash', unit:'days', formula:'reported', reportingMode:'snapshot', aggregation:'latest', ownerDepartments:['Finance'], year, annualObjectiveId:'annual', startsOn:month+'-01', inputLabels:{value:'Days cash reported'} };
+  const metric = { id:'cash', name:'Days cash', planned:true, methods:[{id:'method',version:1,state:'published',effective_from:month+'-01',configuration}] };
+  const data = {...catalog(),year,metrics:[metric],observations:[]};
+  const context = {departments:['Finance'],metricDefinitions:[metric],contributionCategories:[],metricPermissions:[{metricId:'cash',department:'Finance',canWrite:true}]};
+  let savedProgress, savedTarget;
+  const h = await mount('KpiScorecards', {
+    scorecards:async()=>structuredClone(data), context:async()=>context,
+    save:async p=>{savedProgress=p;data.observations.push({...p,kind:'result',methodVersionId:'method'});},
+    saveAnnualTarget:async p=>{savedTarget=p;metric.annualTargets=[{effectiveMonth:p.effectiveMonth,revision:1,target:{operator:p.operator,value:p.value}}];},
+  },{kind:'annual',access:{admin:true,metrics:true}});
+  try {
+    await until(()=>button(h.d,'Record progress'));
+    click(h.w,button(h.d,'Record progress'));
+    const form=h.d.querySelector('#scorecard-progress-form');
+    assert.equal(form.querySelector('[name="metric"]'),null);
+    assert.equal(form.querySelector('[name="period"]'),null);
+    change(h.w,form.querySelector('[name="value"]'),'120');
+    submit(h.w,form);
+    await until(()=>h.d.querySelector('.kpi-current')?.textContent==='120 days' && !h.d.querySelector('#scorecard-progress-form'));
+    assert.equal(savedProgress.metricId,'cash');
+    assert.equal(savedProgress.period,month);
+    click(h.w,button(h.d,'Set target'));
+    const target=h.d.querySelector('#annual-target-form');
+    change(h.w,target.querySelector('[name="annualTarget"]'),'130');
+    submit(h.w,target);
+    await until(()=>button(h.d,'Change target'));
+    assert.equal(savedTarget.effectiveMonth,month+'-01');
+    assert.match(h.d.querySelector('.kpi-card').textContent,/Target: At least 130 days/);
+  } finally { h.close(); }
+});
 
 test('KPI planning publishes named inputs, ownership and annual alignment with locked rules', async () => {
   const data = catalog(); let saved;
