@@ -2,12 +2,46 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mount,until,change,click,submit,button,basicStore,rosterFixture,tick} from './react-workspace-helpers.mjs';
 const data=()=>({metrics:[{id:'cash',name:'Days cash',scope:'enterprise',ownerDepartments:['Finance'],planned:true,annualObjectiveId:'goal',aggregation:'latest',visualization:'line',unit:'days',target:{operator:'gte',value:100}}],annualObjectives:[{id:'goal',year:2026,title:'Build resilience',strategic_objective_id:'strategy'}],strategicObjectives:[{id:'strategy',title:'Long-term financial strength'}],departments:['Finance'],observations:[{id:'result',metricId:'cash',period:'2026-09',observedOn:'2026-09-18',value:325,kind:'result',department:'Finance',description:'Bank balances'}]});
-test('annual scorecard shows planned KPIs and their strategic connection',async()=>{
- const h=await mount('App',basicStore({scorecards:async()=>data()}),{},'#annual');try{await until(()=>h.d.querySelectorAll('.kpi-card').length===1);change(h.w,h.d.querySelector('#report-month'),'2026-09');await until(()=>h.d.querySelector('.kpi-current')?.textContent==='325 days');assert.match(h.d.body.textContent,/Build resilience/);assert.match(h.d.body.textContent,/Long-term financial strength/);assert.match(h.d.body.textContent,/Owners: Finance/);assert.ok(h.d.querySelector('svg[role="img"]'));assert.match(h.d.body.textContent,/Bank balances/);}finally{h.close();}
+test('annual scorecard restores ten domains and opens KPI records from the card',async()=>{
+ const h=await mount('App',basicStore({scorecards:async()=>data()}),{},'#annual');
+ try{
+  await until(()=>h.d.querySelectorAll('.scorecard-group').length===10);
+  assert.equal(h.d.querySelectorAll('.health-signal').length,10);
+  assert.equal(h.d.querySelector('.scorecard-drawer'),null);
+  change(h.w,h.d.querySelector('#report-month'),'2026-09');
+  await until(()=>h.d.querySelector('[data-measure="cash"] .kpi-current')?.textContent==='325 days');
+  assert.doesNotMatch(h.d.body.textContent,/Bank balances/);
+  h.d.querySelector('details.learn-card').open=true;
+  click(h.w,h.d.querySelector('[data-measure="cash"]'));
+  await until(()=>h.d.querySelector('.scorecard-drawer'));
+  const drawer=h.d.querySelector('.scorecard-drawer');
+  assert.match(drawer.textContent,/Build resilience/);assert.match(drawer.textContent,/Long-term financial strength/);
+  assert.match(drawer.textContent,/Owners: Finance/);assert.match(drawer.textContent,/Bank balances/);
+  assert.ok(drawer.querySelector('svg[role="img"]'));
+ }finally{h.close();}
+});
+test('2030 restores the original strategy groups and exposes related records without ownership',async()=>{
+ const fixture=data();
+ fixture.metrics[0].id='finance-1';fixture.observations[0].metricId='finance-1';fixture.annualObjectives[0].strategic_measure_id='strategic-metric-10';
+ const h=await mount('App',basicStore({scorecards:async()=>fixture}),{},'#strategic');
+ try{
+  await until(()=>h.d.querySelectorAll('.scorecard-group').length===5);
+  assert.equal(h.d.querySelectorAll('.health-signal').length,5);
+  assert.equal(h.d.querySelectorAll('[data-measure]').length,19);
+  change(h.w,h.d.querySelector('#report-month'),'2026-09');
+  await until(()=>h.d.querySelector('[data-measure="strategic-metric-10"].good'));
+  click(h.w,h.d.querySelector('[data-measure="strategic-metric-10"]'));
+  await until(()=>h.d.querySelector('.scorecard-drawer'));
+  const drawer=h.d.querySelector('.scorecard-drawer');
+  assert.match(drawer.textContent,/Linked annual goals and KPIs/);
+  assert.match(drawer.textContent,/Bank balances/);assert.doesNotMatch(h.d.body.textContent,/Owners:/);
+  click(h.w,drawer.querySelector('.linked'));
+  assert.match(drawer.textContent,/How this KPI is measured/);assert.doesNotMatch(drawer.textContent,/Owners:/);
+ }finally{h.close();}
 });
 test('React view-as updates navigation, restores Admin and never requests another login',async()=>{
  let selected=null,h;const roster=rosterFixture();h=await mount('App',basicStore({members:async()=>roster,workspaceSession:()=>selected,access:async()=>selected?{positionTitle:'Director',metrics:true,weekly:false,admin:false,features:{annual:false}}:{positionTitle:'Manager',metrics:true,weekly:true,admin:true},startWorkspace:async()=>{selected={name:'Director Name',email:'director@example.invalid',positionTitle:'Director',allowWrites:false};h.w.dispatchEvent(new h.w.Event('compass-workspace-changed'));},endWorkspace:async()=>{selected=null;h.w.dispatchEvent(new h.w.Event('compass-workspace-changed'));}}),{},'#admin');try{
- await until(()=>h.d.querySelector('#admin-user'));change(h.w,h.d.querySelector('#admin-user'),'admin');click(h.w,h.d.querySelector('#open-workspace'));await until(()=>h.d.body.textContent.includes('No KPIs are planned'));assert.match(h.d.querySelector('.account strong').textContent,/Director Name/);assert.equal(h.d.querySelector('[data-surface="admin"]'),null);assert.equal(h.d.querySelector('[data-surface="annual"]'),null);assert.match(h.d.querySelector('.workspace-banner').textContent,/View only/);click(h.w,button(h.d,'Return to my Admin workspace'));await until(()=>h.d.querySelector('#admin-user'));assert.equal(h.d.querySelector('#microsoft-signin'),null);
+ await until(()=>h.d.querySelector('#admin-user'));change(h.w,h.d.querySelector('#admin-user'),'admin');click(h.w,h.d.querySelector('#open-workspace'));await until(()=>h.d.querySelector('[data-measure]'));assert.match(h.d.querySelector('.account strong').textContent,/Director Name/);assert.equal(h.d.querySelector('[data-surface="admin"]'),null);assert.equal(h.d.querySelector('[data-surface="annual"]'),null);assert.match(h.d.querySelector('.workspace-banner').textContent,/View only/);click(h.w,button(h.d,'Return to my Admin workspace'));await until(()=>h.d.querySelector('#admin-user'));assert.equal(h.d.querySelector('#microsoft-signin'),null);
  }finally{h.close();}
 });
 test('profile edits persist and identity refresh preserves the profile component',async()=>{

@@ -75,3 +75,19 @@
 
 .react-workspace .weekly-view-navigation{align-items:center;gap:12px}.react-workspace .weekly-view-navigation .weekly-personal-action{min-height:52px;padding:12px 26px;font-weight:700;margin-right:12px}.react-workspace .weekly-view-navigation .weekly-secondary-view[aria-pressed="true"]{background:var(--hdc-sky-tint);text-decoration:underline;text-underline-offset:5px;font-weight:700}.react-workspace .weekly-view-navigation .weekly-personal-action[aria-pressed="true"]{outline:2px solid var(--hdc-indigo);outline-offset:3px}@media(max-width:600px){.react-workspace .weekly-view-navigation{width:100%}.react-workspace .weekly-view-navigation .weekly-personal-action{flex-basis:100%;margin-right:0}.react-workspace .weekly-view-navigation .weekly-secondary-view{flex:1}}
 .react-workspace .weekly-kpi-options{display:grid;max-height:16rem;overflow:auto;margin-top:8px}.react-workspace .weekly-kpi-options .MuiFormControlLabel-root{margin:0;min-height:44px;overflow-wrap:anywhere}
+.react-workspace .scorecard-group .card-head:hover{background:var(--hdc-sky-tint)}
+.react-workspace .scorecard-measure{grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:8px 14px;min-height:52px}
+.react-workspace .scorecard-measure .kpi-current{font-size:inherit}
+.scorecard-measure .metric-value small{display:block}
+.scorecard-status{display:inline-flex;align-items:center;gap:8px;font-size:.875rem;text-align:left}
+.scorecard-mini-trend{display:flex;align-items:flex-end;justify-content:stretch;gap:3px;grid-column:1/-1;height:20px;color:var(--status)}
+.scorecard-mini-trend>span{height:var(--bar-height);width:100%;max-width:24px;border-radius:2px;background:currentColor}
+.react-workspace .scorecard-measure.Mui-focusVisible,.react-workspace .card-head.Mui-focusVisible,.scorecard-drawer .linked.Mui-focusVisible{outline:3px solid var(--hdc-grass);outline-offset:-3px}
+.scorecard-drawer .kpi-detail>.workspace-actions{margin:20px 0}
+.scorecard-drawer .kpi-detail>details{margin:12px 0;border-top:1px solid var(--hdc-line)}
+.scorecard-drawer .kpi-detail>details article{padding:12px 0;border-bottom:1px solid var(--hdc-line)}
+.scorecard-drawer .kpi-detail .kpi-current{display:block;margin:10px 0}
+.scorecard-drawer .kpi-chart table{font-size:.875rem;text-align:left}
+.scorecard-drawer .kpi-chart th,.scorecard-drawer .kpi-chart td{padding:5px 3px;overflow-wrap:anywhere}
+.react-workspace .hero .health-signal{width:44px;min-width:44px;min-height:44px}
+@media(max-width:680px){.react-workspace .cards.annual{grid-template-columns:minmax(0,1fr)}.react-workspace .hero .health-signals{justify-content:flex-start}}
