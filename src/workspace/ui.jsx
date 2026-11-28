@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Chip, FormControlLabel, LinearProgress, Paper, TextField } from '@mui/material';
+import { Alert, IconButton, Tooltip, Button, Checkbox, Chip, FormControlLabel, LinearProgress, Paper, TextField } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { focusContent } from './focus.js';
 
@@ -38,4 +38,9 @@ export function Choices({ items, value, onChange, label, attribute = 'view' }) {
 export function DataTable({ rows }) {
   const keys = [...new Set(rows.flatMap(Object.keys))];
   return rows.length ? <div className="admin-table-wrap"><table><thead><tr>{keys.map(key => <th key={key}>{key.replaceAll('_', ' ')}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={row.id || index}>{keys.map(key => <td key={key}>{typeof row[key] === 'object' && row[key] !== null ? <details><summary>View record</summary><pre>{JSON.stringify(row[key], null, 2)}</pre></details> : String(row[key] ?? '')}</td>)}</tr>)}</tbody></table></div> : <p>No records match this view.</p>;
+}
+
+export function Help({ label, children }) {
+  const [open, setOpen] = useState(false);
+  return <Tooltip title={children} arrow open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} describeChild><IconButton size="small" aria-label={`Help: ${label}`} onClick={() => setOpen(v => !v)} onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>ⓘ</IconButton></Tooltip>;
 }

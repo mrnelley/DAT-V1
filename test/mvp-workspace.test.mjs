@@ -8,39 +8,43 @@ const field = (d, label) => {
 };
 const catalog = () => ({ year: 2026, departments: ['Finance', 'Fundraising'], metrics: [], strategicObjectives: [{ id: 'strategy', title: 'Financial resilience', pillar_id: 'growth' }], strategicMeasures: [{ id: 'outcome', title: 'Days cash on hand', pillar_id: 'growth' }], annualObjectives: [{ id: 'annual', title: 'Build operating reserves', strategic_objective_id: 'strategy', strategic_measure_id: 'outcome', year: 2026 }] });
 
-test('KPI planning saves shared ownership, annual alignment, calculation and visualization then resets', async () => {
+test('KPI planning publishes named inputs, ownership and annual alignment with locked rules', async () => {
   const data = catalog(); let saved;
-  const h = await mount('KpiPlanning', { kpiCatalog: async () => structuredClone(data), saveKpi: async p => { saved = p; } });
+  const saveKpiDraft=async p=>{ saved=p.configuration; const draft={id:'method',metric_id:p.metricId,version:1,state:'draft',revision:1,effective_from:saved.effectiveFrom,configuration:saved};data.metrics=[{id:p.metricId,name:saved.name,methods:[draft]}];return draft; };
+  const publishKpi=async()=>{data.metrics[0].methods[0].state='published';};
+  const h = await mount('KpiPlanning', { kpiCatalog: async () => structuredClone(data), saveKpiDraft,publishKpi,kpiEvidence:async()=>({totalEntries:0,observations:[]}) });
   try {
     await until(() => h.d.querySelector('#kpi-planning-form'));
     change(h.w, field(h.d, 'KPI name'), 'New units');
-    change(h.w, field(h.d, 'What is counted, and from which source?'), 'Completed units from the development register');
+    change(h.w, field(h.d, 'What will this KPI tell us?'), 'Completed units from the development register');
+    change(h.w, field(h.d, 'Data source and inclusion rules'), 'Completed units register, monthly additions only');
     change(h.w, field(h.d, 'Scope'), 'enterprise');
     change(h.w, field(h.d, 'Related department'), 'Finance');
     for (const checkbox of h.d.querySelectorAll('input[type="checkbox"]')) click(h.w, checkbox);
     change(h.w, field(h.d, 'Annual objective'), 'annual');
-    change(h.w, field(h.d, 'How repeated results are combined'), 'cumulative');
+    change(h.w, field(h.d, 'Combine repeated results'), 'cumulative');
     change(h.w, field(h.d, 'Scorecard display'), 'bar');
     submit(h.w, h.d.querySelector('#kpi-planning-form'));
-    await until(() => h.d.body.textContent.includes('KPI saved. Ready for another.'));
+    await until(() => h.d.body.textContent.includes('KPI published. Calculation rules are locked.'));
     assert.equal(saved.scope, 'enterprise'); assert.equal(saved.annualObjectiveId, 'annual');
     assert.deepEqual([...saved.ownerDepartments], ['Finance', 'Fundraising']);
     assert.equal(saved.aggregation, 'cumulative'); assert.equal(saved.visualization, 'bar');
-    assert.ok(saved.id.startsWith('kpi-')); assert.equal(field(h.d, 'KPI name').value, '');
+    assert.equal(field(h.d, 'KPI name').value, 'New units'); assert.ok(field(h.d,'KPI name').closest('fieldset').disabled); assert.ok(button(h.d,'Unlock for a dated change'));
   } finally { h.close(); }
 });
 
 test('an uncertain new KPI save reuses its request identity and retains the form', async () => {
-  const calls = []; const h = await mount('KpiPlanning', { kpiCatalog: async () => catalog(), saveKpi: async p => { calls.push(p); throw new Error('Connection interrupted'); } });
+  const calls = []; const h = await mount('KpiPlanning', { kpiCatalog: async () => catalog(), saveKpiDraft: async p => { calls.push(p); throw new Error('Connection interrupted'); } });
   try {
     await until(() => h.d.querySelector('#kpi-planning-form'));
     change(h.w, field(h.d, 'KPI name'), 'Retained name');
-    change(h.w, field(h.d, 'What is counted, and from which source?'), 'Source register');
+    change(h.w, field(h.d, 'What will this KPI tell us?'), 'Source register');
+    change(h.w, field(h.d, 'Data source and inclusion rules'), 'Count new completed units');
     change(h.w, field(h.d, 'Annual objective'), 'annual');
     click(h.w, h.d.querySelector('input[type="checkbox"]'));
     submit(h.w, h.d.querySelector('#kpi-planning-form')); await until(() => h.d.body.textContent.includes('Connection interrupted'));
     submit(h.w, h.d.querySelector('#kpi-planning-form')); await until(() => calls.length === 2);
-    assert.equal(calls[0].id, calls[1].id); assert.equal(field(h.d, 'KPI name').value, 'Retained name');
+    assert.equal(calls[0].metricId, calls[1].metricId); assert.equal(field(h.d, 'KPI name').value, 'Retained name');
   } finally { h.close(); }
 });
 

@@ -1,10 +1,12 @@
-// One calculation policy per KPI. Supporting work never changes the numeric result.
+import { metricForMonth } from './kpiMethods.js';
+// Each published rule set is applied only to its own observations.
 export function calculateResult(metric, entries) {
   const rows = entries.filter(e => e.kind !== 'support');
   if (!rows.length) return null;
-  if (metric.aggregation === 'weighted_rate') {
-    if (rows.some(e => e.numerator == null || e.denominator == null || !Number.isFinite(Number(e.numerator)) || !Number.isFinite(Number(e.denominator)) || !(Number(e.denominator) > 0))) return null;
-    return rows.reduce((n, e) => n + Number(e.numerator), 0) / rows.reduce((n, e) => n + Number(e.denominator), 0) * 100;
+  if (['weighted_rate','ratio_of_totals'].includes(metric.aggregation)) {
+    if (rows.some(e => e.numerator == null || e.denominator == null || !Number.isFinite(Number(e.numerator)) || !Number.isFinite(Number(e.denominator)) || (metric.aggregation === 'weighted_rate' && !(Number(e.denominator) > 0)))) return null;
+    const denominator = rows.reduce((n, e) => n + Number(e.denominator), 0);
+    return denominator === 0 ? null : rows.reduce((n, e) => n + Number(e.numerator), 0) / denominator * (metric.aggregation === 'weighted_rate' ? 100 : 1);
   }
   if (rows.some(e => e.value == null || !Number.isFinite(Number(e.value)))) return null;
   if (['sum', 'cumulative'].includes(metric.aggregation)) return rows.reduce((n, e) => n + Number(e.value), 0);
@@ -16,8 +18,10 @@ export function progressSeries(metric, observations, month) {
   const rows = observations.filter(e => e.metricId === metric.id && e.period.slice(0, 4) === month.slice(0, 4));
   return Array.from({ length: Number(month.slice(5, 7)) }, (_, i) => {
     const period = month.slice(0, 4) + '-' + String(i + 1).padStart(2, '0');
-    const eligible = rows.filter(e => metric.aggregation === 'cumulative' ? e.period <= period : e.period === period);
-    return { period, value: calculateResult(metric, eligible) };
+    const effective = metricForMonth(metric, period), method = effective.method;
+    if (metric.methods && (!method || period < method.configuration.startsOn?.slice(0,7))) return { period, value: null, state: 'not_started' };
+    const eligible = rows.filter(e => (effective.aggregation === 'cumulative' ? e.period <= period : e.period === period) && (!method || e.methodVersionId === method.id));
+    return { period, value: calculateResult(effective, eligible), methodId: method?.id, version: method?.version, target: effective.target, unit: effective.unit, state: eligible.length ? 'reported' : 'missing' };
   });
 }
 export function progressStatus(value, target) {

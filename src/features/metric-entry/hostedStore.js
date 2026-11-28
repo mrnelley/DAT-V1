@@ -59,7 +59,12 @@ export const metricStore = {
     return {...data,targets};
   },
   kpiCatalog: year => rpc('compass_kpi_catalog', {plan_year:year}),
-  saveKpi: payload => rpc('compass_admin_save_kpi', {payload}),
+  saveKpiDraft: payload => rpc('compass_admin_save_kpi_draft', {payload}),
+  unlockKpi: payload => rpc('compass_admin_unlock_kpi', {payload}),
+  publishKpi: payload => rpc('compass_admin_publish_kpi', {payload}),
+  kpiEvidence: (metricId,year) => rpc('compass_admin_kpi_evidence', {metric_key:metricId,plan_year:year}),
+  saveKpiRelationship: payload => rpc('compass_admin_save_kpi_relationship', {payload}),
+  endKpiRelationship: payload => rpc('compass_admin_end_kpi_relationship', {payload}),
   saveAnnualObjective: payload => rpc('compass_admin_save_annual_objective', {payload}),
   propertyHierarchy: () => rpc('compass_admin_property_hierarchy'),
   saveRegion: payload => rpc('compass_admin_save_region', {payload}),

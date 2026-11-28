@@ -13,7 +13,8 @@ begin
  select name into strict owner_name from compass_private.departments order by name limit 1;
  select o.id,m.id into strict objective_id,measure_id from compass_private.strategic_objectives o join compass_private.strategic_measures m on m.pillar_id=o.pillar_id order by o.id,m.id limit 1;
  goal:=public.compass_admin_save_annual_objective(jsonb_build_object('title','Validation objective','year',2026,'strategicObjectiveId',objective_id,'strategicMeasureId',measure_id));
- kpi:=public.compass_admin_save_kpi(jsonb_build_object('id',kpi_id,'name','Validation utilization','definition','Participants divided by eligible population.','scope','enterprise','relatedDepartment',owner_name,'ownerDepartments',jsonb_build_array(owner_name),'unit','percent','aggregation','weighted_rate','visualization','line','year',2026,'annualObjectiveId',goal->>'id'));
+ kpi:=public.compass_admin_save_kpi_draft(jsonb_build_object('metricId',kpi_id,'configuration',jsonb_build_object('formula','percentage','startsOn','2026-11-01','effectiveFrom','2026-11-01','sourceNote','Validation register','inputLabels',jsonb_build_object('numerator','Successful count','denominator','Eligible total'),'name','Validation utilization','definition','Participants divided by eligible population.','scope','enterprise','relatedDepartment',owner_name,'ownerDepartments',jsonb_build_array(owner_name),'unit','percent','aggregation','weighted_rate','visualization','line','year',2026,'annualObjectiveId',goal->>'id')));
+ kpi:=public.compass_admin_publish_kpi(jsonb_build_object('draftId',kpi->>'id','expectedRevision',kpi->'revision'));
  payload:=jsonb_build_object('id',gen_random_uuid(),'metricId',kpi_id,'department',owner_name,'period','2026-11','observedOn','2026-11-28','numerator',9,'denominator',10,'description','Validation result','contributionKind','result');
  first_entry:=public.compass_save_metric_entry(payload);
  result:=public.compass_save_metric_entry(payload);
