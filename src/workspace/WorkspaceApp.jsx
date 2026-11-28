@@ -1,5 +1,6 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { Avatar, Button, LinearProgress, ThemeProvider } from '@mui/material';
+import { Alert, Avatar, Button, LinearProgress, Snackbar, ThemeProvider } from '@mui/material';
+import { focusContent } from './focus.js';
 import theme from '../theme/index.js';
 import { brandAssets } from '../theme/brandAssets.js';
 import { describeAuthCallback } from '../features/metric-entry/authSession.js';
@@ -29,6 +30,8 @@ class ScreenBoundary extends Component {
 
 export default function WorkspaceApp({ store }) {
   const [view, setView] = useState(readView), [epoch, setEpoch] = useState(0);
+  const [feedback, setFeedback] = useState(null);
+  const notify = useCallback((message, severity = 'success') => setFeedback({ message, severity, id: Date.now() }), []);
   const [auth, setAuth] = useState({ session: null, access: null, loading: true, error: '' });
   const request = useRef(0), user = useRef(null), guards = useRef(new Set()), currentView = useRef(view);
   currentView.current = view;
@@ -88,6 +91,11 @@ export default function WorkspaceApp({ store }) {
     };
   }, [store, refreshIdentity, setRoute, canNavigate]);
   const { access, session } = auth;
+  useEffect(() => {
+    if (!access) return;
+    document.title = `${navigation.find(([key]) => key === view)?.[1] || 'My workspace'} | Compass`;
+    focusContent('#workspace-title');
+  }, [view, epoch, !!access]);
   const selected = store.workspaceSession?.();
   const name = selected?.name || selected?.email || access?.profile?.displayName || session?.user?.user_metadata?.full_name || session?.user?.email || access?.positionTitle || 'Your workspace';
   const signedOut = !auth.loading && !auth.error && !session;
@@ -101,8 +109,9 @@ export default function WorkspaceApp({ store }) {
   if (visible(access, view) && !(view === 'profile' && selected)) {
     screen = view === 'weekly' ? <Weekly /> : view === 'metrics' ? <MetricEntry /> : view === 'learn' ? <Learn /> : view === 'profile' ? <Profile /> : view === 'admin' ? <Admin /> : <Scorecards kind={view} />;
   } else screen = <Notice>{view === 'profile' ? 'Your working dashboard has not been enabled yet.' : 'No workspace sections are assigned. Contact your Compass administrator.'}</Notice>;
-  return <ThemeProvider theme={theme}><WorkspaceContext.Provider value={{ store, access, navigate, registerGuard, canNavigate, refreshIdentity }}>
+  return <ThemeProvider theme={theme}><WorkspaceContext.Provider value={{ store, access, navigate, registerGuard, canNavigate, refreshIdentity, notify }}>
     <div className="react-workspace">
+      <a className="workspace-skip" href="#surface" onClick={event => { event.preventDefault(); focusContent('#surface'); }}>Skip to workspace</a>
       <header className="topbar"><div className="brand"><img className="brand-logo" src={brandAssets.compassPrimary} alt="" width="44" height="44" /><div><strong>Compass</strong><small>HDC MIDATLANTIC</small></div></div>
         <div className="account"><Button className="profile-link" data-surface="profile" aria-label="Open my profile and working dashboard" disabled={!visible(access, 'profile') || !!selected} onClick={() => navigate('profile')}><div><strong>{name}</strong><small>{access ? access.positionTitle + ' · Connected to Compass' : 'Sign in to Compass'}</small></div><ProfileAvatar name={name} photo={selected ? null : access?.profile?.photo} /></Button>
           {access?.positions?.length > 1 && <Field label="Working position" value={access.positionId || ''} onChange={e => { if (canNavigate()) store.selectPosition(e.target.value); }}>{access.positions.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</Field>}
@@ -112,13 +121,16 @@ export default function WorkspaceApp({ store }) {
       <main>
         {selected && <aside className="workspace-banner"><div><strong>Viewing as {selected.name || selected.email}</strong><p>{selected.positionTitle} · {selected.allowWrites ? 'Saving enabled — changes affect real records and are attributed to you.' : 'View only — saving is disabled.'}</p></div><Action disabled={operation.busy} onClick={() => { if (canNavigate()) operation.run(() => store.endWorkspace(), 'Returned to Admin.'); }}>Return to my Admin workspace</Action></aside>}
         <Notice error={operation.failed}>{operation.message}</Notice>
-        {!signedOut && <div className="intro"><div><p className="eyebrow">Strategy &amp; performance</p><h1>{({ metrics: 'Record progress', weekly: 'Weekly accountability', admin: 'Admin', learn: 'Learn', profile: 'My workspace' })[view] || 'Enterprise scorecards'}</h1></div></div>}
+        {!signedOut && <div className="intro"><div><p className="eyebrow">Strategy &amp; performance</p><h1 id="workspace-title" tabIndex={-1}>{({ metrics: 'Record progress', weekly: 'Weekly accountability', admin: 'Admin', learn: 'Learn', profile: 'My workspace', leadership: 'ELT contributions' })[view] || 'Enterprise scorecards'}</h1></div></div>}
         {access && <nav className="workspace-choices main-navigation" aria-label="Compass">{navigation.filter(([key]) => visible(access, key)).map(([key, label]) => <Action key={key} data-surface={key} primary={view === key} aria-current={view === key ? 'page' : undefined} aria-pressed={view === key} onClick={() => navigate(key)}>{label}</Action>)}</nav>}
-        <section id="surface" aria-label="Workspace">
+        <section id="surface" aria-label="Workspace" tabIndex={-1}>
           {auth.loading ? <div role="status"><LinearProgress /><p>Loading Compass…</p></div> : auth.error ? <><h2>{session ? 'Your Microsoft sign-in is complete' : 'Compass could not connect'}</h2><Notice error>{auth.error}</Notice><Action onClick={() => refreshIdentity(true)}>Try again</Action></> : signedOut ? <SignIn store={store} /> : <ScreenBoundary key={`${epoch}:${view}`}><Suspense fallback={<div role="status"><LinearProgress />Loading workspace…</div>}>{screen}</Suspense></ScreenBoundary>}
         </section>
         <footer className="footer"><span>Compass / HDC MidAtlantic</span></footer>
       </main>
+      <Snackbar key={feedback?.id} open={!!feedback} autoHideDuration={feedback?.severity === 'error' ? null : 8000} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} onClose={(_, reason) => { if (reason !== 'clickaway') setFeedback(null); }}>
+        <Alert variant="filled" severity={feedback?.severity || 'success'} role={feedback?.severity === 'error' ? 'alert' : 'status'} onClose={() => setFeedback(null)}>{feedback?.message}</Alert>
+      </Snackbar>
     </div>
   </WorkspaceContext.Provider></ThemeProvider>;
 }

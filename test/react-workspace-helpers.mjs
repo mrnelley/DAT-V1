@@ -19,6 +19,8 @@ export async function until(check, message = 'Expected application state') { for
 export async function mount(name, store, props = {}, hash = '') {
   const dom = new JSDOM('<!doctype html><html><head></head><body><div id="root"></div></body></html>', { url: 'https://compass.example/' + hash, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window; w.structuredClone = structuredClone; w.confirm = () => true;
+  w.scrollCalls = [];
+  w.HTMLElement.prototype.scrollIntoView = function(options) { w.scrollCalls.push({id:this.id,role:this.getAttribute('role'),options}); };
   w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
   w.eval(code); const unmount = w.mountTest(name, store, props); await tick(); await tick();
   return { dom, w, d: w.document, close() { unmount(); w.close(); } };

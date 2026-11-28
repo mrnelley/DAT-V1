@@ -1,10 +1,14 @@
 import { Alert, Button, Checkbox, Chip, FormControlLabel, LinearProgress, Paper, TextField } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { focusContent } from './focus.js';
 
 export function Action({ children, primary = false, ...props }) {
   return <Button type="button" variant={primary ? 'contained' : 'outlined'} disableElevation {...props}>{children}</Button>;
 }
-export function Field({ label, children, multiline, inputProps, type, ...props }) {
-  return <TextField label={label} fullWidth size="small" variant="outlined" type={type} multiline={multiline} minRows={multiline ? 3 : undefined} select={!!children} SelectProps={children ? { native: true } : undefined} InputLabelProps={{ shrink: true }} inputProps={inputProps} {...props}>{children}</TextField>;
+export function Field({ label, children, multiline, inputProps, type, error, helperText, onChange, onInvalid, ...props }) {
+  const [invalid, setInvalid] = useState('');
+  useEffect(() => { setInvalid(''); }, [props.value]);
+  return <TextField label={label} fullWidth size="small" variant="outlined" type={type} multiline={multiline} minRows={multiline ? 3 : undefined} select={!!children} SelectProps={children ? { native: true } : undefined} InputLabelProps={{ shrink: true }} inputProps={inputProps} {...props} error={!!error || !!invalid} helperText={invalid || helperText} onInvalid={event => { setInvalid(event.target.validationMessage); onInvalid?.(event); }} onChange={event => { setInvalid(''); onChange?.(event); }}>{children}</TextField>;
 }
 export function Check({ label, checked, onChange, ...props }) {
   return <FormControlLabel label={label} control={<Checkbox size="small" checked={!!checked} onChange={event => onChange(event.target.checked)} {...props} />} />;
@@ -16,7 +20,9 @@ export function Hero({ title, children, aside }) {
   return <div className="hero"><div><h2>{title}</h2>{children && <p>{children}</p>}</div>{aside}</div>;
 }
 export function Notice({ children, error = false }) {
-  return children ? <Alert severity={error ? 'error' : 'info'} role={error ? 'alert' : 'status'}>{children}</Alert> : null;
+  const ref = useRef(null);
+  useEffect(() => { if (error && children) focusContent(ref.current); }, [error, children]);
+  return children ? <Alert ref={ref} tabIndex={error ? -1 : undefined} severity={error ? 'error' : 'info'} role={error ? 'alert' : 'status'} aria-atomic="true">{children}</Alert> : null;
 }
 export function ResourceState({ resource, children }) {
   if (!resource.data) return resource.loading ? <div role="status"><LinearProgress /><p>Loading Compass…</p></div> : <><Notice error>{resource.error}</Notice><Action onClick={resource.reload}>Try again</Action></>;

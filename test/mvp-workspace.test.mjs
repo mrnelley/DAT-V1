@@ -35,6 +35,9 @@ test('an uncertain new KPI save reuses its request identity and retains the form
   try {
     await until(() => h.d.querySelector('#kpi-planning-form'));
     change(h.w, field(h.d, 'KPI name'), 'Retained name');
+    change(h.w, field(h.d, 'What is counted, and from which source?'), 'Source register');
+    change(h.w, field(h.d, 'Annual objective'), 'annual');
+    click(h.w, h.d.querySelector('input[type="checkbox"]'));
     submit(h.w, h.d.querySelector('#kpi-planning-form')); await until(() => h.d.body.textContent.includes('Connection interrupted'));
     submit(h.w, h.d.querySelector('#kpi-planning-form')); await until(() => calls.length === 2);
     assert.equal(calls[0].id, calls[1].id); assert.equal(field(h.d, 'KPI name').value, 'Retained name');

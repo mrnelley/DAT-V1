@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { focusSavedForm, formDestination } from './focus.js';
 
 export const WorkspaceContext = createContext(null);
 export const useWorkspace = () => useContext(WorkspaceContext);
@@ -16,7 +17,7 @@ export function useResource(fetcher, dependencies = []) {
       if (request === sequence.current) setState({ data, loading: false, error: '' });
       return request === sequence.current ? data : null;
     } catch (error) {
-      if (request === sequence.current) setState({ data: null, loading: false, error: error.message });
+      if (request === sequence.current) setState(s => ({ ...s, loading: false, error: error.message }));
       return null;
     }
   }, []);
@@ -28,26 +29,34 @@ export function useResource(fetcher, dependencies = []) {
   return { ...state, reload };
 }
 
-export function useOperation() {
+export function useOperation({ target } = {}) {
+  const workspace = useWorkspace();
   const lock = useRef(false), mounted = useRef(true);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [failed, setFailed] = useState(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  const run = async (work, success = 'Saved.') => {
+  const run = async (work, success = 'Saved.', { focus = true, pending = 'Saving…' } = {}) => {
     if (lock.current) return false;
-    lock.current = true; setBusy(true); setFailed(false); setMessage('Saving…');
+    const destination = formDestination(target);
+    destination.form?.setAttribute('aria-busy', 'true');
+    lock.current = true; setBusy(true); setFailed(false); setMessage(pending);
     try {
       await work();
       if (mounted.current) setMessage(success);
+      workspace?.notify?.(success);
+      if (focus) window.setTimeout(() => focusSavedForm(destination), 0);
       return true;
     } catch (error) {
-      if (mounted.current) { setMessage(error.message); setFailed(true); }
+      if (mounted.current) { setMessage(error.message || 'The change could not be saved. Your entries are still here. Please try again.'); setFailed(true); }
+      else workspace?.notify?.(error.message, 'error');
       return false;
     } finally {
       lock.current = false;
+      destination.form?.setAttribute('aria-busy', 'false');
       if (mounted.current) setBusy(false);
     }
   };
-  return { busy, message, failed, run, setMessage };
+  const reject = message => { setMessage(message); setFailed(true); };
+  return { busy, message, failed, run, setMessage, reject };
 }
 
 export function useUnsaved(dirty, busy = false) {

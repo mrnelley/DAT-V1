@@ -1,4 +1,14 @@
 .react-workspace{font-family:var(--hdc-body-font);color:var(--hdc-indigo);min-height:100vh}
+.react-workspace [tabindex="-1"],.react-workspace form,.workspace-priority-editor{scroll-margin-top:96px}
+.workspace-skip{position:fixed;top:8px;left:8px;transform:translateY(-160%);z-index:1600;padding:12px 18px;background:var(--hdc-indigo);color:var(--hdc-white);border-radius:6px}
+.workspace-skip:focus{transform:none}
+.react-workspace button,.react-workspace summary{min-height:44px}
+.react-workspace summary{cursor:pointer;padding:10px 0}
+.react-workspace .MuiFormHelperText-root{margin-left:0;font-size:.875rem;line-height:1.5}
+.react-workspace .MuiAlert-root:focus-visible,.react-workspace summary:focus-visible{outline:3px solid var(--hdc-grass);outline-offset:3px}
+.react-workspace .admin-table-wrap,.react-workspace .review-table{max-width:100%;overflow:auto}
+.react-workspace .workspace-panel{overflow-wrap:anywhere}
+@media(max-width:600px){.react-workspace .MuiInputBase-input{font-size:16px}.react-workspace .workspace-actions{align-items:stretch}.react-workspace .workspace-actions>.MuiButton-root{flex:1 1 160px}.react-workspace .entry-heading{flex-wrap:wrap;gap:12px}}
 .react-workspace .workspace-panel{padding:24px;margin:20px 0;border-color:var(--hdc-line);background:var(--hdc-white);border-radius:12px;color:var(--hdc-indigo)}
 .workspace-panel p{line-height:1.7;margin:10px 0}
 .workspace-form,.workspace-fieldset{display:grid;gap:20px;min-width:0}
