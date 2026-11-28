@@ -1,6 +1,8 @@
 -- MVP: people own weekly reporting; KPI ownership is independent of contribution.
 begin;
 set local lock_timeout = '10s';
+select pg_advisory_xact_lock(hashtextextended('compass-weekly-points-evaluation',0));
+select pg_advisory_xact_lock(hashtextextended('compass-person-weekly-evaluation',0));
 
 create table compass_private.strategic_objectives (
  id text primary key, title text not null, pillar_id text not null
@@ -47,7 +49,7 @@ alter table compass_private.metric_entries
  add column property_id uuid references compass_private.properties(id),
  add column leadership_roles text[] not null default '{}';
 
-do $ declare c record; begin for c in select conname from pg_constraint where conrelid='compass_private.metric_entries'::regclass and contype='c' and pg_get_constraintdef(oid) like '%community-relations-1%' loop execute format('alter table compass_private.metric_entries drop constraint %I',c.conname); end loop; end $;
+do $$ declare c record; begin for c in select conname from pg_constraint where conrelid='compass_private.metric_entries'::regclass and contype='c' and pg_get_constraintdef(oid) like '%community-relations-1%' loop execute format('alter table compass_private.metric_entries drop constraint %I',c.conname); end loop; end $$;
 alter table compass_private.metric_entries add constraint contribution_category_check check ((contribution_kind='support' and category_id is null) or (metric_id='community-relations-1' and category_id is not null and value>=0) or (metric_id<>'community-relations-1' and category_id is null));
 update compass_private.metric_entries set observed_on=period;
 alter table compass_private.metric_entries alter column observed_on set not null;
@@ -491,7 +493,7 @@ end; $$;
 CREATE OR REPLACE FUNCTION "public"."compass_admin_set_metric_positions"("payload" "jsonb") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
-    AS $
+    AS $$
 declare definition compass_private.metric_definitions; assignment jsonb; prior jsonb;
 begin
  if not compass_private.is_admin() then raise exception 'Admin access required' using errcode='42501'; end if;
@@ -510,7 +512,7 @@ begin
  update compass_private.metric_definitions set governance_revision=governance_revision+1 where id=definition.id;
  insert into compass_private.admin_events(actor_id,action,subject,before_record,after_record)
  values(auth.uid(),'metric_positions_changed',definition.id,prior,payload);
-end; $;
+end; $$;
 
 -- Keep pre-launch position reports accessible, without assigning their history to a guessed person.
 alter function public.compass_admin_records(text,integer,text) rename to compass_admin_records_before_mvp;
@@ -534,7 +536,7 @@ end; $$;
 CREATE OR REPLACE FUNCTION "public"."compass_my_workspace"() RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
-    AS $
+    AS $$
 declare ctx jsonb:=public.compass_access_context(); person jsonb;
 begin
  if not compass_private.workspace_enabled() then raise exception 'Your working dashboard has not been enabled yet' using errcode='42501'; end if;
@@ -547,11 +549,11 @@ begin
  and (compass_private.is_admin() or exists(select 1 from compass_private.position_assignments a join compass_private.positions assigned on assigned.id=a.position_id and assigned.active
  left join compass_private.property_regions r on r.id=p.region_id where a.user_id=auth.uid()
  and a.position_id in (p.property_manager_position_id,r.regional_manager_position_id,r.director_position_id)))));
-end; $;
+end; $$;
 
 -- Extended view-as dispatch retains the existing explicit allowlist and transaction-scoped identity.
 create or replace function public.compass_admin_workspace_call(workspace_session uuid, operation text, arguments jsonb default '{}')
-returns jsonb language plpgsql security definer set search_path='' as $
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare s compass_private.workspace_sessions; actor uuid:=auth.uid(); result jsonb;
  old_claims text:=current_setting('request.jwt.claims',true);
  old_sub text:=current_setting('request.jwt.claim.sub',true);
@@ -598,7 +600,7 @@ begin
   values(actor,'workspace_saved',s.target_id::text,jsonb_build_object('sessionId',s.id,'operation',operation,'result',result));
  end if;
  return result;
-end; $;
+end; $$;
 
 
 insert into compass_private.strategic_objectives(id,title,pillar_id) values
