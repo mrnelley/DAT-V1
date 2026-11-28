@@ -35,7 +35,7 @@ test('real Supabase client exchanges callback code, displays identity and form, 
  const first=browser('https://hdc-compass.dev/auth/callback?code=return-code',{'compass-hosted-auth-code-verifier':JSON.stringify('browser-verifier')});
  try{
   await until(()=>first.w.document.querySelector('.account strong')?.textContent==='Test Administrator');
-  await until(()=>first.w.document.querySelectorAll('.health-signal').length===5);
+  await until(()=>first.w.document.body.textContent.includes('No KPIs are planned'));
   assert.equal(first.calls.filter(c=>c.path==='/auth/v1/token').length,1);
   const stored=first.w.localStorage.getItem('compass-hosted-auth');assert.ok(stored);
   assert.equal(first.w.location.search,'');assert.equal(first.w.document.querySelector('#microsoft-signin'),null);
@@ -43,7 +43,7 @@ test('real Supabase client exchanges callback code, displays identity and form, 
   assert.equal(first.w.document.querySelector('.account strong').textContent,'Test Administrator');
   assert.equal(first.w.document.querySelector('#metric-signin'),null);
   const second=browser('https://hdc-compass.dev/',{'compass-hosted-auth':stored});
-  try{await until(()=>second.w.document.querySelectorAll('.health-signal').length===5);assert.equal(second.calls.filter(c=>c.path==='/auth/v1/token').length,0);assert.equal(second.w.document.querySelector('.account strong').textContent,'Test Administrator');}finally{second.dom.window.close();}
+  try{await until(()=>second.w.document.body.textContent.includes('No KPIs are planned'));assert.equal(second.calls.filter(c=>c.path==='/auth/v1/token').length,0);assert.equal(second.w.document.querySelector('.account strong').textContent,'Test Administrator');}finally{second.dom.window.close();}
  }finally{first.dom.window.close();}
 });
 

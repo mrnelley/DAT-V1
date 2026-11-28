@@ -58,6 +58,12 @@ export const metricStore = {
     const [data,targets]=await Promise.all([rpc('compass_scorecard_data',{report_month:`${month}-01`}),rpc('compass_scorecard_targets',{target_year:Number(month.slice(0,4))})]);
     return {...data,targets};
   },
+  kpiCatalog: year => rpc('compass_kpi_catalog', {plan_year:year}),
+  saveKpi: payload => rpc('compass_admin_save_kpi', {payload}),
+  saveAnnualObjective: payload => rpc('compass_admin_save_annual_objective', {payload}),
+  propertyHierarchy: () => rpc('compass_admin_property_hierarchy'),
+  saveRegion: payload => rpc('compass_admin_save_region', {payload}),
+  assignProperty: payload => rpc('compass_admin_assign_property', {payload}),
   targets: year => rpc('compass_scorecard_targets',{target_year:year}),
   saveTarget: payload => rpc('compass_set_scorecard_target',{payload}),
   members: () => rpc('compass_admin_members'),

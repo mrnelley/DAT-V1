@@ -6,7 +6,7 @@ import { describeAuthCallback } from '../features/metric-entry/authSession.js';
 import { WorkspaceContext, navigation, visible, useOperation } from './hooks.js';
 import { Action, Field, Notice } from './ui.jsx';
 import SignIn from './SignIn.jsx';
-const Scorecards = lazy(() => import('./Scorecards.jsx'));
+const Scorecards = lazy(() => import('./KpiScorecards.jsx'));
 const Weekly = lazy(() => import('./Weekly.jsx'));
 const MetricEntry = lazy(() => import('./MetricEntry.jsx'));
 const Learn = lazy(() => import('./Learn.jsx'));
