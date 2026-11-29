@@ -58,6 +58,8 @@ export const metricStore = {
     const [data,targets]=await Promise.all([rpc('compass_scorecard_data',{report_month:`${month}-01`}),rpc('compass_scorecard_targets',{target_year:Number(month.slice(0,4))})]);
     return {...data,targets};
   },
+  eltWorkspace: date => rpc('compass_elt_workspace', {as_of:date}),
+  saveEltWorkspace: payload => rpc('compass_save_elt_workspace', {payload}),
   kpiCatalog: year => rpc('compass_kpi_catalog', {plan_year:year}),
   saveKpiDraft: payload => rpc('compass_admin_save_kpi_draft', {payload}),
   unlockKpi: payload => rpc('compass_admin_unlock_kpi', {payload}),

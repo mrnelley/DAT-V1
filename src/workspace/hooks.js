@@ -26,6 +26,13 @@ export function useResource(fetcher, dependencies = []) {
     reload();
     return () => { sequence.current++; };
   }, [...dependencies, reload]);
+  useEffect(() => {
+    const resume = () => { if (document.visibilityState !== 'hidden') reload(); };
+    window.addEventListener('focus', resume);
+    window.addEventListener('online', resume);
+    document.addEventListener('visibilitychange', resume);
+    return () => { window.removeEventListener('focus', resume); window.removeEventListener('online', resume); document.removeEventListener('visibilitychange', resume); };
+  }, [reload]);
   return { ...state, reload };
 }
 

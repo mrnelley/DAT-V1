@@ -124,7 +124,7 @@ test('weekly submissions belong to one person; the next submission adds prioriti
     assert.equal(saves[1].userId, 'person'); assert.equal(saves[1].expectedRevision, 1);
     assert.deepEqual([...saves[1].draft.entries].map(p => p.title), ['First priority', 'Second priority']);
     assert.deepEqual([...saves[1].draft.entries[1].kpiIds], ['cash']);
-    assert.ok(field(h.d, 'Submitted priority'));
+    assert.equal([...h.d.querySelectorAll('.weekly-kpi-progress button')].filter(b=>b.textContent==='Record KPI progress').length,2);
   } finally { h.close(); }
 });
 

@@ -91,3 +91,21 @@
 .scorecard-drawer .kpi-chart th,.scorecard-drawer .kpi-chart td{padding:5px 3px;overflow-wrap:anywhere}
 .react-workspace .hero .health-signal{width:44px;min-width:44px;min-height:44px}
 @media(max-width:680px){.react-workspace .cards.annual{grid-template-columns:minmax(0,1fr)}.react-workspace .hero .health-signals{justify-content:flex-start}}
+.react-workspace .elt-theme{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px;margin:20px 0;background:var(--hdc-sky-tint);border-radius:16px}
+.react-workspace .elt-theme h3{margin:6px 0;font-size:1.5rem;overflow-wrap:anywhere}
+.react-workspace .elt-add{width:48px;height:48px;background:var(--hdc-indigo);color:white;font-size:2rem;flex-shrink:0}
+.react-workspace .elt-workspace{padding:20px;transition:border-color .15s,box-shadow .15s;min-width:0}
+.react-workspace .elt-workspace.drop-target{outline:3px solid var(--hdc-indigo);outline-offset:3px;background:var(--hdc-sky-tint)}
+.react-workspace .elt-workspace-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.react-workspace .elt-workspace-heading h3{margin:0;overflow-wrap:anywhere;min-width:0}
+.react-workspace .elt-title-button{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.react-workspace .elt-title-button:hover{text-decoration:underline;text-underline-offset:4px}
+.react-workspace .elt-title-button:focus-visible{outline:2px solid var(--hdc-indigo);outline-offset:4px}
+.react-workspace .elt-title-button span{font-size:.85em;opacity:.6}
+.react-workspace .elt-title-editor{flex:1;min-width:0}
+.react-workspace .elt-kpi{border-top:1px solid var(--line);padding:8px 0;min-width:0}
+.react-workspace .elt-kpi[draggable=true]{cursor:grab}
+.react-workspace .elt-kpi-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.react-workspace .elt-copy{font-size:.75rem;min-height:36px}
+.react-workspace .elt-empty{padding:20px 0;color:var(--muted)}
+@media(max-width:600px){.react-workspace .elt-theme{align-items:flex-start;flex-direction:column}.react-workspace .elt-workspaces{grid-template-columns:1fr}}

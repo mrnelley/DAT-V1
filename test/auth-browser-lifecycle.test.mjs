@@ -31,7 +31,7 @@ function browser(url,stored={}){
  w.eval(code);return {dom,w,calls};
 }
 
-test('real Supabase client exchanges callback code, displays identity and form, and restores session after reload',async()=>{
+test('real Supabase client exchanges callback code, displays identity and scorecards, and restores session after reload',async()=>{
  const first=browser('https://hdc-compass.dev/auth/callback?code=return-code',{'compass-hosted-auth-code-verifier':JSON.stringify('browser-verifier')});
  try{
   await until(()=>first.w.document.querySelector('.account strong')?.textContent==='Test Administrator');
@@ -39,7 +39,7 @@ test('real Supabase client exchanges callback code, displays identity and form, 
   assert.equal(first.calls.filter(c=>c.path==='/auth/v1/token').length,1);
   const stored=first.w.localStorage.getItem('compass-hosted-auth');assert.ok(stored);
   assert.equal(first.w.location.search,'');assert.equal(first.w.document.querySelector('#microsoft-signin'),null);
-  first.w.document.querySelector('[data-surface="metrics"]').click();await until(()=>first.w.document.querySelector('#metric-entry'));
+  first.w.document.querySelector('[data-surface="annual"]').click();await until(()=>first.w.document.querySelectorAll('.scorecard-group').length===10);
   assert.equal(first.w.document.querySelector('.account strong').textContent,'Test Administrator');
   assert.equal(first.w.document.querySelector('#metric-signin'),null);
   const second=browser('https://hdc-compass.dev/',{'compass-hosted-auth':stored});

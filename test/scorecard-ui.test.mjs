@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mount,until,change,click,submit,button,basicStore,rosterFixture,tick} from './react-workspace-helpers.mjs';
+import {mount,until,change,click,submit,button,basicStore,rosterFixture,weeklyFixture,tick} from './react-workspace-helpers.mjs';
 const data=()=>({metrics:[{id:'cash',name:'Days cash',scope:'enterprise',ownerDepartments:['Finance'],planned:true,annualObjectiveId:'goal',aggregation:'latest',visualization:'line',unit:'days',target:{operator:'gte',value:100}}],annualObjectives:[{id:'goal',year:2026,title:'Build resilience',strategic_objective_id:'strategy'}],strategicObjectives:[{id:'strategy',title:'Long-term financial strength'}],departments:['Finance'],observations:[{id:'result',metricId:'cash',period:'2026-09',observedOn:'2026-09-18',value:325,kind:'result',department:'Finance',description:'Bank balances'}]});
 test('annual scorecard restores ten domains and opens KPI records from the card',async()=>{
  const h=await mount('App',basicStore({scorecards:async()=>data()}),{},'#annual');
@@ -62,7 +62,14 @@ test('React Learn preserves catalog objectives and searchable dictionary',async(
  const h=await mount('App',basicStore(),{},'#learn');try{await until(()=>h.d.querySelector('[data-learn="dictionary"]'));assert.match(h.d.body.textContent,/Advance Strategic Acquisitions/);click(h.w,h.d.querySelector('[data-learn="dictionary"]'));change(h.w,h.d.querySelector('#dictionary-search'),'Compass');assert.match(h.d.querySelector('#terms').textContent,/Compass/);}finally{h.close();}
 });
 test('cross-tab auth updates the React root and token refresh retains the current form',async()=>{
- let session=null,notify;const h=await mount('App',basicStore({session:async()=>session,onAuthChange:fn=>{notify=fn;return()=>{};},context:async()=>({positionTitle:'Manager',departments:['Finance'],writableDepartments:['Finance'],metricDefinitions:[{id:'cash',name:'Cash',department:'Finance'}],contributionCategories:[]}),list:async()=>[]}),{},'#metrics');try{await until(()=>h.d.querySelector('#microsoft-signin'));session={user:{id:'admin'}};notify('SIGNED_IN',session);await until(()=>h.d.querySelector('#metric-entry'));const form=h.d.querySelector('#metric-entry');change(h.w,form.querySelector('[name="description"]'),'Unsaved text');notify('TOKEN_REFRESHED',session);await tick();assert.equal(h.d.querySelector('#metric-entry'),form);assert.equal(form.querySelector('[name="description"]').value,'Unsaved text');session=null;notify('SIGNED_OUT',null);await until(()=>h.d.querySelector('#microsoft-signin'));assert.equal(h.d.querySelector('#metric-entry'),null);}finally{h.close();}
+ let session=null,notify;
+ const h=await mount('App',basicStore({session:async()=>session,onAuthChange:fn=>{notify=fn;return()=>{};},weekly:async()=>weeklyFixture()}),{},'#weekly');
+ try{
+  await until(()=>h.d.querySelector('#microsoft-signin'));session={user:{id:'admin'}};notify('SIGNED_IN',session);
+  await until(()=>h.d.querySelector('[data-view="mine"]'));click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>h.d.querySelector('#weekly-form'));
+  const form=h.d.querySelector('#weekly-form');change(h.w,form.querySelector('[name="note"]'),'Unsaved text');notify('TOKEN_REFRESHED',session);await tick();
+  assert.equal(h.d.querySelector('#weekly-form'),form);assert.equal(form.querySelector('[name="note"]').value,'Unsaved text');session=null;notify('SIGNED_OUT',null);await until(()=>h.d.querySelector('#microsoft-signin'));assert.equal(h.d.querySelector('#weekly-form'),null);
+ }finally{h.close();}
 });
 test('unassigned authenticated users retain retry and sign-out controls',async()=>{
  const h=await mount('App',basicStore({access:async()=>{throw new Error('No active assignment');},context:async()=>{throw new Error('No active assignment');}}));try{await until(()=>h.d.body.textContent.includes('No active assignment'));assert.ok(button(h.d,'Sign out'));assert.ok(button(h.d,'Try again'));assert.equal(h.d.querySelector('#microsoft-signin'),null);}finally{h.close();}

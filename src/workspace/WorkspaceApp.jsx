@@ -8,6 +8,7 @@ import { WorkspaceContext, navigation, visible, useOperation } from './hooks.js'
 import { Action, Field, Notice } from './ui.jsx';
 import SignIn from './SignIn.jsx';
 const Scorecards = lazy(() => import('./KpiScorecards.jsx'));
+const EltWorkspace = lazy(() => import('./EltWorkspace.jsx'));
 const Weekly = lazy(() => import('./Weekly.jsx'));
 const Learn = lazy(() => import('./Learn.jsx'));
 const Profile = lazy(() => import('./Profile.jsx'));
@@ -107,7 +108,7 @@ export default function WorkspaceApp({ store }) {
   const signOut = () => { if (canNavigate()) operation.run(async () => { await store.signOut(); setRoute('strategic', true); await refreshIdentity(true); }, 'Signed out.'); };
   let screen;
   if (visible(access, view) && !(view === 'profile' && selected)) {
-    screen = view === 'weekly' ? <Weekly /> : view === 'learn' ? <Learn /> : view === 'profile' ? <Profile /> : view === 'admin' ? <Admin /> : <Scorecards kind={view} />;
+    screen = view === 'leadership' ? <EltWorkspace /> : view === 'weekly' ? <Weekly /> : view === 'learn' ? <Learn /> : view === 'profile' ? <Profile /> : view === 'admin' ? <Admin /> : <Scorecards kind={view} />;
   } else screen = <Notice>{view === 'profile' ? 'Your working dashboard has not been enabled yet.' : 'No workspace sections are assigned. Contact your Compass administrator.'}</Notice>;
   return <ThemeProvider theme={theme}><WorkspaceContext.Provider value={{ store, access, navigate, registerGuard, canNavigate, refreshIdentity, notify }}>
     <div className="react-workspace">

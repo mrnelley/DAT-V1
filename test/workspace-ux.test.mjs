@@ -13,12 +13,15 @@ test('successful entry clears record fields, scrolls to its form and focuses its
     assert.equal(h.d.querySelector('[name="metric"]').value, 'Days cash'); assert.ok(h.w.scrollCalls.some(c => c.id === 'metric-entry'));
   } finally { h.close(); }
 });
-test('nested KPI entry returns focus and scroll to the nested form', async () => {
-  const h = await mount('MetricEntry', { context: async () => context, list: async () => [], save: async () => {} }, { linkedPriority: { weeklyUserId: 'person', weeklyWeek: '2026-11-30', priorityId: 'priority' }, allowedMetricIds: ['cash'] });
+test('nested KPI entry uses the priority month and completes through its modal callback', async () => {
+  const saved=[];let completed=false;
+  const h = await mount('MetricEntry', { context: async () => context, list: async () => [], save: async p => saved.push(p) }, { linkedPriority: { weeklyUserId: 'person', weeklyWeek: '2026-11-30', priorityId: 'priority' }, reportingDepartment:'Finance', allowedMetricIds: ['cash'],onSaved:async()=>{completed=true;return true;} });
   try {
-    await until(() => h.d.querySelector('#weekly-kpi-entry')); fill(h); submit(h.w, h.d.querySelector('form'));
-    await until(() => h.d.activeElement === h.d.querySelector('[name="department"]'));
-    assert.ok(h.w.scrollCalls.some(c => c.id === 'weekly-kpi-entry')); assert.ok(!h.w.scrollCalls.some(c => c.id === 'weekly-form'));
+    await until(() => h.d.querySelector('#weekly-kpi-entry'));
+    assert.equal(h.d.querySelector('[name="department"]'),null); assert.equal(h.d.querySelector('[name="period"]'),null);
+    fill(h); submit(h.w, h.d.querySelector('form')); await until(()=>completed);
+    assert.equal(saved[0].period,'2026-11'); assert.equal(saved[0].department,'Finance'); assert.equal(saved[0].priorityId,'priority');
+    assert.ok(!h.w.scrollCalls.some(c => c.id === 'weekly-form'));
   } finally { h.close(); }
 });
 test('double submission sends once; a failed save retains text and focuses its error', async () => {
@@ -39,7 +42,7 @@ test('saved record with failed refresh keeps visible history, blocks another sav
     await until(() => h.d.querySelector('[data-correct]')); fill(h); submit(h.w, h.d.querySelector('form'));
     await until(() => h.d.body.textContent.includes('Saved to Compass, but'));
     assert.match(h.d.body.textContent, /Previously saved result/); assert.equal(button(h.d, 'Save entry').disabled, true);
-    fail = false; click(h.w, button(h.d, 'Refresh entries')); await until(() => button(h.d, 'Save entry') && !button(h.d, 'Save entry').disabled);
+    fail = false; click(h.w, button(h.d, 'Try again')); await until(() => button(h.d, 'Save entry') && !button(h.d, 'Save entry').disabled);
     assert.equal(saves, 1); assert.equal(h.d.querySelector('[name="value"]').value, '');
   } finally { h.close(); }
 });

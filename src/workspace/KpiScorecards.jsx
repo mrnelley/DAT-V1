@@ -31,7 +31,7 @@ export function KpiChart({ metric, series }) {
     <details><summary>Monthly values</summary><table><thead><tr><th>Month</th><th>Result</th><th>Last updated</th><th>Rules</th><th>Target</th></tr></thead><tbody>{series.map(p => <tr key={p.period}><td>{p.period}</td><td>{p.state === "not_started" ? "Not tracking yet" : formatKpi(p.value, p.unit || metric.unit)}</td><td>{p.baseline ? "Opening balance" : p.observedOn || "—"}{p.carried ? " · latest available" : ""}</td><td>{p.version ? "Version " + p.version : "—"}</td><td>{p.target?.value == null ? "—" : formatKpi(p.target.value,p.unit||metric.unit)}</td></tr>)}</tbody></table></details>
   </div>;
 }
-function KpiDetails({ metric, observations, month, leadershipPriorities, leadership = false, relationships = [], allMetrics = [], workContributions = [], actions, showOwnership, goal, strategy }) {
+export function KpiDetails({ metric, observations, month, leadershipPriorities, leadership = false, relationships = [], allMetrics = [], workContributions = [], actions, showOwnership, goal, strategy }) {
   const series = progressSeries(metric, observations, month), value = series.at(-1)?.value;
   const entries = observations.filter(e => e.metricId === metric.id), elt = entries.filter(e => e.leadershipRoles?.some(r => ['elt', 'executive'].includes(r)));
   const directWork = workContributions.filter(p=>p.priority.kpiIds?.includes(metric.id) && (!leadership || p.roles?.some(r=>['elt','executive'].includes(r))));
@@ -155,7 +155,7 @@ export default function KpiScorecards({ kind }) {
           <Field label="Property region" value={region} onChange={event => switchView(() => setRegion(event.target.value))}>
             <option value="">All results</option>{(data.regions || []).map(region => <option key={region.id} value={region.id}>{region.name}</option>)}
           </Field>
-          <Action onClick={resource.reload}>Refresh scorecard</Action>
+
         </div>
         {region && <Notice>Showing reported results for this region.</Notice>}
         <div className={strategic ? 'cards' : 'cards annual'}>
@@ -211,7 +211,7 @@ export default function KpiScorecards({ kind }) {
     }}</ResourceState>;
 }
 
-function MeasureRow({item,select}) {
+export function MeasureRow({item,select}) {
   const {metric,reading,status,series} = item;
   const points = series.filter(point => point.value != null);
   const max = Math.max(1, ...points.map(point => Math.abs(point.value)));

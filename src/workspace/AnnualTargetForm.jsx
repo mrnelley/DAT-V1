@@ -33,6 +33,6 @@ export default function AnnualTargetForm({ metric, month, reload, close }) {
       <div className="workspace-actions"><Action primary type="submit">Save target</Action><Action onClick={close}>Cancel</Action></div>
     </fieldset>
     <Notice error={operation.failed}>{operation.message}</Notice>
-    {saved && <Action disabled={operation.busy} onClick={() => operation.run(refresh, 'Scorecard refreshed.', { focus: false })}>Refresh scorecard</Action>}
+    {saved && <Action disabled={operation.busy} onClick={() => operation.run(refresh, 'Scorecard refreshed.', { focus: false })}>Try again</Action>}
   </Panel>;
 }
