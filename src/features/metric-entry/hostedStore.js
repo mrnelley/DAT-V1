@@ -65,6 +65,7 @@ export const metricStore = {
   baselineContext: metricId => rpc('compass_baseline_context',{metric_key:metricId}),
   saveBaseline: payload => rpc('compass_save_baseline',{payload}),
   reportingControls: () => rpc('compass_admin_reporting_controls'),
+  reminderActionChoices: payload => rpc('compass_admin_reminder_action_choices',{payload}),
   saveReportingControls: payload => rpc('compass_admin_save_reporting_controls',{payload}),
   eltWorkspace: date => rpc('compass_elt_workspace', {as_of:date}),
   saveEltWorkspace: payload => rpc('compass_save_elt_workspace', {payload}),

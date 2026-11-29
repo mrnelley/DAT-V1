@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Drawer, IconButton, SvgIcon } from '@mui/material';
-import { WorkspaceContext, useOperation, useResource, useUnsaved, useWorkspace } from './hooks.js';
+import { WorkspaceContext, useOperation, useResource, useUnsaved, useWorkspace, visible } from './hooks.js';
 import { Action, Choices, Field, Help, Notice, Panel, ResourceState } from './ui.jsx';
 import { MetricForm } from './MetricEntry.jsx';
 import { metricForMonth } from '../features/scorecards/kpiMethods.js';
+import { reminderActions, reminderPages, actionKey } from './reminders.js';
 import { formatKpi } from '../features/scorecards/kpiProgress.js';
 const NotificationsNoneIcon=()=> <SvgIcon><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zm5 3h4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></SvgIcon>;
 
@@ -18,17 +19,38 @@ export default function NeedsAttention() {
  useEffect(()=>{if(resource.data && !shown.current){shown.current=true;if(resource.data.alerts.length)setOpen(true);}},[resource.data]);
  useEffect(()=>{const showActions=event=>{if(canNavigate()){setOpen(true);setTab('actions');setSelected(null);setActionSearch(event.detail?.title || '');}};window.addEventListener('compass-open-actions',showActions);return()=>window.removeEventListener('compass-open-actions',showActions);},[canNavigate]);
  const complete=async alert=>{await store.completeAlert({id:alert.id,occurrenceOn:alert.occurrenceOn});await resource.reload();setSelected(null);};
+ const openReminder=alert=>{
+  if(alert.destination==='page'){if(workspace.navigate(alert.pageKey)!==false)setOpen(false);return;}
+  if(canNavigate()){setAction(null);setActionSearch('');setIncludeDone(false);setSelected(alert);if(alert.destination==='actions')setTab('actions');}
+ };
  const close=()=>{if(canNavigate()){setOpen(false);setSelected(null);setAction(null);}};
  const readOnly=store.workspaceSession?.()?.allowWrites===false;
  return <><IconButton aria-label="Needs attention" title="Needs attention" onClick={()=>setOpen(true)}><Badge badgeContent={resource.data?.alerts.length || 0} color="error"><NotificationsNoneIcon/></Badge></IconButton>
  <WorkspaceContext.Provider value={{...workspace,registerGuard,canNavigate}}><Drawer anchor="right" open={open} onClose={close} PaperProps={{className:'scorecard-drawer react-workspace',sx:{width:{xs:'100%',sm:560},minHeight:0,maxWidth:'100%',background:'var(--hdc-canvas)'}}}><div className="drawer-top"><h2>Needs attention</h2><IconButton aria-label="Close needs attention" onClick={close}>×</IconButton></div><div className="drawer-body">
  <Choices label="Attention panel" items={[["alerts","Reminders"],["actions","My action items"]]} value={tab} onChange={value=>{if(canNavigate()){setTab(value);setSelected(null);setAction(null);}}}/><Notice error={op.failed}>{op.message}</Notice>
- <ResourceState resource={resource}>{data=>tab==='alerts' ? selected ? <><Action onClick={()=>{if(canNavigate())setSelected(null);}}>Back to reminders</Action><h3>{selected.title}</h3>{selected.destination==='baseline'?<BaselineEditor alert={selected} readOnly={readOnly} onSaved={()=>complete(selected)}/>:<ProgressReminder alert={selected} readOnly={readOnly} onSaved={()=>complete(selected)}/>}</> : <>{!data.alerts.length && <p>You’re caught up.</p>}{data.alerts.map(alert=><Panel key={alert.id}><h3>{alert.title}</h3><p>Available {alert.occurrenceOn}</p><div className="workspace-actions"><Action primary onClick={()=>{if(canNavigate()){if(alert.destination==='actions'){setTab('actions');setSelected(alert);}else setSelected(alert);}}}>{alert.destination==='baseline'?'Set baseline':alert.destination==='progress'?'Record progress':'Open my action items'}</Action><Action disabled={op.busy || readOnly} onClick={()=>op.run(()=>complete(alert),'Reminder completed.',{focus:false})}>Mark done</Action></div></Panel>)}</> : <>
+ <ResourceState resource={resource}>{data=>{
+ const relevantActions=reminderActions(data.actions,selected);
+ const shownActions=relevantActions.filter(a=>(includeDone || !['complete','cancelled'].includes(a.status)) && (a.title+' '+a.priorityTitle+' '+a.week).toLowerCase().includes(actionSearch.toLowerCase()));
+ return tab==='alerts' ? selected ? <>
+  <Action onClick={()=>{if(canNavigate())setSelected(null);}}>Back to reminders</Action><h3>{selected.title}</h3>
+  {selected.message && <p style={{whiteSpace:'pre-wrap'}}>{selected.message}</p>}
+  {selected.destination==='baseline'?<BaselineEditor alert={selected} readOnly={readOnly} onSaved={()=>complete(selected)}/>:<ProgressReminder alert={selected} readOnly={readOnly} onSaved={()=>complete(selected)}/>}
+ </> : <>{!data.alerts.length && <p>You’re caught up.</p>}{data.alerts.map(alert=>{
+  const pageLabel=reminderPages.find(([key])=>key===alert.pageKey)?.[1];
+  const pageDenied=alert.destination==='page' && !visible(workspace.access,alert.pageKey);
+  return <Panel key={alert.id}><h3>{alert.title}</h3>{alert.message && <p style={{whiteSpace:'pre-wrap'}}>{alert.message}</p>}<p>Available {alert.occurrenceOn}</p>
+  {pageDenied && <Notice>This screen is not available with your current access. Contact Compass admin.</Notice>}
+  <div className="workspace-actions">
+   {alert.destination!=='note' && <Action primary disabled={pageDenied} onClick={()=>openReminder(alert)}>{alert.destination==='baseline'?'Set baseline':alert.destination==='progress'?'Record progress':alert.destination==='page'?'Open '+pageLabel:alert.actionScope==='selected'?'Review selected action items':'Open my action items'}</Action>}
+   <Action primary={alert.destination==='note'} disabled={op.busy || readOnly} onClick={()=>op.run(()=>complete(alert),'Reminder dismissed.',{focus:false})}>{alert.destination==='note'?'Acknowledge':'Dismiss reminder'}</Action>
+  </div></Panel>;
+ })}</> : <>
+  {selected?.destination==='actions' && <Panel><strong>{selected.title}</strong>{selected.message && <p style={{whiteSpace:'pre-wrap'}}>{selected.message}</p>}<div className="workspace-actions"><Action disabled={readOnly || op.busy} onClick={()=>op.run(()=>complete(selected),'Reminder dismissed.',{focus:false})}>Done reviewing</Action><Action onClick={()=>{if(canNavigate()){setSelected(null);setAction(null);setActionSearch('');}}}>Show all my action items</Action></div></Panel>}
   <Field type="search" label="Find an action item or priority" value={actionSearch} onChange={e=>{if(canNavigate())setActionSearch(e.target.value);}}/><Action aria-pressed={includeDone} onClick={()=>{if(canNavigate())setIncludeDone(v=>!v);}}>{includeDone?'Hide completed items':'Show completed items'}</Action>
-  {selected?.destination==='actions' && <Panel><strong>{selected.title}</strong><Action disabled={readOnly || op.busy} onClick={()=>op.run(()=>complete(selected),'Reminder completed.',{focus:false})}>Done reviewing</Action></Panel>}
-  {data.actions.filter(a=>(includeDone || !['complete','cancelled'].includes(a.status)) && (a.title+' '+a.priorityTitle+' '+a.week).toLowerCase().includes(actionSearch.toLowerCase())).map(a=><Panel key={a.userId+a.week+a.priorityId+a.taskId}><h3>{a.title}</h3><p>{a.priorityTitle} · Week of {a.week}</p>{action?.taskId===a.taskId && action?.week===a.week && action?.userId===a.userId ? <ActionEditor key={a.taskId+a.week} action={action} onCancel={()=>setAction(null)} onSaved={async()=>{setAction(null);await resource.reload();window.dispatchEvent(new Event('compass-action-updated'));}}/> : <><p>Status: {a.status.replaceAll('_',' ')}</p>{a.note && <p>{a.note}</p>}<Action disabled={readOnly} onClick={()=>{if(canNavigate())setAction(a);}}>Update progress</Action></>}</Panel>)}
-  {!data.actions.length && <p>No submitted action items are assigned to you yet.</p>}
- </>}</ResourceState></div></Drawer></WorkspaceContext.Provider></>;
+  {shownActions.map(a=><Panel key={actionKey(a)}><h3>{a.title}</h3><p>{a.priorityTitle} · Week of {a.week}</p>{action && actionKey(action)===actionKey(a) ? <ActionEditor key={actionKey(a)} action={action} onCancel={()=>setAction(null)} onSaved={async()=>{setAction(null);await resource.reload();window.dispatchEvent(new Event('compass-action-updated'));}}/> : <><p>Status: {a.status.replaceAll('_',' ')}</p>{a.note && <p>{a.note}</p>}<Action disabled={readOnly} onClick={()=>{if(canNavigate())setAction(a);}}>Update progress</Action></>}</Panel>)}
+  {!shownActions.length && <p>{relevantActions.length?'No action items match these filters. Try showing completed items or clearing your search.':selected?.actionScope==='selected'?'These selected items are no longer available to you. Contact Compass admin if you still need to act on this reminder.':'No submitted action items are assigned to you yet.'}</p>}
+ </>;
+ }}</ResourceState></div></Drawer></WorkspaceContext.Provider></>;
 }
 
 function ActionEditor({action,onSaved,onCancel}) {

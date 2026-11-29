@@ -43,7 +43,7 @@ export default function WorkspaceApp({ store }) {
   const setRoute = useCallback((next, replace = false) => {
     window.history[replace ? 'replaceState' : 'pushState'](null, '', '/#' + next); setView(next);
   }, []);
-  const navigate = useCallback(next => { if (next !== currentView.current && canNavigate()) setRoute(next); }, [canNavigate, setRoute]);
+  const navigate = useCallback(next => { if (next === currentView.current) return true; if (!canNavigate()) return false; setRoute(next); return true; }, [canNavigate, setRoute]);
   const refreshIdentity = useCallback(async (reset = false) => {
     const id = ++request.current;
     if (reset) { setAuth(s => ({ ...s, access: null, loading: true, error: '' })); setEpoch(n => n + 1); }
