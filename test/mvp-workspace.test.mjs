@@ -23,6 +23,8 @@ test('annual scorecard records an update and edits its target without leaving th
     saveAnnualTarget:async p=>{savedTarget=p;metric.annualTargets=[{effectiveMonth:p.effectiveMonth,revision:1,target:{operator:p.operator,value:p.value}}];},
   },{kind:'annual',access:{admin:true,metrics:true}});
   try {
+    await until(()=>h.d.querySelector('#report-month'));
+    change(h.w,h.d.querySelector('#report-month'),month);
     await until(()=>h.d.querySelector('[data-measure="cash"]'));
     click(h.w,h.d.querySelector('[data-measure="cash"]'));
     await until(()=>button(h.d,'Record progress'));

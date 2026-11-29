@@ -1,6 +1,6 @@
 export function annualTargetAt(metric, month, fallback) {
   const latest = (metric.annualTargets || []).filter(t => t.effectiveMonth.slice(0,4) === month.slice(0,4) && t.effectiveMonth.slice(0,7) <= month).at(-1);
-  return latest ? latest.target : fallback;
+  return latest ? latest.target?.value == null ? null : latest.target : fallback;
 }
 export const formulas = {
   reported: { label: 'Use the reported number', inputs: ['value'], defaults: ['Reported result'], equation: 'Reported result' },
@@ -8,6 +8,7 @@ export const formulas = {
   ratio: { label: 'Ratio', inputs: ['numerator', 'denominator'], defaults: ['Amount being compared', 'Comparison amount'], equation: 'A ÷ B' },
   difference: { label: 'Difference', inputs: ['numerator', 'denominator'], defaults: ['Starting amount', 'Amount to subtract'], equation: 'A − B' },
   growth: { label: 'Percentage change', inputs: ['numerator', 'denominator'], defaults: ['Current value', 'Previous value'], equation: '(A − B) ÷ |B| × 100' },
+  weighted_blend: { label: 'Weighted percentage blend', inputs: [], defaults: [], equation: 'Each reported percentage × its weight' },
 };
 export const aggregations = {
   latest: 'Use the latest observation in each month',
@@ -19,6 +20,12 @@ export const aggregations = {
 };
 export function formulaResult(config, inputs) {
   const type = config.formula || 'reported';
+  if (type === 'weighted_blend') {
+    if (blendProblem(config)) return null;
+    const components = config.components;
+    if (components.some(c => inputs[c.key] == null || inputs[c.key] === '' || !Number.isFinite(Number(inputs[c.key])) || Number(inputs[c.key]) < 0 || Number(inputs[c.key]) > 100)) return null;
+    return components.reduce((sum, c) => sum + Number(inputs[c.key]) * Number(c.weight) / 100, 0);
+  }
   const keys = formulas[type]?.inputs;
   if (!keys || keys.some(key => inputs[key] == null || inputs[key] === '' || !Number.isFinite(Number(inputs[key])))) return null;
   const a = Number(inputs.numerator), b = Number(inputs.denominator);
@@ -35,9 +42,23 @@ export function metricForMonth(metric, month) {
   const method = methodAt(metric, month + '-31');
   if (!method) return { ...metric, planned: false, method: null };
   const config = method.configuration;
-  return { ...metric, ...config, id: metric.id, methods: metric.methods, department: config.relatedDepartment, method, planned: config.year === Number(month.slice(0,4)) && !!config.annualObjectiveId, target: annualTargetAt(metric, month, config.target || null) };
+  const override = (metric.annualTargets || []).some(t => t.effectiveMonth.slice(0,4) === month.slice(0,4) && t.effectiveMonth.slice(0,7) <= month);
+  const target = annualTargetAt(metric, month, config.target || null);
+  return { ...metric, ...config, id: metric.id, methods: metric.methods, department: config.relatedDepartment, method, planned: config.year === Number(month.slice(0,4)) && !!config.annualObjectiveId, target, ...(override ? {goalStatus:target ? 'set' : 'tracking'} : {}) };
+}
+export function blendProblem(config) {
+  const components = config.components;
+  if (!Array.isArray(components) || components.length < 2 || components.length > 12) return 'Add between two and twelve percentage components.';
+  if (new Set(components.map(c => c.key)).size !== components.length || components.some(c => !/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(c.key) || !c.label?.trim() || c.weight == null || c.weight === '' || !Number.isFinite(Number(c.weight)) || Number(c.weight) <= 0)) return 'Give each component a unique key, label and positive weight.';
+  return Math.abs(components.reduce((sum,c) => sum + Number(c.weight),0) - 100) > 0.000001 ? 'Component weights must total 100%.' : '';
+}
+export function inputFields(config) {
+  if (config.formula === 'weighted_blend') return (config.components || []).map(c => ({...c,label:`${c.label} · ${c.weight}% weight`}));
+  const formula = formulas[config.formula] || formulas.reported;
+  return formula.inputs.map((key,i) => ({key,label:config.inputLabels?.[key] || formula.defaults[i]}));
 }
 export function methodDescription(config) {
+  if (config.formula === 'weighted_blend') return (config.components || []).map(c => `${c.label} × ${c.weight}%`).join(' + ') + '. Use the latest reported blend; supporting work does not change the result.';
   const type = config.formula || 'reported', labels = config.inputLabels || {}, defaults = formulas[type]?.defaults || ['Result'];
   const a = labels.numerator || defaults[0], b = labels.denominator || defaults[1];
   const equation = type === 'reported' ? (labels.value || 'Reported result') : type === 'percentage' ? `${a} ÷ ${b} × 100` : type === 'ratio' ? `${a} ÷ ${b}` : type === 'difference' ? `${a} − ${b}` : `(${a} − ${b}) ÷ |${b}| × 100`;
@@ -61,7 +82,8 @@ export function configurationProblem(config) {
   if (config.effectiveFrom < config.startsOn || Number(config.effectiveFrom.slice(0,4)) !== config.year) return 'The effective date must be on or after the tracking start and within the planning year.';
   if (config.target && (config.target.value == null || !Number.isFinite(Number(config.target.value)))) return 'Enter a numeric target or clear the target field.';
   if (!compatibleAggregations(config.formula, config.unit).some(([key]) => key === config.aggregation)) return 'Choose a calculation and monthly combination rule that work together.';
-  if (['percentage','growth'].includes(config.formula) && config.unit !== 'percent') return 'Percentages and percentage changes use percent units.';
+  if (['percentage','growth','weighted_blend'].includes(config.formula) && config.unit !== 'percent') return 'Percentage calculations use percent units.';
+  if (config.formula === 'weighted_blend') return blendProblem(config);
   if (!formulas[config.formula]?.inputs.every(key => config.inputLabels?.[key]?.trim())) return 'Name each input so the person entering data knows what to report.';
   return '';
 }

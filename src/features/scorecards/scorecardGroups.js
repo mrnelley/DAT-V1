@@ -14,8 +14,10 @@ const outcomeSources = {
 export function metricReading(metric, observations, month) {
   const series = progressSeries(metric, observations, month);
   const reading = series.at(-1);
-  return { metric, series, reading, status: progressStatus(reading?.baseline ? null : reading?.value, metric.target) };
+  return { metric, series, reading, status: progressStatus(reading?.baseline ? null : reading?.value, assessmentTarget(metric)) };
 }
+export function assessmentTarget(metric) { return ['review','provisional','baseline'].includes(metric.goalStatus) ? null : metric.target; }
+export const goalLabels = { tracking:'Tracking only', unset:'Target not set', review:'Target needs clarification', provisional:'Provisional target', baseline:'Establishing baseline' };
 
 export function scorecardGroups({ kind, data, metrics, observations, month, region }) {
   const read = metric => metricReading(metric, observations, month);
@@ -25,7 +27,8 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
       id: m.id, title: m.name, target: m.target, pillar_id: m.pillarId,
     }));
     return pillars.map(pillar => wrap(pillar.id, pillar.title, outcomes.filter(o => o.pillar_id === pillar.id).map(outcome => {
-      const source = metrics.find(m => m.id === (outcomeSources[outcome.id] || outcome.id));
+      const sourceId = month.slice(0,4) === '2027' && outcome.id === 'strategic-metric-5' ? 'hr-employee-satisfaction' : outcomeSources[outcome.id] || outcome.id;
+      const source = metrics.find(m => m.id === sourceId);
       const target = region ? null : outcome.target;
       const metric = { ...source, id: source?.id || outcome.id, name: outcome.title, unit: target?.unit || source?.unit, visualization: source?.visualization || 'line', target };
       const result = read(metric);
@@ -39,7 +42,7 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
     return (data.annualObjectives || []).map(goal => wrap(goal.id, goal.title, metrics.filter(m => m.planned && m.annualObjectiveId === goal.id).map(read))).filter(group => group.items.length);
   }
   return approvedAnnualDomains.map(domain => {
-    const items = domain.metrics.map(definition => {
+    const items = Number(month.slice(0,4)) >= 2027 ? metrics.filter(m => m.planned && m.domain === domain.name).map(read) : domain.metrics.map(definition => {
       const metric = metrics.find(m => m.id === definition.id);
       return read(metric || { ...definition, target: null, planned: false });
     });
@@ -51,7 +54,7 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
         seen.add(priority.id);
         return true;
       });
-      const status = groupStatus(priorities.map(({ priority }) => ({ status: priority.status || 'pending' })));
+      const status = groupStatus([...items,...priorities.map(({ priority }) => ({ status: priority.status || 'pending' }))]);
       return { ...wrap(domain.name, domain.name, items), priorities, status };
     }
     return wrap(domain.name, domain.name, items);
@@ -59,7 +62,7 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
 }
 
 export function additionalAnnualMeasures(metrics, observations, month) {
-  return metrics.filter(m => m.planned && !annualMetricIds.has(m.id))
+  return metrics.filter(m => m.planned && (Number(month.slice(0,4)) >= 2027 ? !approvedAnnualDomains.some(d=>d.name === m.domain) : !annualMetricIds.has(m.id)))
     .map(metric => metricReading(metric, observations, month));
 }
 

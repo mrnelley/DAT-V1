@@ -1,5 +1,5 @@
 import { ButtonBase, Drawer, IconButton } from '@mui/material';
-import { additionalAnnualMeasures, scorecardGroups, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
+import { additionalAnnualMeasures, assessmentTarget, goalLabels, scorecardGroups, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 import { focusContent } from './focus.js';
 import { MetricForm } from './MetricEntry.jsx';
 import AnnualTargetForm from './AnnualTargetForm.jsx';
@@ -28,7 +28,7 @@ export function KpiChart({ metric, series }) {
           ? <rect x={x(i) - 10} y={Math.min(y(0), y(p.value))} width="20" height={Math.max(1, Math.abs(y(0) - y(p.value)))} fill="currentColor"><title>{p.period}: {formatKpi(p.value, metric.unit)}</title></rect>
           : <><circle cx={x(i)} cy={y(p.value)} r="4" fill="currentColor"><title>{p.period}: {formatKpi(p.value, metric.unit)}</title></circle>{i > 0 && series[i - 1].value != null && series[i - 1].methodId === p.methodId && <line x1={x(i - 1)} x2={x(i)} y1={y(series[i - 1].value)} y2={y(p.value)} stroke="currentColor" strokeWidth="2" />}</>)}</g>)}
       </svg>)}
-    <details><summary>Monthly values</summary><table><thead><tr><th>Month</th><th>Result</th><th>Last updated</th><th>Rules</th><th>Target</th></tr></thead><tbody>{series.map(p => <tr key={p.period}><td>{p.period}</td><td>{p.state === "not_started" ? "Not tracking yet" : formatKpi(p.value, p.unit || metric.unit)}</td><td>{p.baseline ? "Opening assumption" : p.observedOn || "—"}{p.carried ? " · latest available" : ""}</td><td>{p.version ? "Version " + p.version : "—"}</td><td>{p.target?.value == null ? "—" : formatKpi(p.target.value,p.unit||metric.unit)}</td></tr>)}</tbody></table></details>
+    <details><summary>Monthly values</summary><table><thead><tr><th>Month</th><th>Result</th><th>Last updated</th><th>Rules</th><th>Target</th></tr></thead><tbody>{series.map(p => <tr key={p.period}><td>{p.period}</td><td>{p.state === "not_started" ? "Not tracking yet" : formatKpi(p.value, p.unit || metric.unit)}</td><td>{p.baseline ? "Opening balance" : p.observedOn || "—"}{p.carried ? " · latest available" : ""}</td><td>{p.version ? "Version " + p.version : "—"}</td><td>{p.target?.value == null ? "—" : formatKpi(p.target.value,p.unit||metric.unit)}</td></tr>)}</tbody></table></details>
   </div>;
 }
 function KpiDetails({ metric, observations, month, leadershipPriorities, leadership = false, relationships = [], allMetrics = [], workContributions = [], actions, showOwnership, goal, strategy }) {
@@ -36,17 +36,19 @@ function KpiDetails({ metric, observations, month, leadershipPriorities, leaders
   const entries = observations.filter(e => e.metricId === metric.id), elt = entries.filter(e => e.leadershipRoles?.some(r => ['elt', 'executive'].includes(r)));
   const directWork = workContributions.filter(p=>p.priority.kpiIds?.includes(metric.id) && (!leadership || p.roles?.some(r=>['elt','executive'].includes(r))));
   const work = (leadershipPriorities || []).filter(p => p.priority.kpiIds?.includes(metric.id));
-  return <section className="kpi-detail"><Status value={progressStatus(series.at(-1)?.baseline ? null : value, metric.target)} />
+  return <section className="kpi-detail"><Status value={progressStatus(series.at(-1)?.baseline ? null : value, assessmentTarget(metric))} />
     {showOwnership && <p>{metric.scope === 'enterprise' ? 'Enterprise KPI' : 'Department KPI'} · Owners: {(metric.ownerDepartments || []).join(', ') || 'Not assigned'}</p>}
     {goal && <p>Annual goal: {goal.title}{strategy && <> · {strategy.title}</>}</p>}
     <strong className="kpi-current">{formatKpi(value, metric.unit)}</strong>
-    {series.at(-1)?.baseline ? <p>Assumed opening balance · {metric.baseline?.date}. No reported update yet.</p> : series.at(-1)?.observedOn && <p>Last reported {series.at(-1).observedOn}{series.at(-1).carried ? ' · latest available update' : ''}</p>}
-    {metric.baseline && value!=null && !series.at(-1)?.baseline && <p>{value<=metric.baseline.value ? 'Reduction' : 'Increase'} from {formatKpi(metric.baseline.value,metric.unit)} opening assumption: {formatKpi(Math.abs(metric.baseline.value-value),metric.unit)}.</p>}
-    {metric.target && <p>Target: {{gte: 'At least', gt: 'Greater than', lte: 'At most', lt: 'Less than'}[metric.target.operator]} {formatKpi(metric.target.value, metric.unit)}</p>}
+    {series.at(-1)?.baseline ? <p>{metric.baseline?.label || "Opening balance"} · {metric.baseline?.date}. No reported update yet.</p> : series.at(-1)?.observedOn && <p>Last reported {series.at(-1).observedOn}{series.at(-1).carried ? ' · latest available update' : ''}</p>}
+    {metric.baseline && value!=null && !series.at(-1)?.baseline && <p>{value<=metric.baseline.value ? 'Reduction' : 'Increase'} from {formatKpi(metric.baseline.value,metric.unit)} opening balance: {formatKpi(Math.abs(metric.baseline.value-value),metric.unit)}.</p>}
+    {metric.target?.value != null && <p>Target: {{gte: 'At least', gt: 'Greater than', lte: 'At most', lt: 'Less than'}[metric.target.operator]} {formatKpi(metric.target.value, metric.unit)}</p>}
+    {goalLabels[metric.goalStatus] && <p><strong>{goalLabels[metric.goalStatus]}</strong></p>}
+    {metric.goalNote && <p>{metric.goalNote}</p>}
     {actions}
     <details><summary>Trend and monthly results</summary><KpiChart metric={metric} series={series} /></details>
     {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p><p>The result above includes all departments.</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
-    <details><summary>{leadership ? 'ELT evidence' : 'Results and supporting work'} ({(leadership ? elt : entries).length})</summary>{(leadership ? elt : entries).map(e => <article key={e.id}><p><strong>{e.kind === 'support' ? 'Supporting work' : formatKpi(e.value, metric.unit)}</strong> · {e.observedOn} · {e.department}</p><p>{e.description}</p><small>{e.contributor}</small></article>)}</details>
+    <details><summary>{leadership ? 'ELT evidence' : 'Results and supporting work'} ({(leadership ? elt : entries).length})</summary>{(leadership ? elt : entries).map(e => <article key={e.id}><p><strong>{e.kind === 'support' ? 'Supporting work' : formatKpi(e.value, metric.unit)}</strong> · {e.observedOn} · {e.department}</p><p>{e.description}</p>{e.inputValues && Object.keys(e.inputValues).length > 0 && <dl>{(metric.methods?.find(v=>v.id===e.methodVersionId)?.configuration.components || metric.components || []).map(c=><div key={c.key}><dt>{c.label} · {c.weight}% weight</dt><dd>{formatKpi(e.inputValues[c.key],"percent")}</dd></div>)}</dl>}<small>{e.contributor}</small></article>)}</details>
     {!!directWork.length && <details><summary>Weekly priorities and action plans ({directWork.length})</summary>{directWork.map((w,i)=><article key={i}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>)}</details>}
     {!!relationships.length && <ConnectedWork metric={metric} relationships={relationships} metrics={allMetrics} work={workContributions} observations={observations} month={month} leadership={leadership}/>}
     <details><summary>How this KPI is measured</summary>{metric.method && <p>Tracking since {metric.startsOn}. Rules version {metric.method.version}, effective {metric.method.effective_from}. {metric.sourceNote}</p>}<p>{metric.definition || 'Definition needs Admin planning.'}</p><p>{metric.method ? methodDescription(metric) : ({ latest: 'Latest observed result in each month.', sum: 'Total of recorded contributions in each month.', cumulative: 'Running total of contributions from January through each month.', average: 'Arithmetic average of results in each month.', weighted_rate: 'Combined numerator divided by combined denominator, shown as a percentage.' })[metric.aggregation]}</p></details>
@@ -65,8 +67,9 @@ function ConnectedWork({metric,relationships,metrics,work,observations,month,lea
 }
 
 export default function KpiScorecards({ kind }) {
-  const { store, access, canNavigate = () => true } = useWorkspace(), [month, setMonth] = useState(monthNow), [department, setDepartment] = useState(''), [region, setRegion] = useState('');
+  const { store, access, canNavigate = () => true } = useWorkspace(), [month, setMonth] = useState(() => kind === 'annual' && monthNow() < '2027-01' ? '2027-01' : monthNow()), [department, setDepartment] = useState(''), [region, setRegion] = useState('');
   const [editor,setEditor] = useState(null), [detail,setDetail] = useState(null);
+  const [scope,setScope] = useState('enterprise');
   const resource = useResource(() => store.scorecards(month), [store, month]);
   const entryAccess = useResource(() => kind !== 'leadership' && access?.metrics && store.context ? store.context() : Promise.resolve({}), [store,kind,access?.metrics]);
   const switchView = apply => { if (canNavigate()) { setEditor(null); setDetail(null); apply(); } };
@@ -75,7 +78,8 @@ export default function KpiScorecards({ kind }) {
   return <ResourceState resource={resource}>{data => {
       const observations = (data.observations || []).filter(e => !region || e.regionId === region);
       const allMetrics = scorecardMetrics(data, month, region);
-      const visibleMetrics = allMetrics.filter(metric => !department || metric.ownerDepartments?.includes(department));
+      const visibleMetrics = allMetrics.filter(metric => (!department || metric.ownerDepartments?.includes(department)) &&
+        (strategic || leadership || Number(month.slice(0,4)) < 2027 || !scope || (department ? metric.departmentScopes?.[department] || metric.scope : metric.scope) === scope));
       const groups = scorecardGroups({ kind, data, metrics: visibleMetrics, observations, month, region });
       const additional = !strategic && !leadership ? additionalAnnualMeasures(visibleMetrics, observations, month) : [];
       const group = groups.find(group => group.id === detail?.groupId);
@@ -92,7 +96,7 @@ export default function KpiScorecards({ kind }) {
         if (leadership || region || store.workspaceSession?.()?.allowWrites === false) return null;
         const reportingAccess = entryAccess.data;
         const writable = reportingAccess?.metricPermissions?.filter(p => p.metricId === metric.id && p.canWrite).map(p => p.department) || [];
-        const canRecord = writable.length > 0 && month <= monthNow();
+        const canRecord = writable.length > 0;
         const canSetTarget = access?.admin && store.saveAnnualTarget && month >= monthNow();
         const buttonId = type => 'scorecard-' + type + '-' + metric.id;
         const open = type => {
@@ -106,7 +110,7 @@ export default function KpiScorecards({ kind }) {
           if (editor.type === 'progress' && canRecord) {
             const lastDate = new Date(Date.UTC(Number(month.slice(0,4)), Number(month.slice(5,7)), 0)).toISOString().slice(0,10);
             const today = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-            const date = month === monthNow() ? today : lastDate;
+            const date = month === monthNow() ? today : month > monthNow() ? month+'-01' : lastDate;
             const owner = metric.ownerDepartments?.find(department=>writable.includes(department));
             return <MetricForm key={metric.id+month} access={reportingAccess} allowedMetricIds={[metric.id]} scorecard={{month,date,lastDate,department:owner || writable[0],departments:writable}}
               onCancel={()=>close('progress')} onSaved={async()=>{const refreshed=await resource.reload();if(refreshed)close('progress');return refreshed;}} />;
@@ -120,7 +124,7 @@ export default function KpiScorecards({ kind }) {
       const metricDetails = metric => {
         const goal = (data.annualObjectives || []).find(goal => goal.id === metric.annualObjectiveId);
         const strategy = (data.strategicObjectives || []).find(objective => objective.id === goal?.strategic_objective_id);
-        return <KpiDetails key={metric.id} metric={metric} observations={observations} month={month} goal={goal} strategy={strategy}
+        return <KpiDetails key={metric.id} metric={department ? {...metric,scope:metric.departmentScopes?.[department] || metric.scope} : metric} observations={observations} month={month} goal={goal} strategy={strategy}
           leadership={leadership} leadershipPriorities={data.leadershipPriorities} showOwnership={!strategic}
           relationships={data.relationships} allMetrics={allMetrics} workContributions={data.workContributions}
           actions={metric.planned ? actionPanel(metric) : null} />;
@@ -144,9 +148,10 @@ export default function KpiScorecards({ kind }) {
           <span key={status} className={'legend-item '+status}><span className="dot" />{statusLabels[status]}</span>
         ))}</div>
         <div className="workspace-filter">
-          {!strategic && <Field label="Owning department" value={department} onChange={event => switchView(() => setDepartment(event.target.value))}>
-            <option value="">All departments</option>{(data.departments || []).map(name => <option key={name}>{name}</option>)}
+          {!strategic && <Field label="Reporting team" value={department} onChange={event => switchView(() => setDepartment(event.target.value))}>
+            <option value="">All teams</option>{(data.departments || []).map(name => <option key={name}>{name}</option>)}
           </Field>}
+          {!strategic && !leadership && Number(month.slice(0,4)) >= 2027 && <Field name="scorecardScope" label="KPI scope" value={scope} onChange={event=>switchView(()=>setScope(event.target.value))}><option value="enterprise">Enterprise KPIs</option><option value="department">Department KPIs</option><option value="">All KPIs</option></Field>}
           <Field label="Property region" value={region} onChange={event => switchView(() => setRegion(event.target.value))}>
             <option value="">All results</option>{(data.regions || []).map(region => <option key={region.id} value={region.id}>{region.name}</option>)}
           </Field>
@@ -195,9 +200,10 @@ export default function KpiScorecards({ kind }) {
               </section>
             </> : item ? metricDetails(item.metric) : group ? <>
               <Status value={group.status} />
-              {group.priorities ? <PriorityRecords items={group.priorities} /> : group.items.map(item => (
+              {group.items.map(item => (
                 <MeasureRow key={item.id || item.metric.id} item={item} select={() => open(group.id,item.id || item.metric.id)} />
               ))}
+              {group.priorities && <PriorityRecords items={group.priorities} />}
             </> : null}
           </div>
         </Drawer>
@@ -212,7 +218,7 @@ function MeasureRow({item,select}) {
   const value = reading?.value == null ? 'Not reported' : formatKpi(reading.value,metric.unit);
   return <ButtonBase className={'metric scorecard-measure '+status} data-measure={item.id || metric.id} onClick={select} aria-haspopup="dialog">
     <span className="metric-name"><span className="dot" aria-label={statusLabels[status]} role="img" />{metric.name}</span>
-    <span className="metric-value"><strong className="kpi-current">{value}</strong>{reading?.baseline && <small>Opening assumption</small>}</span>
+    <span className="metric-value"><strong className="kpi-current">{value}</strong>{reading?.baseline && <small>Opening balance</small>}{goalLabels[metric.goalStatus] && <small>{goalLabels[metric.goalStatus]}</small>}</span>
     {points.length > 1 && metric.visualization !== 'number' && <span className="scorecard-mini-trend" aria-hidden="true">
       {series.map(point => <span key={point.period} style={{'--bar-height':point.value == null ? '0%' : Math.max(7,Math.abs(point.value)/max*100)+'%'}} />)}
     </span>}

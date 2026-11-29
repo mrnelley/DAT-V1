@@ -10,7 +10,7 @@ test('successful entry clears record fields, scrolls to its form and focuses its
     await until(() => h.d.querySelector('#metric-entry')); fill(h); submit(h.w, h.d.querySelector('form'));
     await until(() => h.d.activeElement === h.d.querySelector('[name="department"]'));
     assert.equal(h.d.querySelector('[name="value"]').value, ''); assert.equal(h.d.querySelector('[name="description"]').value, '');
-    assert.equal(h.d.querySelector('[name="metric"]').value, 'cash'); assert.ok(h.w.scrollCalls.some(c => c.id === 'metric-entry'));
+    assert.equal(h.d.querySelector('[name="metric"]').value, 'Days cash'); assert.ok(h.w.scrollCalls.some(c => c.id === 'metric-entry'));
   } finally { h.close(); }
 });
 test('nested KPI entry returns focus and scroll to the nested form', async () => {
