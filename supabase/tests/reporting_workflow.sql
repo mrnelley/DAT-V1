@@ -1,0 +1,40 @@
+begin;
+do $test$
+declare actor uuid; alert_id uuid:=gen_random_uuid(); a compass_private.reporting_alerts; data jsonb; week_start date:=date_trunc('week',date '2099-02-02')::date; points_before integer; task_doc jsonb; saved jsonb;
+begin
+ select user_id into strict actor from compass_private.members where active and 'admin'=any(roles) order by user_id limit 1;
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated')::text,true);
+ if (select deadline_at from compass_private.weekly_boundaries('2027-03-15'))<>timestamptz '2027-03-12 22:00Z' or (select grace_at from compass_private.weekly_boundaries('2027-03-15'))<>timestamptz '2027-03-15 13:00Z' then raise exception 'Friday-before deadline or DST grace incorrect'; end if;
+ if public.compass_weekly_context()->>'week'<>(date_trunc('week',now() at time zone 'America/New_York')::date+7)::text then raise exception 'Default must be next week'; end if;
+ perform public.compass_admin_save_reporting_controls(jsonb_build_object('kind','policy','effective_week','2099-01-05','timezone','America/New_York','deadline_offset',-3,'deadline_time','16:00','grace_offset',0,'grace_time','08:00','expectedRevision',0));
+ if (select deadline_at from compass_private.weekly_boundaries('2027-03-15'))<>timestamptz '2027-03-12 22:00Z' then raise exception 'Future policy rewrote historical timing'; end if;
+ perform public.compass_admin_save_reporting_controls(jsonb_build_object('kind','alert','id',alert_id,'title','Set cash baseline','audience','people','recipient_ids',jsonb_build_array(actor),'destination','baseline','metric_id','finance-1','starts_on','2026-01-01','local_time','09:00','timezone','America/New_York','recurrence','once','reporting_offset',0,'active',true,'expectedRevision',0));
+ data:=public.compass_attention_context();
+ if not exists(select 1 from jsonb_array_elements(data->'alerts') e where e->>'id'=alert_id::text) then raise exception 'Due personal reminder missing'; end if;
+ perform public.compass_complete_alert(jsonb_build_object('id',alert_id,'occurrenceOn','2026-01-01'));
+ if exists(select 1 from jsonb_array_elements(public.compass_attention_context()->'alerts') e where e->>'id'=alert_id::text) then raise exception 'Completed reminder still active'; end if;
+ select * into a from compass_private.reporting_alerts where id=alert_id;
+ a.starts_on:='2027-01-31';a.recurrence:='monthly';
+ if compass_private.alert_occurrence(a,'2027-02-28 15:00Z')<>'2027-02-28' or compass_private.alert_occurrence(a,'2027-03-30 15:00Z')<>'2027-02-28' or compass_private.alert_occurrence(a,'2027-03-31 15:00Z')<>'2027-03-31' then raise exception 'Month-end recurrence drifted'; end if;
+ perform public.compass_save_baseline(jsonb_build_object('metricId','finance-1','date','2099-01-01','value',123,'note','Test baseline','expectedRevision',0));
+ if not exists(select 1 from jsonb_array_elements(public.compass_baseline_context('finance-1')->'baselines') b where b->>'value'='123') then raise exception 'Baseline not stored'; end if;
+ begin
+  perform public.compass_save_baseline(jsonb_build_object('metricId','finance-1','date','2099-01-01','value',456,'expectedRevision',0));
+  raise exception 'Stale baseline allowed' using errcode='XX000';
+ exception when raise_exception then null; end;
+ select count(*) into points_before from compass_private.person_weekly_points;
+ task_doc:=jsonb_build_object('entries',jsonb_build_array(jsonb_build_object('id','test-priority','title','Explain cash movement','kpiIds',jsonb_build_array('finance-1'),'tasks',jsonb_build_array(jsonb_build_object('id','test-task','title','Review PHFA update','status','open','owner','test-owner')))));
+ insert into compass_private.person_weekly_reports(user_id,week,revision,submitted_revision,submitted,draft,last_submitted_at) values(actor,week_start,1,1,task_doc,task_doc,now()-interval '1 hour');
+ saved:=public.compass_save_action_progress(jsonb_build_object('userId',actor,'week',week_start,'priorityId','test-priority','taskId','test-task','status','blocked','note','Waiting for the PHFA decision','revision',0,'reportRevision',1));
+ if saved->>'status'<>'blocked' then raise exception 'Action progress not saved'; end if;
+ data:=public.compass_weekly_context(week_start);
+ if not exists(select 1 from jsonb_array_elements(data->'records') r where r->>'userId'=actor::text and r->'submitted'->'entries'->0->'tasks'->0->>'status'='blocked') then raise exception 'Weekly card did not receive action progress'; end if;
+ if (select count(*) from compass_private.person_weekly_points)<>points_before then raise exception 'Action updates changed submission scores'; end if;
+ data:=public.compass_scorecard_range('2027-02-01','2027-02-09');
+ if data->>'endDate'<>'2027-02-09' or exists(select 1 from jsonb_array_elements(data->'observations') e where (e->>'observedOn')::date>'2027-02-09') then raise exception 'Range includes future results'; end if;
+ if has_function_privilege('anon','public.compass_attention_context()','execute') or has_function_privilege('anon','public.compass_scorecard_range(date,date)','execute') then raise exception 'Anonymous access granted'; end if;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.compass_attention_context();raise exception 'Unknown account accessed alerts' using errcode='XX000';exception when insufficient_privilege then null;end;
+end; $test$;
+rollback;

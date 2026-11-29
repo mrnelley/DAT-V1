@@ -42,5 +42,5 @@ export function DataTable({ rows }) {
 
 export function Help({ label, children }) {
   const [open, setOpen] = useState(false);
-  return <Tooltip title={children} arrow open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} describeChild><IconButton size="small" aria-label={`Help: ${label}`} onClick={() => setOpen(v => !v)} onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>ⓘ</IconButton></Tooltip>;
+  return <Tooltip title={children} arrow followCursor enterDelay={200} disableInteractive open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} describeChild><IconButton size="small" aria-label={`Help: ${label}`} onClick={() => setOpen(v => !v)} onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>ⓘ</IconButton></Tooltip>;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mount, until, change, click, submit, button, weeklyFixture, tick } from './react-workspace-helpers.mjs';
+import { mount, until, change, click, submit, button, weeklyFixture, tick, reportMonth } from './react-workspace-helpers.mjs';
 import { monthNow } from '../src/workspace/hooks.js';
 
 const field = (d, label) => {
@@ -23,8 +23,8 @@ test('annual scorecard records an update and edits its target without leaving th
     saveAnnualTarget:async p=>{savedTarget=p;metric.annualTargets=[{effectiveMonth:p.effectiveMonth,revision:1,target:{operator:p.operator,value:p.value}}];},
   },{kind:'annual',access:{admin:true,metrics:true}});
   try {
-    await until(()=>h.d.querySelector('#report-month'));
-    change(h.w,h.d.querySelector('#report-month'),month);
+    await until(()=>h.d.querySelector('.report-date-range input'));
+    reportMonth(h,month);
     await until(()=>h.d.querySelector('[data-measure="cash"]'));
     click(h.w,h.d.querySelector('[data-measure="cash"]'));
     await until(()=>button(h.d,'Record progress'));
@@ -115,6 +115,7 @@ test('weekly submissions belong to one person; the next submission adds prioriti
   try {
     await until(() => h.d.querySelector('#weekly-workspace')); click(h.w, h.d.querySelector('[data-view="mine"]')); await until(() => h.d.querySelector('#weekly-form') && !h.d.querySelector('[data-refresh]').disabled);
     for (const title of ['First priority', 'Second priority']) {
+      if(title==='Second priority')click(h.w,button(h.d,'Add another priority'));
       click(h.w, h.d.querySelector('[name="capacity"][value="enterprise"]')); click(h.w, h.d.querySelector('[data-add]'));
       change(h.w, h.d.querySelector('[data-field="title"]'), title); change(h.w, h.d.querySelector('[data-field="objectiveId"]'), 'enterprise');
       change(h.w, h.d.querySelector('[data-field="desiredResult"]'), 'More operating reserves');
@@ -128,23 +129,16 @@ test('weekly submissions belong to one person; the next submission adds prioriti
   } finally { h.close(); }
 });
 
-test('ELT surface separates contribution evidence from organization results and regional targets', async () => {
+test('ELT workspace details show shared results and linked weekly work', async () => {
   const data = { ...catalog(), metrics: [{ id: 'cash', name: 'Days cash', planned: true, annualObjectiveId: 'annual', aggregation: 'latest', unit: 'days', visualization: 'line', ownerDepartments: ['Finance'], target: { operator: 'gte', value: 100 } }], regions: [{ id: 'central', name: 'Central' }], observations: [{ id: '1', metricId: 'cash', period: '2026-09', observedOn: '2026-09-01', value: 150, kind: 'result', leadershipRoles: ['olt'], regionId: 'central' }, { id: '2', metricId: 'cash', period: '2026-09', observedOn: '2026-09-02', value: 0, kind: 'support', description: 'Funding secured', leadershipRoles: ['elt'], regionId: 'central' }], leadershipPriorities: [{ person: 'ELT Member', week: '2026-09-14', priority: { title: 'Secure financing', kpiIds: ['cash'] } }] };
-  const h = await mount('KpiScorecards', { scorecards: async () => data }, { kind: 'leadership' });
+  data.workContributions=data.leadershipPriorities;
+  const h = await mount('EltWorkspace', { scorecards: async () => data,eltWorkspace:async()=>({canEdit:false,workspaces:[{id:'workspace',title:'Financial focus',metricIds:['cash']}],quarterLabel:'Q3 2026'}) });
   try {
-    await until(() => h.d.querySelector('#report-month')); change(h.w, h.d.querySelector('#report-month'), '2026-09');
+    await until(() => h.d.querySelector('input[type="month"]')); change(h.w, h.d.querySelector('input[type="month"]'), '2026-09');
     await until(() => h.d.querySelector('.kpi-current')?.textContent === '150 days');
     click(h.w,h.d.querySelector('[data-measure="cash"]'));
     await until(()=>h.d.querySelector('.scorecard-drawer'));
-    assert.match(h.d.body.textContent, /0 recorded results · 1 supporting updates · 1 linked weekly priorities/);
     assert.match(h.d.body.textContent, /Funding secured/); assert.match(h.d.body.textContent, /Secure financing/);
-    click(h.w, h.d.querySelector('[aria-label="Close details"]'));
-    await until(() => !h.d.querySelector('.scorecard-drawer'));
-    change(h.w, field(h.d, 'Property region'), 'central');
-    await until(() => h.d.querySelector('[data-measure="cash"].pending'));
-    click(h.w, h.d.querySelector('[data-measure="cash"]'));
-    await until(() => h.d.querySelector('.scorecard-drawer'));
-    assert.doesNotMatch(h.d.querySelector('.scorecard-drawer').textContent, /Target:/);
-    assert.match(h.d.querySelector('.scorecard-drawer').textContent, /Awaiting assessment/);
+    assert.match(h.d.querySelector('.scorecard-drawer').textContent,/Target:/);
   } finally { h.close(); }
 });

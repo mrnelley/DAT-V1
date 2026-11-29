@@ -1,3 +1,4 @@
+import { formatKpi } from '../features/scorecards/kpiProgress.js';
 import { methodAt, metricForMonth, formulaResult, methodDescription, inputFields } from '../features/scorecards/kpiMethods.js';
 import KpiPicker from './KpiPicker.jsx';
 import { useRef, useState } from 'react';
@@ -10,7 +11,7 @@ export default function MetricEntry({ linkedPriority, allowedMetricIds, reportin
   return <>{linkedPriority && resource.error && <Notice error>Unable to load KPI reporting. Please contact your Compass admin.</Notice>}<ResourceState resource={resource}>{access => <MetricForm access={access} linkedPriority={linkedPriority} allowedMetricIds={allowedMetricIds} reportingDepartment={reportingDepartment} onSaved={onSaved} onCancel={onCancel} />}</ResourceState></>;
 }
 export function MetricForm({ access, linkedPriority, allowedMetricIds, scorecard, reportingDepartment, onSaved, onCancel }) {
-  const { store } = useWorkspace(), operation = useOperation({ target: scorecard ? '#scorecard-progress-form' : linkedPriority ? '#weekly-kpi-entry' : '#metric-entry' });
+  const { store } = useWorkspace(), operation = useOperation({ target: scorecard ? '#'+(scorecard.formId || 'scorecard-progress-form') : linkedPriority ? '#weekly-kpi-entry' : '#metric-entry' });
   const initialMonth = scorecard?.month || linkedPriority?.weeklyWeek?.slice(0,7) || monthNow();
   const initialMetric = access.metricDefinitions.map(m=>metricForMonth(m,initialMonth)).find(m=>allowedMetricIds?.includes(m.id));
   const ownerDepartment = [initialMetric?.relatedDepartment,...(initialMetric?.ownerDepartments || [])].find(d=>d && (access.metricPermissions?.some(p=>p.metricId===initialMetric.id && p.department===d && p.canWrite) || (!access.metricPermissions && access.writableDepartments?.includes(d))));
@@ -24,7 +25,8 @@ export function MetricForm({ access, linkedPriority, allowedMetricIds, scorecard
   const [kind, setKind] = useState('result'), [numerator, setNumerator] = useState(''), [denominator, setDenominator] = useState(''), [observedOn, setObservedOn] = useState(() => scorecard?.date || linkedPriority?.weeklyWeek || new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
   const [property, setProperty] = useState(''), [region, setRegion] = useState(''), [blocked, setBlocked] = useState(false);
   const baseDefinition = access.metricDefinitions.find(m => m.id === metric), method = baseDefinition && methodAt(baseDefinition, observedOn);
-  const definition = method ? {...baseDefinition,...method.configuration} : baseDefinition;
+  const savedBaseline=baseDefinition?.baselines?.filter(b=>b.date<=observedOn).at(-1);
+  const definition = method ? {...baseDefinition,...method.configuration,...(savedBaseline?{baseline:savedBaseline}:{})} : baseDefinition;
   const snapshot = definition?.reportingMode === 'snapshot';
   const simpleReporting = snapshot || definition?.year >= 2027;
   const formula = definition?.formula || (definition?.aggregation === 'weighted_rate' ? 'percentage' : 'reported'), weighted = formula !== 'reported';
@@ -59,7 +61,7 @@ export function MetricForm({ access, linkedPriority, allowedMetricIds, scorecard
   };
   const change = setter => e => { setter(e.target.value); setDirty(true); };
   return <>{!scorecard && !linkedPriority && <><Hero title={linkedPriority ? "Weekly KPI progress" : "Record progress"}>{access.positionTitle} · Connected to Compass</Hero><Notice>Choose a reporting month and measure. Corrections retain the previous entry in the record history.</Notice></>}
-    <Panel component="form" id={scorecard ? "scorecard-progress-form" : linkedPriority ? "weekly-kpi-entry" : "metric-entry"} onSubmit={submit} className="workspace-form">
+    <Panel component="form" id={scorecard ? scorecard.formId || "scorecard-progress-form" : linkedPriority ? "weekly-kpi-entry" : "metric-entry"} onSubmit={submit} className="workspace-form">
       <fieldset className="workspace-fieldset workspace-form" disabled={operation.busy || blocked || viewingOnly}>
       {!linkedPriority && (!scorecard || scorecard.departments.length > 1) && <Field name="department" label="Contributing department" value={department} disabled={operation.busy || !!editing} onChange={e => { if (canLeave()) { clear(); setDepartment(e.target.value); setMetric(choices(e.target.value)[0]?.id || ''); } }}>{(scorecard?.departments || access.departments).map(d => <option key={d}>{d}</option>)}</Field>}
       {!scorecard && !linkedPriority && <Field name="period" label="Reporting month" type="month" required value={period} onChange={e => {if(e.target.value && canLeave()){clear();setPeriod(e.target.value);setObservedOn(e.target.value+'-01');const available=choices(department,e.target.value);if(!available.some(m=>m.id===metric))setMetric(available[0]?.id||'');}}} disabled={operation.busy || blocked || !!editing} />}
@@ -72,8 +74,8 @@ export function MetricForm({ access, linkedPriority, allowedMetricIds, scorecard
 {kind === "result" && weighted && !blend && <><Field label={definition?.inputLabels?.numerator || 'Numerator (successful or participating count)'} name="numerator" inputProps={{ min: formula === "percentage" ? 0 : undefined, step: "any", "data-entry-start": true }} required type="number" value={numerator} onChange={change(setNumerator)} /><Field label={definition?.inputLabels?.denominator || 'Denominator (eligible total)'} name="denominator" inputProps={{ min: formula === "percentage" ? 0 : undefined, step: "any" }} required type="number" value={denominator} onChange={change(setDenominator)} /></>}
 {kind === "result" && !weighted && <Field name="value" label={revenue ? 'Contribution amount (USD)' : definition?.inputLabels?.value || 'Recorded value'} type="number" inputProps={{ 'data-entry-start': true, step: 'any', min: revenue || (definition?.unit === 'percent' && !definition.allowAbove100) ? 0 : undefined, max: definition?.unit === 'percent' && !definition.allowAbove100 ? 100 : undefined }} required value={value} onChange={change(setValue)} disabled={operation.busy || blocked} />}
       {linkedPriority && <p>{department} · Reporting month {period}</p>}
-      <Field name="observedOn" label="Date observed" type="date" inputProps={scorecard || linkedPriority ? {min:period+"-01",max:scorecard?.lastDate || new Date(Date.UTC(Number(period.slice(0,4)),Number(period.slice(5)),0)).toISOString().slice(0,10)} : undefined} value={observedOn} onChange={change(setObservedOn)} required />
-      {definition?.baseline && <p>{definition.baseline.label}: {new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(definition.baseline.value)}. Enter the current balance above.</p>}
+      <Field name="observedOn" label="Date observed" type="date" inputProps={scorecard || linkedPriority ? {min:scorecard?.dateRange?.start || period+"-01",max:scorecard?.dateRange?.end || scorecard?.lastDate || new Date(Date.UTC(Number(period.slice(0,4)),Number(period.slice(5)),0)).toISOString().slice(0,10)} : undefined} value={observedOn} onChange={e=>{setObservedOn(e.target.value);if(scorecard?.dateRange && e.target.value)setPeriod(e.target.value.slice(0,7));setDirty(true);}} required />
+      {definition?.baseline && <p>{definition.baseline.label}: {formatKpi(definition.baseline.value,definition.unit)}. Enter the current balance above.</p>}
       {method && !scorecard && !linkedPriority && <p>Locked rules · Version {method.version} · {methodDescription(definition)}<br />{definition.sourceNote}</p>}
       {weighted && kind === 'result' && computed != null && <p aria-live="polite">Calculated result: {Number(computed.toFixed(4))}{definition?.unit === 'percent' ? '%' : ' ' + (definition?.unit || '')}</p>}
       <Field name="description" label={simpleReporting && kind === "result" ? "Note (optional)" : "Description / source"} multiline required={!simpleReporting || kind === "support"} inputProps={{ maxLength: 4000, "data-entry-start": kind === "support" ? true : undefined }} value={description} onChange={change(setDescription)} disabled={operation.busy || blocked} />

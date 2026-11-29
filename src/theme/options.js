@@ -38,7 +38,7 @@ const themeOptions = {
       },
     },
     MuiChip: { styleOverrides: { root: { borderRadius: 6, fontWeight: 600, fontSize: '0.72rem' } } },
-    MuiDrawer: { styleOverrides: { paper: { borderRight: 'none', background: '#072c5e' } } },
+    MuiDrawer: { styleOverrides: { paper: { borderRight: 'none', background: '#ffffff', color: '#072c5e' } } },
     MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 500, minWidth: 80 } } },
     MuiTableHead: { styleOverrides: { root: { background: '#f0f4f8' } } },
     MuiLinearProgress: { styleOverrides: { root: { borderRadius: 4, height: 8 } } },

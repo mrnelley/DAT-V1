@@ -24,7 +24,7 @@ export function progressSeries(metric, observations, month) {
     if (metric.methods && (!method || period < method.configuration.startsOn?.slice(0,7))) return { period, value: null, state: 'not_started' };
     const eligible = rows.filter(e => (effective.aggregation === 'cumulative' || effective.reportingMode === 'snapshot' ? e.period <= period : e.period === period) && (!method || e.methodVersionId === method.id));
     const latest = latestResult(eligible.filter(e => e.kind !== 'support'));
-    const baseline=effective.reportingMode==='snapshot' && !latest && (!method || method.effective_from<=effective.baseline?.date) && effective.baseline?.date.slice(0,4)===period.slice(0,4) && effective.baseline?.date<=period+'-31' ? effective.baseline : null;
+    const baseline=effective.reportingMode==='snapshot' && !latest && (metric.baselines?.some(b=>b.date===effective.baseline?.date) || ((!method || method.effective_from<=effective.baseline?.date) && effective.baseline?.date.slice(0,4)===period.slice(0,4))) && effective.baseline?.date<=period+'-31' ? effective.baseline : null;
     return { period, observedOn:effective.reportingMode === 'snapshot' ? latest?.observedOn : undefined, baseline:!!baseline, carried:!!latest && latest.period!==period, value:baseline ? baseline.value : calculateResult(effective, eligible), methodId: method?.id, version: method?.version, target: effective.target, unit: effective.unit, state: eligible.length ? 'reported' : 'missing' };
   });
 }

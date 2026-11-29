@@ -18,7 +18,9 @@ test('2027 scorecard retains domains, filters scopes and saves a weighted result
   await until(()=>h.d.querySelector('[data-measure="resident-services-2"]'));
   assert.equal(h.d.querySelectorAll('.scorecard-group').length,10);
   assert.equal(h.d.querySelector('[data-measure="human-resources-5"]'),null);
+  click(h.w,h.d.querySelector('[aria-label="Filter scorecard"]'));
   change(h.w,h.d.querySelector('[name="scorecardScope"]'),'');
+  click(h.w,button(h.d,'Done'));
   await until(()=>h.d.querySelector('[data-measure="human-resources-5"]'));
   assert.match(h.d.querySelector('[data-measure="human-resources-5"]').textContent,/Tracking only/);
   click(h.w,h.d.querySelector('[data-measure="resident-services-2"]'));

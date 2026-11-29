@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 const code = buildSync({ stdin: { resolveDir: process.cwd(), contents: `
 import React from 'react'; import {createRoot} from 'react-dom/client'; import {flushSync} from 'react-dom';
 import {ThemeProvider} from '@mui/material'; import theme from './src/theme/index.js';
-import EltWorkspace from './src/workspace/EltWorkspace.jsx'; import App from './src/workspace/WorkspaceApp.jsx'; import Weekly from './src/workspace/Weekly.jsx';
+import NeedsAttention from './src/workspace/NeedsAttention.jsx';import ReportingControls from './src/workspace/ReportingControls.jsx';import EltWorkspace from './src/workspace/EltWorkspace.jsx'; import App from './src/workspace/WorkspaceApp.jsx'; import Weekly from './src/workspace/Weekly.jsx';
 import MetricEntry from './src/workspace/MetricEntry.jsx'; import Profile from './src/workspace/Profile.jsx';
 import KpiPlanning from './src/workspace/KpiPlanning.jsx'; import PropertyHierarchy from './src/workspace/PropertyHierarchy.jsx'; import KpiScorecards from './src/workspace/KpiScorecards.jsx'; import Admin from './src/workspace/Admin.jsx'; import {Positions,MetricGovernance} from './src/workspace/Positions.jsx';
 import {Archive} from './src/workspace/Records.jsx'; import {WorkspaceContext} from './src/workspace/hooks.js';
-const components={EltWorkspace,App,Weekly,MetricEntry,Profile,Admin,Positions,MetricGovernance,Archive,KpiPlanning,PropertyHierarchy,KpiScorecards};
+const components={NeedsAttention,ReportingControls,EltWorkspace,App,Weekly,MetricEntry,Profile,Admin,Positions,MetricGovernance,Archive,KpiPlanning,PropertyHierarchy,KpiScorecards};
 window.mountTest=(name,store,props={})=>{const root=createRoot(document.getElementById('root')); const guards=new Set();
 const context={store,access:props.access||{},refreshIdentity:async()=>{},navigate:()=>{},registerGuard:g=>{guards.add(g);return()=>guards.delete(g);},canNavigate:()=>[...guards].every(g=>g())};
 flushSync(()=>root.render(React.createElement(ThemeProvider,{theme},React.createElement(WorkspaceContext.Provider,{value:context},React.createElement(components[name],{store,...props})))));
@@ -37,3 +37,10 @@ export const button = (d, text) => [...d.querySelectorAll('button')].find(b => b
 export const basicStore = (overrides = {}) => ({ session: async () => ({ user: { id: 'user', email: 'user@example.invalid' } }), access: async () => ({ positionTitle: 'Manager', metrics: true, weekly: true, admin: true }), scorecards: async () => ({ metrics: [], objectives: [], targets: [], contributions: [], week: '2026-09-14' }), targets: async () => [], members: async () => ({ members: [], positions: [], departments: ['Finance'] }), adminWorkspace: async () => ({ teams: [], properties: [], features: [], audit: [] }), ...overrides });
 export const weeklyFixture = () => ({ week: '2026-09-14', positionId: 'finance', positionTitle: 'Director, Finance', boundaries: { deadline_at: '2026-09-18T21:00:00Z', grace_at: '2026-09-21T13:00:00Z' }, positions: [{ id: 'finance', title: 'Director, Finance', department: 'Finance', canEdit: true, points: 100 }], objectives: [{ id: 'enterprise', title: 'Advance College Ave', period: '2026-Q3' }], departmentalObjectives: [{ id: 'cr', title: 'Retain corporate sponsors', department: 'Community Relations', active: true }, { id: 'fin', title: 'Improve cash position', department: 'Finance', active: true }], records: [], events: [] });
 export const rosterFixture = () => ({ members: [{ userId: 'admin', email: 'admin@example.invalid', positionTitle: 'Manager', roles: ['admin'], departments: ['Finance'], positions: ['finance'], primaryPositionId: 'finance', active: true, confirmed: true }], departments: ['Finance', 'Property Management'], positions: [{ id: 'finance', title: 'Director of Finance' }] });
+
+export function reportMonth(h,month) {
+ const selector=h.d.querySelector('#report-month');if(selector){change(h.w,selector,month);return;}
+ const dates=h.d.querySelectorAll('.report-date-range input');
+ change(h.w,dates[0],month.slice(0,4)+'-01-01');
+ change(h.w,dates[1],new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).toISOString().slice(0,10));
+}

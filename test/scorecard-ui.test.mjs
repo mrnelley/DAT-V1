@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mount,until,change,click,submit,button,basicStore,rosterFixture,weeklyFixture,tick} from './react-workspace-helpers.mjs';
+import {mount,until,change,click,submit,button,basicStore,rosterFixture,weeklyFixture,tick,reportMonth} from './react-workspace-helpers.mjs';
 const data=()=>({metrics:[{id:'cash',name:'Days cash',scope:'enterprise',ownerDepartments:['Finance'],planned:true,annualObjectiveId:'goal',aggregation:'latest',visualization:'line',unit:'days',target:{operator:'gte',value:100}}],annualObjectives:[{id:'goal',year:2026,title:'Build resilience',strategic_objective_id:'strategy'}],strategicObjectives:[{id:'strategy',title:'Long-term financial strength'}],departments:['Finance'],observations:[{id:'result',metricId:'cash',period:'2026-09',observedOn:'2026-09-18',value:325,kind:'result',department:'Finance',description:'Bank balances'}]});
 test('annual scorecard restores ten domains and opens KPI records from the card',async()=>{
  const h=await mount('App',basicStore({scorecards:async()=>data()}),{},'#annual');
@@ -8,7 +8,7 @@ test('annual scorecard restores ten domains and opens KPI records from the card'
   await until(()=>h.d.querySelectorAll('.scorecard-group').length===10);
   assert.equal(h.d.querySelectorAll('.health-signal').length,10);
   assert.equal(h.d.querySelector('.scorecard-drawer'),null);
-  change(h.w,h.d.querySelector('#report-month'),'2026-09');
+  reportMonth(h,'2026-09');
   await until(()=>h.d.querySelector('[data-measure="cash"] .kpi-current')?.textContent==='325 days');
   assert.doesNotMatch(h.d.body.textContent,/Bank balances/);
   h.d.querySelector('details.learn-card').open=true;
@@ -28,7 +28,7 @@ test('2030 restores the original strategy groups and exposes related records wit
   await until(()=>h.d.querySelectorAll('.scorecard-group').length===5);
   assert.equal(h.d.querySelectorAll('.health-signal').length,5);
   assert.equal(h.d.querySelectorAll('[data-measure]').length,19);
-  change(h.w,h.d.querySelector('#report-month'),'2026-09');
+  reportMonth(h,'2026-09');
   await until(()=>h.d.querySelector('[data-measure="strategic-metric-10"].good'));
   click(h.w,h.d.querySelector('[data-measure="strategic-metric-10"]'));
   await until(()=>h.d.querySelector('.scorecard-drawer'));

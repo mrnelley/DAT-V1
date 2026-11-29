@@ -7,6 +7,7 @@ import { describeAuthCallback } from '../features/metric-entry/authSession.js';
 import { WorkspaceContext, navigation, visible, useOperation } from './hooks.js';
 import { Action, Field, Notice } from './ui.jsx';
 import SignIn from './SignIn.jsx';
+import NeedsAttention from './NeedsAttention.jsx';
 const Scorecards = lazy(() => import('./KpiScorecards.jsx'));
 const EltWorkspace = lazy(() => import('./EltWorkspace.jsx'));
 const Weekly = lazy(() => import('./Weekly.jsx'));
@@ -116,6 +117,7 @@ export default function WorkspaceApp({ store }) {
       <header className="topbar"><div className="brand"><img className="brand-logo" src={brandAssets.compassPrimary} alt="" width="44" height="44" /><div><strong>Compass</strong><small>HDC MIDATLANTIC</small></div></div>
         <div className="account"><Button className="profile-link" data-surface="profile" aria-label="Open my profile and working dashboard" disabled={!visible(access, 'profile') || !!selected} onClick={() => navigate('profile')}><div><strong>{name}</strong><small>{access ? access.positionTitle + ' · Connected to Compass' : 'Sign in to Compass'}</small></div><ProfileAvatar name={name} photo={selected ? null : access?.profile?.photo} /></Button>
           {access?.positions?.length > 1 && <Field label="Working position" value={access.positionId || ''} onChange={e => { if (canNavigate()) store.selectPosition(e.target.value); }}>{access.positions.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</Field>}
+          {access && store.attention && <NeedsAttention key={epoch}/>}
           {session && <Action disabled={operation.busy} onClick={signOut}>Sign out</Action>}
         </div>
       </header>

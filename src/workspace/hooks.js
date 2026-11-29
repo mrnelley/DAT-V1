@@ -30,8 +30,9 @@ export function useResource(fetcher, dependencies = []) {
     const resume = () => { if (document.visibilityState !== 'hidden') reload(); };
     window.addEventListener('focus', resume);
     window.addEventListener('online', resume);
+    window.addEventListener('compass-action-updated', resume);
     document.addEventListener('visibilitychange', resume);
-    return () => { window.removeEventListener('focus', resume); window.removeEventListener('online', resume); document.removeEventListener('visibilitychange', resume); };
+    return () => { window.removeEventListener('focus', resume); window.removeEventListener('online', resume); window.removeEventListener('compass-action-updated', resume); document.removeEventListener('visibilitychange', resume); };
   }, [reload]);
   return { ...state, reload };
 }
