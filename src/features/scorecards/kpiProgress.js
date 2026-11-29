@@ -37,5 +37,5 @@ export function progressStatus(value, target) {
 export function formatKpi(value, unit) {
   if (value == null) return 'Not reported';
   if (unit === 'USD') return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value) + (unit === 'percent' ? '%' : unit === 'ratio' ? '×' : unit ? ` ${unit}` : '');
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value) + (unit === 'percent' ? '%' : unit === 'ratio' ? '' : unit ? ` ${unit}` : '');
 }
