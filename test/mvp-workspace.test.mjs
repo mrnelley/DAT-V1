@@ -69,7 +69,7 @@ test('KPI planning publishes named inputs, ownership and annual alignment with l
     assert.equal(saved.scope, 'enterprise'); assert.equal(saved.annualObjectiveId, 'annual');
     assert.deepEqual([...saved.ownerDepartments], ['Finance', 'Fundraising']);
     assert.equal(saved.aggregation, 'cumulative'); assert.equal(saved.visualization, 'bar');
-    assert.equal(field(h.d, 'KPI name').value, 'New units'); assert.ok(field(h.d,'KPI name').closest('fieldset').disabled); assert.ok(button(h.d,'Unlock for a dated change'));
+    assert.equal(field(h.d, 'KPI name').value, 'New units'); assert.ok(field(h.d,'KPI name').closest('fieldset').disabled); assert.ok(button(h.d,'Unlock editing'));
   } finally { h.close(); }
 });
 
@@ -163,4 +163,20 @@ test('a region can be saved without inventing regional or director positions',as
  const data={positions:[],regions:[],properties:[]};let saved;
  const h=await mount('PropertyHierarchy',{propertyHierarchy:async()=>data,saveRegion:async p=>{saved=p;}});
  try{await until(()=>h.d.querySelector('#region-form'));change(h.w,field(h.d,'Region name'),'North');assert.equal(field(h.d,'Regional Manager position (optional)').required,false);submit(h.w,h.d.querySelector('#region-form'));await until(()=>saved && field(h.d,'Region name').value==='');assert.equal(saved.regionalManagerPositionId,'');assert.equal(saved.directorPositionId,'');await tick();}finally{h.close();}
+});
+
+
+test('admin can unlock a published KPI immediately, edit its unit, and publish it locked again',async()=>{
+ const data=catalog();const cfg={name:'Employee satisfaction',definition:'Employee survey percentage',sourceNote:'Survey results',unit:'count',scope:'department',relatedDepartment:'Finance',ownerDepartments:['Finance'],annualObjectiveId:'annual',year:2026,startsOn:'2026-08-01',effectiveFrom:'2026-08-01',formula:'reported',aggregation:'latest',reportingMode:'snapshot',visualization:'line',inputLabels:{value:'Reported percentage'},target:null};
+ const prior={id:'published',metric_id:'satisfaction',state:'published',version:1,revision:1,effective_from:'2026-08-01',configuration:cfg};
+ data.metrics=[{id:'satisfaction',name:cfg.name,methods:[prior]}];let unlocked, saved;
+ const h=await mount('KpiPlanning',{kpiCatalog:async()=>structuredClone(data),kpiEvidence:async()=>({totalEntries:1,observations:[]}),unlockKpi:async p=>{unlocked=p;data.metrics[0].methods.push({id:'draft',metric_id:'satisfaction',state:'draft',version:2,revision:1,effective_from:'2026-12-01',configuration:{...cfg,effectiveFrom:'2026-12-01'},change_reason:p.reason});},saveKpiDraft:async p=>{saved=p;const d=data.metrics[0].methods[1];d.configuration=p.configuration;d.revision++;return structuredClone(d);},publishKpi:async()=>{data.metrics[0].methods[1].state='published';}});
+ try{
+  await until(()=>h.d.querySelector('[name="planningKpi"]'));change(h.w,h.d.querySelector('[name="planningKpi"]'),'Employee');await until(()=>h.d.querySelector('[role="option"]'));click(h.w,h.d.querySelector('[role="option"]'));
+  await until(()=>button(h.d,'Unlock editing'));assert.equal(h.d.querySelector('#kpi-planning-form fieldset').disabled,true);assert.equal(button(h.d,'Unlock editing').disabled,false);
+  click(h.w,button(h.d,'Unlock editing'));await until(()=>!h.d.querySelector('#kpi-planning-form fieldset').disabled);
+  assert.equal(unlocked.reason,'Admin configuration update');assert.equal(unlocked.publishedVersionId,'published');assert.equal(field(h.d,'Unit').disabled,false);
+  change(h.w,field(h.d,'Unit'),'percent');click(h.w,button(h.d,'Publish and lock rules'));
+  await until(()=>button(h.d,'Unlock editing'));assert.equal(saved.configuration.unit,'percent');assert.equal(h.d.querySelector('#kpi-planning-form fieldset').disabled,true);assert.equal(prior.configuration.unit,'count');
+ }finally{h.close();}
 });

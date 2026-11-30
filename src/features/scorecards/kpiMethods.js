@@ -37,15 +37,23 @@ export function formulaResult(config, inputs) {
 export function methodAt(metric, date) {
   return (metric.methods || []).filter(m => m.state === 'published' && m.effective_from <= date).sort((a, b) => a.effective_from.localeCompare(b.effective_from) || a.version - b.version).at(-1);
 }
+// A baseline is expressed in the unit active on its date; never carry it across a unit change.
+export function baselineAt(metric,date,configuration=methodAt(metric,date)?.configuration || metric) {
+  const versions=(metric.methods || []).filter(v=>v.state==='published' && v.effective_from<=date).sort((a,b)=>a.effective_from.localeCompare(b.effective_from)||a.version-b.version);
+  const lastDifferent=versions.findLastIndex(v=>v.configuration.unit!==configuration.unit);
+  const boundary=lastDifferent>=0 ? versions[lastDifferent+1]?.effective_from : null;
+  const eligible=b=>b && b.date<=date && (!boundary || b.date>=boundary);
+  return (metric.baselines || []).filter(eligible).sort((a,b)=>a.date.localeCompare(b.date)).at(-1) || (eligible(configuration.baseline) ? configuration.baseline : null);
+}
 export function metricForMonth(metric, month) {
-  const baseline=(metric.baselines || []).filter(b=>b.date<=month+'-31').at(-1);
-  if (!metric.methods) return { ...metric, ...(baseline?{baseline}:{}), target: annualTargetAt(metric, month, metric.target) };
+  const baseline=baselineAt(metric,month+'-31');
+  if (!metric.methods) return { ...metric, baseline, target: annualTargetAt(metric, month, metric.target) };
   const method = methodAt(metric, month + '-31');
   if (!method) return { ...metric, planned: false, method: null };
   const config = method.configuration;
   const override = (metric.annualTargets || []).some(t => t.effectiveMonth.slice(0,4) === month.slice(0,4) && t.effectiveMonth.slice(0,7) <= month);
   const target = annualTargetAt(metric, month, config.target || null);
-  return { ...metric, ...config, id: metric.id, methods: metric.methods, department: config.relatedDepartment, method, ...(baseline?{baseline}:{}), planned: config.year === Number(month.slice(0,4)) && !!config.annualObjectiveId, target, ...(override ? {goalStatus:target ? 'set' : 'tracking'} : {}) };
+  return { ...metric, ...config, id: metric.id, methods: metric.methods, department: config.relatedDepartment, method, baseline, planned: config.year === Number(month.slice(0,4)) && !!config.annualObjectiveId, target, ...(override ? {goalStatus:target ? 'set' : 'tracking'} : {}) };
 }
 export function blendProblem(config) {
   const components = config.components;

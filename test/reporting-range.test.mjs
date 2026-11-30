@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {metricRange,groupRange} from '../src/features/scorecards/reportingRange.js';
+import {metricOnDate,readingOnDate,metricRange,groupRange} from '../src/features/scorecards/reportingRange.js';
 const metric={id:'cash',name:'Cash',unit:'days',aggregation:'latest',reportingMode:'snapshot',planned:true,target:{operator:'gte',value:100}};
 const result=(day,value,id=day,stamp=day+'T12:00:00Z')=>({id,metricId:'cash',period:day.slice(0,7),observedOn:day,recordedAt:stamp,kind:'result',value});
 test('a recovered KPI keeps its trouble in the full range and isolates it in a short range',()=>{
@@ -18,4 +18,14 @@ test('date-specific rule versions do not borrow future targets and unreported da
  const m={...metric,methods:[{id:'old',version:1,state:'published',effective_from:'2027-01-01',configuration:{...metric,year:2027,startsOn:'2027-01-01'}},{id:'new',version:2,state:'published',effective_from:'2027-02-15',configuration:{...metric,year:2027,startsOn:'2027-01-01',target:{value:150,operator:'gte'}}}]};
  const rows=[{...result('2027-02-01',110),methodVersionId:'old'}];assert.equal(metricRange(m,rows,'2027-02-01','2027-02-10').status,'good');assert.equal(metricRange(m,rows,'2027-02-15','2027-02-20').status,'pending');
  assert.equal(metricRange(metric,[],'2027-02-01','2027-02-10').neededAttention,false);
+});
+
+
+test('dated unit edits keep historical units and require a baseline in the new unit',()=>{
+ const cfg={year:2026,annualObjectiveId:'annual',startsOn:'2026-08-01',formula:'reported',reportingMode:'snapshot',aggregation:'latest',unit:'count'};
+ const kpi={id:'satisfaction',methods:[{id:'old',state:'published',version:1,effective_from:'2026-08-01',configuration:cfg},{id:'new',state:'published',version:2,effective_from:'2026-11-01',configuration:{...cfg,unit:'percent'}}],baselines:[{date:'2026-08-01',value:40}]};
+ assert.equal(metricOnDate(kpi,'2026-10-31').unit,'count');assert.equal(readingOnDate(kpi,[],'2026-10-31').value,40);
+ assert.equal(metricOnDate(kpi,'2026-11-30').unit,'percent');assert.equal(readingOnDate(kpi,[],'2026-11-30').value,null);
+ kpi.baselines.push({date:'2026-11-30',value:80});
+ const reading=readingOnDate(kpi,[],'2026-11-30');assert.equal(reading.value,80);assert.equal(reading.unit,'percent');assert.equal(reading.baseline,true);
 });

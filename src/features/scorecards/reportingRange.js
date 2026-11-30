@@ -1,4 +1,4 @@
-import { annualTargetAt, methodAt } from './kpiMethods.js';
+import { annualTargetAt, baselineAt, methodAt } from './kpiMethods.js';
 import { calculateResult, progressStatus } from './kpiProgress.js';
 import { assessmentTarget } from './scorecardGroups.js';
 import { groupStatus } from './rollups.js';
@@ -6,7 +6,7 @@ import { groupStatus } from './rollups.js';
 export function metricOnDate(metric,date) {
   const method=methodAt(metric,date);
   const configuration=method?.configuration || metric;
-  const baseline=(metric.baselines || []).filter(b=>b.date<=date).sort((a,b)=>a.date.localeCompare(b.date)).at(-1) || configuration.baseline;
+  const baseline=baselineAt(metric,date,configuration);
   const target=annualTargetAt(metric,date.slice(0,7),configuration.target), override=(metric.annualTargets || []).some(t=>t.effectiveMonth.slice(0,4)===date.slice(0,4) && t.effectiveMonth<=date);
   return {...metric,...configuration,methods:metric.methods,method,baseline,target,...(override?{goalStatus:target?'set':'tracking'}:{}),planned:metric.methods ? !!method && configuration.startsOn<=date && configuration.year===Number(date.slice(0,4)) : metric.planned};
 }

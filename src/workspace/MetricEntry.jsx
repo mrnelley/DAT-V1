@@ -1,5 +1,5 @@
 import { formatKpi } from '../features/scorecards/kpiProgress.js';
-import { methodAt, metricForMonth, formulaResult, methodDescription, inputFields } from '../features/scorecards/kpiMethods.js';
+import { baselineAt, methodAt, metricForMonth, formulaResult, methodDescription, inputFields } from '../features/scorecards/kpiMethods.js';
 import KpiPicker from './KpiPicker.jsx';
 import { useRef, useState } from 'react';
 import { useOperation, useResource, useUnsaved, useWorkspace, monthNow } from './hooks.js';
@@ -25,8 +25,8 @@ export function MetricForm({ access, linkedPriority, allowedMetricIds, scorecard
   const [kind, setKind] = useState('result'), [numerator, setNumerator] = useState(''), [denominator, setDenominator] = useState(''), [observedOn, setObservedOn] = useState(() => scorecard?.date || linkedPriority?.weeklyWeek || new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
   const [property, setProperty] = useState(''), [region, setRegion] = useState(''), [blocked, setBlocked] = useState(false);
   const baseDefinition = access.metricDefinitions.find(m => m.id === metric), method = baseDefinition && methodAt(baseDefinition, observedOn);
-  const savedBaseline=baseDefinition?.baselines?.filter(b=>b.date<=observedOn).at(-1);
-  const definition = method ? {...baseDefinition,...method.configuration,...(savedBaseline?{baseline:savedBaseline}:{})} : baseDefinition;
+  const savedBaseline=baseDefinition ? baselineAt(baseDefinition,observedOn) : null;
+  const definition = method ? {...baseDefinition,...method.configuration,baseline:savedBaseline} : baseDefinition;
   const snapshot = definition?.reportingMode === 'snapshot';
   const simpleReporting = snapshot || definition?.year >= 2027;
   const formula = definition?.formula || (definition?.aggregation === 'weighted_rate' ? 'percentage' : 'reported'), weighted = formula !== 'reported';
