@@ -63,3 +63,18 @@ test('quick baseline controls respect baseline reporting access',async()=>{
  const h=await mount('KpiUpdates',{scorecards:async()=>({metrics:definitions,observations:[]}),context:async()=>({departments:[],metricDefinitions:definitions}),baselineContext:async()=>({canWrite:false,baselines:[]}),saveBaseline:async()=>assert.fail('Read-only access cannot save')});
  try{await until(()=>h.d.querySelector('.kpi-update-row'));click(h.w,button(h.d,'Baseline'));click(h.w,h.d.querySelector('.kpi-update-row'));await until(()=>h.d.querySelector('#quick-baseline-form'));assert.equal(h.d.querySelector('#quick-baseline-form fieldset').disabled,true);submit(h.w,h.d.querySelector('#quick-baseline-form'));assert.match(h.d.body.textContent,/Reporting access is required/);}finally{h.close();}
 });
+
+
+test('admin quick entry shows KPIs before their planned year and corrects records across years',async()=>{
+ const cfg={name:'Employee satisfaction',unit:'percent',formula:'reported',aggregation:'latest',reportingMode:'snapshot',year:2027,startsOn:'2027-01-01',annualObjectiveId:'annual',ownerDepartments:['Human Resources'],inputLabels:{value:'Reported percentage'}};
+ const metrics=[{id:'satisfaction',name:cfg.name,methods:[{id:'rules',state:'published',version:1,effective_from:'2027-01-01',configuration:cfg}]}];
+ const entries=[{id:'original',metricId:'satisfaction',method_version_id:'rules',label:cfg.name,department:'Human Resources',period:'2018-02',observedOn:'2018-02-10',value:72,revision:3,description:'Historical survey',contributionKind:'result'}],saved=[];
+ const h=await mount('KpiUpdates',{scorecards:async()=>({metrics,observations:[]}),context:async()=>({admin:true,userId:'admin',departments:['Human Resources'],metricDefinitions:metrics,writableDepartments:['Human Resources'],contributionCategories:[]}),list:async()=>structuredClone(entries),save:async p=>{saved.push(p);Object.assign(entries[0],p,{revision:4});}});
+ try{
+  await until(()=>h.d.querySelector('.kpi-update-row'));change(h.w,h.d.querySelector('input[type="date"]'),'2018-02-10');await until(()=>h.d.querySelector('.kpi-update-row'));click(h.w,h.d.querySelector('.kpi-update-row'));
+  await until(()=>h.d.querySelector('[data-correct="original"]'));assert.equal(h.d.querySelector('[name="observedOn"]').min,'');assert.equal(h.d.querySelector('[name="observedOn"]').max,'');assert.equal(button(h.d,'Save entry').disabled,false);
+  click(h.w,h.d.querySelector('[data-correct="original"]'));change(h.w,h.d.querySelector('[name="observedOn"]'),'2021-09-30');change(h.w,h.d.querySelector('[name="value"]'),'79');submit(h.w,h.d.querySelector('#quick-kpi-form'));
+  await until(()=>saved.length===1 && h.d.querySelector('[data-correct="original"]')?.closest('section')?.textContent.includes('2021-09-30'));
+  assert.equal(saved[0].id,'original');assert.equal(saved[0].expectedRevision,3);assert.equal(saved[0].period,'2021-09');assert.equal(saved[0].methodVersionId,'rules');assert.equal(saved[0].value,79);
+ }finally{h.close();}
+});

@@ -37,6 +37,18 @@ export function formulaResult(config, inputs) {
 export function methodAt(metric, date) {
   return (metric.methods || []).filter(m => m.state === 'published' && m.effective_from <= date).sort((a, b) => a.effective_from.localeCompare(b.effective_from) || a.version - b.version).at(-1);
 }
+export function entryMethod(metric,date,versionId) {
+  return (versionId && metric.methods?.find(m=>m.state==='published' && m.id===versionId)) || methodAt(metric,date) || [...(metric.methods || [])].filter(m=>m.state==='published').sort((a,b)=>b.effective_from.localeCompare(a.effective_from)||b.version-a.version)[0];
+}
+// Explicit admin records can use a published rule set outside its planned dates.
+export function historicalMetric(metric,date,observations=[]) {
+  const rows=observations.filter(e=>e.metricId===metric.id && e.kind!=='support' && e.observedOn<=date && e.period.slice(0,4)===date.slice(0,4));
+  const latest=[...rows].sort((a,b)=>(a.observedOn+':'+(a.recordedAt || '')+':'+a.id).localeCompare(b.observedOn+':'+(b.recordedAt || '')+':'+b.id)).at(-1);
+  if(!latest?.adminPeriodOverride)return null;
+  const method=metric.methods?.find(m=>m.id===latest.methodVersionId),cfg=method?.configuration || metric;
+  if(cfg.reportingMode!=='snapshot' && cfg.aggregation!=='cumulative' && latest.period!==date.slice(0,7))return null;
+  return {...metric,...cfg,method,planned:true,historical:true,target:annualTargetAt(metric,date.slice(0,7),Number(cfg.year)===Number(date.slice(0,4))?cfg.target:null)};
+}
 // A baseline is expressed in the unit active on its date; never carry it across a unit change.
 export function baselineAt(metric,date,configuration=methodAt(metric,date)?.configuration || metric) {
   const versions=(metric.methods || []).filter(v=>v.state==='published' && v.effective_from<=date).sort((a,b)=>a.effective_from.localeCompare(b.effective_from)||a.version-b.version);

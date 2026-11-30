@@ -65,7 +65,7 @@ export default function KpiScorecards({ kind }) {
   const title = leadership ? 'ELT' : strategic ? '2030 Plan Scorecard' : 'Annual Scorecard';
   return <ResourceState resource={resource}>{data => {
       const observations = (data.observations || []).filter(e => !region || e.regionId === region);
-      const allMetrics = ranged ? (data.metrics || []).map(m=>metricOnDate(region ? {...m,target:null,annualTargets:[],methods:m.methods?.map(v=>({...v,configuration:{...v.configuration,target:null,baseline:null}})),baseline:null,baselines:[]} : m,endDate)) : scorecardMetrics(data, month);
+      const allMetrics = ranged ? (data.metrics || []).map(m=>metricOnDate(region ? {...m,target:null,annualTargets:[],methods:m.methods?.map(v=>({...v,configuration:{...v.configuration,target:null,baseline:null}})),baseline:null,baselines:[]} : m,endDate,observations)) : scorecardMetrics(data, month);
       const visibleMetrics = allMetrics.filter(metric => (!department || metric.ownerDepartments?.includes(department)) &&
         (strategic || leadership || Number(month.slice(0,4)) < 2027 || !scope || (department ? metric.departmentScopes?.[department] || metric.scope : metric.scope) === scope));
       const rawGroups = scorecardGroups({ kind, data, metrics: visibleMetrics, observations, month, region });
@@ -127,7 +127,7 @@ export default function KpiScorecards({ kind }) {
       };
       return <>
         <Hero title={title} aside={<div className="hero-meta">
-          <div className="report-date-range">{ranged ? <><Field label="From" type="date" inputProps={{min:'2026-01-01',max:'2100-12-31'}} value={startDate} onChange={e=>{const date=e.target.value;if(date.length===10 && date>='2026-01-01')switchView(()=>{setStartDate(date);if(date>endDate){setEndDate(date);setMonth(date.slice(0,7));}});}}/><Field label="Through" type="date" inputProps={{min:'2026-01-01',max:'2100-12-31'}} value={endDate} onChange={e=>{const date=e.target.value;if(date.length===10 && date>='2026-01-01')switchView(()=>{setEndDate(date);setMonth(date.slice(0,7));if(date<startDate)setStartDate(date);});}}/></> : <Field label="Reporting month" id="report-month" type="month" value={month} onChange={event=>{if(event.target.value)switchView(()=>setMonth(event.target.value));}}/>}</div>
+          <div className="report-date-range">{ranged ? <><Field label="From" type="date" value={startDate} onChange={e=>{const date=e.target.value;if(date.length===10)switchView(()=>{setStartDate(date);if(date>endDate){setEndDate(date);setMonth(date.slice(0,7));}});}}/><Field label="Through" type="date" value={endDate} onChange={e=>{const date=e.target.value;if(date.length===10)switchView(()=>{setEndDate(date);setMonth(date.slice(0,7));if(date<startDate)setStartDate(date);});}}/></> : <Field label="Reporting month" id="report-month" type="month" value={month} onChange={event=>{if(event.target.value)switchView(()=>setMonth(event.target.value));}}/>}</div>
           <nav className="health-signals" aria-label="Scorecard performance signals">{groups.map(group => (
             <IconButton key={group.id} className={'health-signal '+group.status} aria-label={group.name+': '+statusLabels[group.status]}
               title={group.name+': '+statusLabels[group.status]} onClick={() => open(group.id)}><span className="dot" /></IconButton>

@@ -1,4 +1,4 @@
-import { metricForMonth } from './kpiMethods.js';
+import { historicalMetric, metricForMonth } from './kpiMethods.js';
 const latestResult = rows => [...rows].sort((a, b) => `${a.observedOn}:${a.recordedAt || ''}:${a.id}`.localeCompare(`${b.observedOn}:${b.recordedAt || ''}:${b.id}`)).at(-1);
 
 // Each published rule set is applied only to its own observations.
@@ -20,8 +20,9 @@ export function progressSeries(metric, observations, month) {
   const rows = observations.filter(e => e.metricId === metric.id && e.period.slice(0, 4) === month.slice(0, 4));
   return Array.from({ length: Number(month.slice(5, 7)) }, (_, i) => {
     const period = month.slice(0, 4) + '-' + String(i + 1).padStart(2, '0');
-    const effective = metricForMonth(metric, period), method = effective.method;
-    if (metric.methods && (!method || period < method.configuration.startsOn?.slice(0,7))) return { period, value: null, state: 'not_started' };
+    const historical=historicalMetric(metric,period+'-31',rows);
+    const effective = historical || metricForMonth(metric, period), method = effective.method;
+    if (!historical && metric.methods && (!method || period < method.configuration.startsOn?.slice(0,7))) return { period, value: null, state: 'not_started' };
     const eligible = rows.filter(e => (effective.aggregation === 'cumulative' || effective.reportingMode === 'snapshot' ? e.period <= period : e.period === period) && (!method || e.methodVersionId === method.id));
     const latest = latestResult(eligible.filter(e => e.kind !== 'support'));
     const baseline=effective.reportingMode==='snapshot' && !latest && (metric.baselines?.some(b=>b.date===effective.baseline?.date) || ((!method || method.effective_from<=effective.baseline?.date) && effective.baseline?.date.slice(0,4)===period.slice(0,4))) && effective.baseline?.date<=period+'-31' ? effective.baseline : null;

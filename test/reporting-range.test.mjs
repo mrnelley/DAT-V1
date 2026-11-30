@@ -29,3 +29,14 @@ test('dated unit edits keep historical units and require a baseline in the new u
  kpi.baselines.push({date:'2026-11-30',value:80});
  const reading=readingOnDate(kpi,[],'2026-11-30');assert.equal(reading.value,80);assert.equal(reading.unit,'percent');assert.equal(reading.baseline,true);
 });
+
+
+test('admin historical records report in their actual month and year using their saved rules',()=>{
+ const cfg={year:2027,startsOn:'2027-01-01',annualObjectiveId:'annual',unit:'percent',formula:'reported',aggregation:'latest',reportingMode:'snapshot',target:{value:90,operator:'gte'}};
+ const kpi={id:'satisfaction',methods:[{id:'rules',version:1,state:'published',effective_from:'2027-01-01',configuration:cfg}]};
+ const row={id:'historical',metricId:kpi.id,methodVersionId:'rules',period:'2019-03',observedOn:'2019-03-15',value:78,kind:'result',adminPeriodOverride:true};
+ assert.equal(readingOnDate(kpi,[row],'2019-02-28').value,null);
+ const march=metricRange(kpi,[row],'2019-01-01','2019-03-31');assert.equal(march.metric.planned,true);assert.equal(march.reading.value,78);assert.equal(march.reading.unit,'percent');assert.equal(march.reading.target,null);
+ assert.equal(readingOnDate(kpi,[row],'2020-03-31').value,null);
+ const corrected={...row,period:'2021-09',observedOn:'2021-09-30',value:79};assert.equal(readingOnDate(kpi,[corrected],'2019-03-31').value,null);assert.equal(readingOnDate(kpi,[corrected],'2021-09-30').value,79);
+});

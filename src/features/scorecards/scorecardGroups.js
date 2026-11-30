@@ -1,6 +1,6 @@
 import { approvedAnnualDomains, annualMetricIds } from './annual2026.js';
 import { pillars, strategicMetrics } from '../planning/catalog.js';
-import { metricForMonth } from './kpiMethods.js';
+import { historicalMetric, metricForMonth } from './kpiMethods.js';
 import { progressSeries, progressStatus } from './kpiProgress.js';
 import { groupStatus, targetStatus } from './rollups.js';
 
@@ -71,6 +71,6 @@ export function scorecardMetrics(data, month, region) {
     const filtered = region ? { ...metric, target: null, annualTargets: [], methods: metric.methods?.map(version => ({
       ...version, configuration: { ...version.configuration, target: null, baseline: null },
     })), baseline: null } : metric;
-    return metricForMonth(filtered, month);
+    return historicalMetric(filtered,month+'-31',data.observations || []) || metricForMonth(filtered, month);
   });
 }

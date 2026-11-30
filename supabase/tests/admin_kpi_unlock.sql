@@ -24,8 +24,8 @@ begin
  if (select count(*) from compass_private.metric_entries where metric_id=metric_key)<>2 then raise exception 'Repeated monthly results or retry failed'; end if;
  begin
   perform public.compass_save_metric_entry(payload||jsonb_build_object('id',gen_random_uuid(),'observedOn','2027-07-01'));
-  raise exception 'Pre-start result accepted';
- exception when others then if sqlerrm='Pre-start result accepted' then raise; end if; end;
+  raise exception 'Admin historical entry accepted; roll back fixture' using errcode='ZX001';
+ exception when sqlstate 'ZX001' then null; end;
  begin
   update compass_private.kpi_method_versions set configuration=cfg where id=(locked->>'id')::uuid;
   raise exception 'Locked rules changed';
@@ -40,8 +40,8 @@ begin
  if row_data->>'method_version_id'<>newer->>'id' or (row_data->>'value')::numeric<>80 then raise exception 'New rules not applied'; end if;
  begin
   perform public.compass_save_metric_entry(payload||jsonb_build_object('period','2027-08','observedOn','2027-08-03','expectedRevision',1));
-  raise exception 'Correction moved between versions';
- exception when others then if sqlerrm='Correction moved between versions' then raise; end if; end;
+  raise exception 'Admin dated correction accepted; roll back fixture' using errcode='ZX001';
+ exception when sqlstate 'ZX001' then null; end;
  cfg:=cfg||jsonb_build_object('name','Validation retention outcome','effectiveFrom','2027-07-15');
  other:=public.compass_admin_save_kpi_draft(jsonb_build_object('metricId',related_key,'configuration',cfg));
  other:=public.compass_admin_publish_kpi(jsonb_build_object('draftId',other->>'id','expectedRevision',other->'revision'));

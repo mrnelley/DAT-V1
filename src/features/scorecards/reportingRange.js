@@ -1,9 +1,10 @@
-import { annualTargetAt, baselineAt, methodAt } from './kpiMethods.js';
+import { annualTargetAt, baselineAt, historicalMetric, methodAt } from './kpiMethods.js';
 import { calculateResult, progressStatus } from './kpiProgress.js';
 import { assessmentTarget } from './scorecardGroups.js';
 import { groupStatus } from './rollups.js';
 
-export function metricOnDate(metric,date) {
+export function metricOnDate(metric,date,observations=[]) {
+  const historical=historicalMetric(metric,date,observations);if(historical)return historical;
   const method=methodAt(metric,date);
   const configuration=method?.configuration || metric;
   const baseline=baselineAt(metric,date,configuration);
@@ -13,7 +14,8 @@ export function metricOnDate(metric,date) {
 export function readingOnDate(metric,observations,checkpoint) {
   const date=typeof checkpoint==='string'?checkpoint:checkpoint.date;
   const order=typeof checkpoint==='string'?'\uffff':checkpoint.order;
-  const effective=metricOnDate(metric,date), month=date.slice(0,7);
+  const checkpointRows=observations.filter(e=>e.observedOn<date || (e.observedOn===date && (e.recordedAt || '')+':'+e.id<=order));
+  const effective=metricOnDate(metric,date,checkpointRows), month=date.slice(0,7);
   if(metric.methods && !effective.planned)return {period:date,value:null,status:'pending',state:'not_started'};
   const candidates=observations.filter(e=>e.metricId===metric.id && e.kind!=='support' && e.observedOn<=date && (e.observedOn!==date || (e.recordedAt || '')+':'+e.id<=order) && e.period.slice(0,4)===date.slice(0,4) && (!effective.method || e.methodVersionId===effective.method.id) && (['cumulative'].includes(effective.aggregation) || effective.reportingMode==='snapshot' || e.period===month));
   const latest=[...candidates].sort((a,b)=>(a.observedOn+':'+(a.recordedAt || '')+':'+a.id).localeCompare(b.observedOn+':'+(b.recordedAt || '')+':'+b.id)).at(-1);
@@ -40,7 +42,7 @@ export function metricRange(metric,observations,start,end,dates=rangeDates([metr
   const series=dates.map(date=>readingOnDate(metric,observations,date));
   const history=series.filter((point,index)=>!index || point.status!==series[index-1].status || point.value!==series[index-1].value || point.methodId!==series[index-1].methodId || JSON.stringify(point.target)!==JSON.stringify(series[index-1].target) || point.period===end);
   const reading=series.at(-1);
-  return {metric:metricOnDate(metric,end),series:history,reading,status:reading?.status || 'pending',neededAttention:series.some(p=>['watch','risk'].includes(p.status)),history};
+  return {metric:metricOnDate(metric,end,observations),series:history,reading,status:reading?.status || 'pending',neededAttention:series.some(p=>['watch','risk'].includes(p.status)),history};
 }
 export function groupRange(items,observations,start,end) {
   const dates=rangeDates(items.map(i=>i.metric),observations,start,end);
