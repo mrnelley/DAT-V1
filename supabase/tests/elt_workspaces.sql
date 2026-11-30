@@ -39,8 +39,10 @@ begin
  if outsider is not null then
   perform set_config('request.jwt.claim.sub',outsider::text,true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
-  response:=public.compass_elt_workspace('2099-01-01');
-  if response->>'canEdit'<>'false' or response->'theme'->>'title'<>'Make room to thrive' then raise exception 'OLT theme access incorrect'; end if;
+  begin
+   perform public.compass_elt_workspace('2099-01-01');
+   raise exception 'OLT read of ELT workspace allowed' using errcode='XX000';
+  exception when insufficient_privilege then null; end;
   begin
    perform public.compass_save_elt_workspace(jsonb_build_object('action','create','id',gen_random_uuid(),'title','Not permitted'));
    raise exception 'OLT edit allowed' using errcode='XX000';

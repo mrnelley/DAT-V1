@@ -7,7 +7,7 @@ import { scorecardGroups, metricReading } from '../src/features/scorecards/score
 const metric = id => roster.find(m=>m.id===id);
 const prepared = roster.map(m=>({...m,methods:[{id:m.id+'-2027',state:'published',version:1,effective_from:'2027-01-01',configuration:configuration2027(m,'annual-goal')}]}));
 test('the 2027 roster covers each supplied team and retains all ten domains',()=>{
-  assert.equal(roster.length,107);
+  assert.equal(roster.length,108);
   assert.equal(new Set(roster.map(m=>m.id)).size,roster.length);
   for(const m of roster) {
     assert.ok(approvedAnnualDomains.some(d=>d.name===m.domain),m.name);
@@ -16,7 +16,7 @@ test('the 2027 roster covers each supplied team and retains all ten domains',()=
   }
   const groups=scorecardGroups({kind:'annual',data:{},metrics:prepared.map(m=>metricForMonth(m,'2027-01')),observations:[],month:'2027-01'});
   assert.deepEqual(groups.map(g=>g.name),approvedAnnualDomains.map(d=>d.name));
-  assert.equal(groups.flatMap(g=>g.items).length,107);
+  assert.equal(groups.flatMap(g=>g.items).length,108);
   assert.ok(groups.every(g=>g.status==='pending'));
   assert.equal(groups.find(g=>g.name==='Enterprise Priorities').items.length,4);
 });
@@ -57,4 +57,15 @@ test('new plans do not make legacy 2026 KPIs part of 2027',()=>{
   const old={id:'old',methods:[{state:'published',version:1,effective_from:'2026-01-01',configuration:{year:2026,startsOn:'2026-01-01',annualObjectiveId:'old-goal'}}]};
   assert.equal(metricForMonth(old,'2027-01').planned,false);
   assert.equal(metricForMonth(prepared[0],'2026-12').planned,false);
+});
+
+
+test('confirmed turnover categories and cybersecurity target assess in the supplied direction',()=>{
+ for(const [id,value,label] of [['property-management-12',8,'FT'],['pm-turnover-pt',14,'PT']]) {
+  const m=metric(id);assert.equal(m.target.value,value);assert.equal(m.target.operator,'lte');assert.equal(m.goalStatus,'set');assert.ok(m.name.endsWith(label));
+  assert.equal(metricReading(m,[{metricId:id,period:'2027-01',observedOn:'2027-01-20',value}],'2027-01').status,'good');
+ }
+ const m=metric('operations-1');assert.deepEqual(m.target,{value:630,operator:'gte'});assert.equal(m.goalStatus,'set');
+ assert.equal(metricReading(m,[{metricId:m.id,period:'2027-01',observedOn:'2027-01-20',value:650}],'2027-01').status,'good');
+ assert.notEqual(metricReading(m,[{metricId:m.id,period:'2027-01',observedOn:'2027-01-20',value:600}],'2027-01').status,'good');
 });

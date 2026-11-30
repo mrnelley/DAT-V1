@@ -6,7 +6,7 @@ begin
  perform set_config('request.jwt.claim.sub',actor::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated')::text,true);
  data:=public.compass_kpi_catalog(2027);
- if jsonb_array_length(data->'metrics')<>107 then raise exception 'Expected 107 planned 2027 KPIs'; end if;
+ if jsonb_array_length(data->'metrics')<>108 then raise exception 'Expected 108 planned 2027 KPIs'; end if;
  if exists(select 1 from jsonb_array_elements(data->'metrics') m where (m->>'planned')::boolean is distinct from true or m->>'domain' is null) then raise exception 'Missing annual alignment or domain'; end if;
  if not exists(select 1 from jsonb_array_elements(data->'metrics') m where m->>'id'='property-management-5' and m->'ownerDepartments' ?& array['Finance','Property Management'] and m->'target'->>'value'='2509940') then raise exception 'Shared PM fee setup missing'; end if;
  if exists(select 1 from compass_private.departments where name='Operations') then raise exception 'Operations affiliation was changed'; end if;
@@ -41,7 +41,7 @@ begin
  select (configuration->'target'->>'value')::numeric into original_goal from compass_private.kpi_method_versions where metric_id='red-lihtc-awards' and state='published';
  if original_goal<>4 then raise exception 'A target edit rewrote the original method'; end if;
  report:=public.compass_weekly_context('2027-02-15');
- if jsonb_array_length(report->'kpis')<>107 then raise exception 'Weekly reporting roster is incomplete'; end if;
+ if jsonb_array_length(report->'kpis')<>108 then raise exception 'Weekly reporting roster is incomplete'; end if;
  if has_function_privilege('anon','public.compass_kpi_catalog(integer)','execute') or has_function_privilege('authenticated','public.compass_kpi_catalog_before_2027(integer)','execute') then raise exception 'Unexpected catalog permission'; end if;
  perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
  begin

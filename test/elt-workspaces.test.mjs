@@ -42,7 +42,7 @@ test('ELT theme edits save; read-only users cannot change cards or themes',async
  try{await until(()=>r.d.querySelector('.elt-workspace'));assert.equal(r.d.querySelector('[aria-label="Create workspace"]'),null);assert.equal(button(r.d,'Edit theme'),undefined);assert.equal(r.d.querySelector('.elt-title-button'),null);assert.equal(r.d.querySelector('[draggable="true"]'),null);}finally{r.close();}
 });
 test('weekly card opens progress modal, infers reporting context, preserves failed entry and closes on success',async()=>{
- const data=weeklyFixture();data.kpis=[{id:'cash',name:'Days cash',scope:'enterprise'}];
+ const data=weeklyFixture();data.quarterlyTheme={title:'Room to thrive',quarterLabel:'Q3 2026'};data.kpis=[{id:'cash',name:'Days cash',scope:'enterprise'}];
  const entry={id:'priority',title:'Improve reserves',desiredResult:'More cash',kpiIds:['cash'],tasks:[],status:'good'};
  data.records=[{positionId:'finance',revision:1,submitted:{entries:[entry]},draft:{entries:[entry]},submittedRevision:1}];
  let fail=true;const saved=[];

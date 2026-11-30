@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mount,until,click,change,submit,button,weeklyFixture} from './react-workspace-helpers.mjs';
+import {mount,until,click,change,submit,button,weeklyFixture,basicStore} from './react-workspace-helpers.mjs';
 import {weeklySubmissionProblem} from '../src/workspace/weeklyValidation.js';
 const json=p=>JSON.parse(readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 const source=json('supabase/seeds/2026/q4-must-get-dones.json');
@@ -62,4 +62,20 @@ test('OLT uses the personal workspace API and retains create and rename tools',a
  const data={metrics:[],observations:[],canEdit:true,quarterLabel:'Q4 2026',quarterStart:'2026-10-01',theme:null,workspaces:[]};const saved=[];
  const h=await mount('EltWorkspace',{scorecards:async()=>data,oltWorkspace:async()=>structuredClone(data),saveOltWorkspace:async p=>{saved.push(p);data.workspaces.push({id:p.id,title:p.title,revision:1,metricIds:[]});}},{kind:'olt'});
  try{await until(()=>h.d.querySelector('[aria-label="Create workspace"]'));click(h.w,h.d.querySelector('[aria-label="Create workspace"]'));await until(()=>h.d.querySelector('[role="dialog"] input'));change(h.w,h.d.querySelector('[role="dialog"] input'),'My workplanning');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>h.d.querySelector('.elt-title-button'));assert.equal(saved[0].title,'My workplanning');}finally{h.close();}
+});
+
+
+test('workspace navigation and direct routes follow ELT/OLT membership, with both available to Admin',async()=>{
+ for(const [roles,admin,elt,olt] of [[['elt'],false,true,false],[['olt'],false,false,true],[['elt','olt'],false,true,true],[['staff'],false,false,false],[[],true,true,true]]) {
+  const calls=[];const board={metrics:[],observations:[],canEdit:true,workspaces:[]};
+  const store=basicStore({access:async()=>({roles,admin,metrics:true,scorecards:true,weekly:true,leadership:true}),eltWorkspace:async()=>{calls.push('elt');return board;},oltWorkspace:async()=>{calls.push('olt');return board;}});
+  const forbidden=!elt?'#leadership':!olt?'#olt':'#strategic';
+  const h=await mount('App',store,{},forbidden);
+  try{await until(()=>h.d.querySelector('.main-navigation'));
+   assert.equal(!!h.d.querySelector('.main-navigation [data-surface="leadership"]'),elt,roles.join(','));
+   assert.equal(!!h.d.querySelector('.main-navigation [data-surface="olt"]'),olt,roles.join(','));
+   if(forbidden!=='#strategic'){await until(()=>h.w.location.hash==='#strategic');assert.equal(calls.length,0);}
+   assert.ok(h.d.querySelector('.account .account-actions .sign-out'));
+  }finally{h.close();}
+ }
 });

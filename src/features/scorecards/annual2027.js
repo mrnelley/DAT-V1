@@ -75,7 +75,8 @@ departmental(PM, 'property-management-8', 'Average NPSIRE score', 'Portfolio Per
 departmental(PM, 'property-management-9', 'Unresolved resident complaints', 'Resident Impact', 'satisfaction', 'count', 0, { operator: 'lte' });
 departmental(PM, 'property-management-10', 'Average curb appeal rating', 'Portfolio Performance', 'satisfaction', 'score', 2.75, { goalNote: 'Rating scale: 0–3. Goal: 2.75 out of 3.' });
 departmental(PM, 'pm-troubled-properties', 'Troubled properties remaining', 'Portfolio Performance', 'liquidity', 'count', 9, { operator: 'lte', goalNote: 'Planning goal: reduce troubled properties by 3, from 12 to 9. Report the current count.' });
-departmental(PM, 'property-management-12', 'Average turnover time', 'Portfolio Performance', 'liquidity', 'days', null, { goalStatus: 'review', goalNote: 'Supplied benchmark: 8/14. The two categories are not named. Report days while the target is clarified.' });
+departmental(PM, 'property-management-12', 'Average turnover time — FT', 'Portfolio Performance', 'liquidity', 'days', 8, { operator: 'lte', definition: 'Reported average turnover time in days for FT properties.', goalNote: 'FT target: 8 days. Lower is better.', inputLabels: { value: 'FT average turnover time (days)' } });
+departmental(PM, 'pm-turnover-pt', 'Average turnover time — PT', 'Portfolio Performance', 'liquidity', 'days', 14, { operator: 'lte', definition: 'Reported average turnover time in days for PT properties.', goalNote: 'PT target: 14 days. Lower is better.', inputLabels: { value: 'PT average turnover time (days)' } });
 departmental(PM, 'property-management-13', 'Average controllable cost', 'Financial Health', 'liquidity', 'USD', 5412, { operator: 'lte', goalStatus: 'provisional', goalNote: 'Provisional planning value. Update from the 2026 budget when available.' });
 departmental(PM, 'property-management-14', 'Capital projects on track', 'Portfolio Performance', 'liquidity', 'percent', null, { goalStatus: 'unset', goalNote: 'Target TBD. Report the percentage of capital projects on track.' });
 departmental(PM, 'property-management-15', 'Average re-rental time', 'Portfolio Performance', 'liquidity', 'days', 30, { operator: 'lt' });
@@ -174,7 +175,7 @@ enterprise(FIN, 'finance-pm-profit-growth', 'Growth in Property Management profi
 enterprise(FIN, 'finance-2', 'Total diverse spend', 'Financial Health', 'liquidity', 'percent', null);
 enterprise(FIN, 'finance-8', 'Invoices paid within 30 days', 'Operational Efficiency', 'operations', 'percent', 90);
 
-enterprise(OPS, 'operations-1', 'Cybersecurity risk score', 'Operational Efficiency', 'security', 'score', 630, { goalStatus: 'review', goalNote: 'Supplied target: 630. Confirm whether a higher or lower score is better before automatic assessment.' });
+enterprise(OPS, 'operations-1', 'Cybersecurity risk score', 'Operational Efficiency', 'security', 'score', 630, { operator: 'gte', goalNote: 'Target: 630. Higher is better.' });
 enterprise(OPS, 'operations-2', 'Technologies adopted', 'Operational Efficiency', 'technology', 'count', 3);
 enterprise(OPS, 'operations-3', 'Technology user engagement', 'Operational Efficiency', 'technology', 'percent', 100);
 enterprise(OPS, 'ops-priorities-on-track', 'Priorities on track', 'Enterprise Priorities', 'operations', 'count', 6);
