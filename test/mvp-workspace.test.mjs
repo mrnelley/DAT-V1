@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mount, until, change, click, submit, button, weeklyFixture, tick, reportMonth } from './react-workspace-helpers.mjs';
@@ -94,13 +95,13 @@ test('properties use a Property Manager position and a region, with regional and
   try {
     await until(() => h.d.querySelector('#region-form'));
     change(h.w, field(h.d, 'Region name'), 'Central');
-    change(h.w, field(h.d, 'Regional Manager position'), 'regional');
-    change(h.w, field(h.d, 'Director of Property Management'), 'director');
+    change(h.w, field(h.d, 'Regional Manager position (optional)'), 'regional');
+    change(h.w, field(h.d, 'Director of Property Management (optional)'), 'director');
     submit(h.w, h.d.querySelector('#region-form'));
     await until(() => region && field(h.d, 'Region name').value === '');
     assert.equal(region.regionalManagerPositionId, 'regional'); assert.equal(region.directorPositionId, 'director');
     change(h.w, field(h.d, 'Property'), 'property');
-    change(h.w, field(h.d, 'Property Manager position'), 'pm');
+    change(h.w, field(h.d, 'Property Manager position (optional)'), 'pm');
     change(h.w, field(h.d, 'Assigned region'), region.id);
     submit(h.w, h.d.querySelector('#property-assignment-form'));
     await until(() => assignment && field(h.d, 'Property').value === '');
@@ -141,4 +142,25 @@ test('ELT workspace details show shared results and linked weekly work', async (
     assert.match(h.d.body.textContent, /Funding secured/); assert.match(h.d.body.textContent, /Secure financing/);
     assert.match(h.d.querySelector('.scorecard-drawer').textContent,/Target:/);
   } finally { h.close(); }
+});
+
+
+test('active property portfolio retains five regional groups, aliases and address-based map links',async()=>{
+ const roster=JSON.parse(readFileSync('supabase/seeds/2026/active-property-roster.json','utf8'));
+ const data={positions:[],regions:roster.regions,properties:roster.properties.map(p=>({...p,region_id:p.regionId,location:p.address,active:true,portfolio_group:p.portfolioGroup,portfolio_source:p}))};
+ const h=await mount('PropertyHierarchy',{propertyHierarchy:async()=>data});
+ try{await until(()=>h.d.querySelectorAll('[data-portfolio-property]').length===65);
+  assert.equal(h.d.querySelectorAll('.portfolio-region').length,5);assert.match(h.d.querySelector('.portfolio-region summary').textContent,/South Central PA - North/);
+  change(h.w,h.d.querySelector('.property-portfolio select'),roster.regions.find(r=>r.name==='Delaware').id);
+  assert.equal(h.d.querySelectorAll('[data-portfolio-property]').length,9);assert.ok(h.d.querySelector('.portfolio-region').open);
+  change(h.w,h.d.querySelector('.property-portfolio select'),'');change(h.w,h.d.querySelector('.property-portfolio input[type="search"]'),'Mullbery');
+  assert.equal(h.d.querySelectorAll('[data-portfolio-property]').length,1);assert.match(h.d.querySelector('[data-portfolio-property] h4').textContent,/Mulberry Corners/);
+  const link=new URL(h.d.querySelector('.portfolio-map-links a').href);assert.equal(link.origin,'https://www.google.com');assert.equal(link.searchParams.get('api'),'1');assert.match(link.searchParams.get('query'),/301 West James Street/);
+  assert.equal(h.d.querySelector('.portfolio-map-links a').rel,'noopener noreferrer');
+ }finally{h.close();}
+});
+test('a region can be saved without inventing regional or director positions',async()=>{
+ const data={positions:[],regions:[],properties:[]};let saved;
+ const h=await mount('PropertyHierarchy',{propertyHierarchy:async()=>data,saveRegion:async p=>{saved=p;}});
+ try{await until(()=>h.d.querySelector('#region-form'));change(h.w,field(h.d,'Region name'),'North');assert.equal(field(h.d,'Regional Manager position (optional)').required,false);submit(h.w,h.d.querySelector('#region-form'));await until(()=>saved && field(h.d,'Region name').value==='');assert.equal(saved.regionalManagerPositionId,'');assert.equal(saved.directorPositionId,'');await tick();}finally{h.close();}
 });

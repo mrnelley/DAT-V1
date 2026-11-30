@@ -1,0 +1,32 @@
+begin;
+do $test$ declare actor uuid; outsider uuid; data jsonb; region_key uuid; property_row compass_private.properties; region_row compass_private.property_regions; saved jsonb; region_name text; expected integer; begin
+ select user_id into strict actor from compass_private.members where active and 'admin'=any(roles) limit 1;
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated')::text,true);
+ if (select count(*) from compass_private.properties where active)<>65 then raise exception 'Expected 65 active properties'; end if;
+ if (select count(*) from compass_private.properties where active and region_id is null)<>0 then raise exception 'Unassigned active property'; end if;
+ if (select count(*) from compass_private.properties where active and name='Beach Run Apartments')<>1 then raise exception 'Duplicate Beach Run'; end if;
+ if not exists(select 1 from compass_private.properties p join compass_private.property_regions r on r.id=p.region_id where p.code='BEACH' and r.name='South Central PA - North') then raise exception 'Beach Run in wrong region'; end if;
+ for region_name,expected in values ('South Central PA - North',15),('South Central PA - South',16),('Northeast PA',11),('Southeast PA',14),('Delaware',9) loop
+  if (select count(*) from compass_private.properties p join compass_private.property_regions r on r.id=p.region_id where p.active and r.name=region_name)<>expected then raise exception 'Region count mismatch %',region_name; end if;
+ end loop;
+ if not exists(select 1 from compass_private.properties where code='BHH' and not active and street is not null) then raise exception 'Historical Brandywine record lost'; end if;
+ if (select count(*) from compass_private.properties where active and name like 'The Flats Phase %')<>5 then raise exception 'Flats phases missing'; end if;
+ if (select count(distinct portfolio_group) from compass_private.properties where active and name like 'The Flats Phase %')<>3 then raise exception 'Supplied Flats groupings lost'; end if;
+ data:=public.compass_admin_property_hierarchy();
+ if jsonb_array_length(data->'properties')<>65 or jsonb_array_length(data->'regions')<>5 then raise exception 'Hierarchy API incomplete'; end if;
+ data:=public.compass_metric_context();
+ if jsonb_array_length(data->'properties')<>65 then raise exception 'Reporting property selection incomplete'; end if;
+ saved:=public.compass_admin_save_region(jsonb_build_object('name','Rollback-only region','regionalManagerPositionId','','directorPositionId','','expectedRevision',null));
+ if saved->>'regional_manager_position_id' is not null or saved->>'director_position_id' is not null then raise exception 'Invented leadership assignments'; end if;
+ select * into strict property_row from compass_private.properties where code='BEACH';
+ saved:=public.compass_admin_assign_property(jsonb_build_object('id',property_row.id,'expectedRevision',property_row.revision,'regionId',property_row.region_id,'propertyManagerPositionId',''));
+ if saved->>'region_id'<>property_row.region_id::text then raise exception 'Region-only assignment failed'; end if;
+ begin perform public.compass_admin_assign_property(jsonb_build_object('id',property_row.id,'expectedRevision',(saved->>'revision')::integer,'regionId',property_row.region_id,'propertyManagerPositionId','unknown-position'));raise exception 'Unknown manager accepted' using errcode='XX000';exception when raise_exception then null;end;
+ select user_id into strict outsider from compass_private.members where active and not 'admin'=any(roles) limit 1;
+ perform set_config('request.jwt.claim.sub',outsider::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
+ begin perform public.compass_admin_save_region(jsonb_build_object('name','Forbidden'));raise exception 'Non-admin edited regions' using errcode='XX000';exception when insufficient_privilege then null;end;
+end; $test$;
+rollback;
+select 'Active properties, five regions, Beach Run, phase groups, historic records, optional assignments and Admin permissions passed' as result;
