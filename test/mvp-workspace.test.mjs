@@ -54,7 +54,7 @@ test('KPI planning publishes named inputs, ownership and annual alignment with l
   const publishKpi=async()=>{data.metrics[0].methods[0].state='published';};
   const h = await mount('KpiPlanning', { kpiCatalog: async () => structuredClone(data), saveKpiDraft,publishKpi,kpiEvidence:async()=>({totalEntries:0,observations:[]}) });
   try {
-    await until(() => h.d.querySelector('#kpi-planning-form'));
+    await until(() => button(h.d,'Create a KPI'));assert.equal(h.d.querySelector('#kpi-planning-form'),null);click(h.w,button(h.d,'Create a KPI'));await until(() => h.d.querySelector('#kpi-planning-form'));
     change(h.w, field(h.d, 'KPI name'), 'New units');
     change(h.w, field(h.d, 'What will this KPI tell us?'), 'Completed units from the development register');
     change(h.w, field(h.d, 'Data source and inclusion rules'), 'Completed units register, monthly additions only');
@@ -76,7 +76,7 @@ test('KPI planning publishes named inputs, ownership and annual alignment with l
 test('an uncertain new KPI save reuses its request identity and retains the form', async () => {
   const calls = []; const h = await mount('KpiPlanning', { kpiCatalog: async () => catalog(), saveKpiDraft: async p => { calls.push(p); throw new Error('Connection interrupted'); } });
   try {
-    await until(() => h.d.querySelector('#kpi-planning-form'));
+    await until(() => button(h.d,'Create a KPI'));assert.equal(h.d.querySelector('#kpi-planning-form'),null);click(h.w,button(h.d,'Create a KPI'));await until(() => h.d.querySelector('#kpi-planning-form'));
     change(h.w, field(h.d, 'KPI name'), 'Retained name');
     change(h.w, field(h.d, 'What will this KPI tell us?'), 'Source register');
     change(h.w, field(h.d, 'Data source and inclusion rules'), 'Count new completed units');

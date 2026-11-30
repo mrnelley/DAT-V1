@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 const code = buildSync({ stdin: { resolveDir: process.cwd(), contents: `
 import React from 'react'; import {createRoot} from 'react-dom/client'; import {flushSync} from 'react-dom';
 import {ThemeProvider} from '@mui/material'; import theme from './src/theme/index.js';
-import MustGetDones from './src/workspace/MustGetDones.jsx';import Workplans from './src/workspace/Workplans.jsx';import NeedsAttention from './src/workspace/NeedsAttention.jsx';import ReportingControls from './src/workspace/ReportingControls.jsx';import EltWorkspace from './src/workspace/EltWorkspace.jsx'; import App from './src/workspace/WorkspaceApp.jsx'; import Weekly from './src/workspace/Weekly.jsx';
+import KpiUpdates from './src/workspace/KpiUpdates.jsx';import KpiChart from './src/workspace/KpiChart.jsx';import MustGetDones from './src/workspace/MustGetDones.jsx';import Workplans from './src/workspace/Workplans.jsx';import NeedsAttention from './src/workspace/NeedsAttention.jsx';import ReportingControls from './src/workspace/ReportingControls.jsx';import EltWorkspace from './src/workspace/EltWorkspace.jsx'; import App from './src/workspace/WorkspaceApp.jsx'; import Weekly from './src/workspace/Weekly.jsx';
 import MetricEntry from './src/workspace/MetricEntry.jsx'; import Profile from './src/workspace/Profile.jsx';
 import KpiPlanning from './src/workspace/KpiPlanning.jsx'; import PropertyHierarchy from './src/workspace/PropertyHierarchy.jsx'; import KpiScorecards from './src/workspace/KpiScorecards.jsx'; import Admin from './src/workspace/Admin.jsx'; import {Positions,MetricGovernance} from './src/workspace/Positions.jsx';
 import {Archive} from './src/workspace/Records.jsx'; import {WorkspaceContext} from './src/workspace/hooks.js';
-const components={MustGetDones,Workplans,NeedsAttention,ReportingControls,EltWorkspace,App,Weekly,MetricEntry,Profile,Admin,Positions,MetricGovernance,Archive,KpiPlanning,PropertyHierarchy,KpiScorecards};
+const components={KpiUpdates,KpiChart,MustGetDones,Workplans,NeedsAttention,ReportingControls,EltWorkspace,App,Weekly,MetricEntry,Profile,Admin,Positions,MetricGovernance,Archive,KpiPlanning,PropertyHierarchy,KpiScorecards};
 window.mountTest=(name,store,props={})=>{const root=createRoot(document.getElementById('root')); const guards=new Set();
 const context={store,access:props.access||{},refreshIdentity:async()=>{},navigate:()=>{},registerGuard:g=>{guards.add(g);return()=>guards.delete(g);},canNavigate:()=>[...guards].every(g=>g())};
 flushSync(()=>root.render(React.createElement(ThemeProvider,{theme},React.createElement(WorkspaceContext.Provider,{value:context},React.createElement(components[name],{store,...props})))));

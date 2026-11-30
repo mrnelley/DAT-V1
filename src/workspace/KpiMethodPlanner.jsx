@@ -18,6 +18,7 @@ function defaults(year) {
 }
 export default function KpiMethodPlanner({ data, reload, createObjective }) {
   const { store, canNavigate } = useWorkspace(), op = useOperation({ target:'#kpi-planning-form' });
+  const [editorOpen,setEditorOpen] = useState(false);
   const [selected,setSelected] = useState(''), [requestId,setRequestId] = useState(()=>'kpi-'+crypto.randomUUID());
   const [config,setConfig] = useState(()=>defaults(data.year)), [draft,setDraft] = useState(null), [locked,setLocked] = useState(false), [dirty,setDirty] = useState(false), [blocked,setBlocked] = useState(false), [reason,setReason] = useState('');
   const [example,setExample] = useState({value:'',numerator:'',denominator:''});
@@ -25,6 +26,7 @@ export default function KpiMethodPlanner({ data, reload, createObjective }) {
   const metric=data.metrics.find(m=>m.id===selected), current=published(metric,data.year);
   const evidence=useResource(()=>selected ? store.kpiEvidence(selected,data.year) : Promise.resolve({totalEntries:0,observations:[]}),[store,selected,data.year]);
   const select=(id, catalog=data) => {
+    setEditorOpen(true);
     const row=catalog.metrics.find(m=>m.id===id), edit=ordered(row).find(m=>m.state==='draft' && m.configuration.year===catalog.year), live=published(row,catalog.year), cfg=edit?.configuration || live?.configuration;
     setSelected(id);setRequestId(id||'kpi-'+crypto.randomUUID());setConfig({...defaults(catalog.year),...cfg,reportingMode:cfg ? cfg.reportingMode || 'period' : 'snapshot',year:edit ? catalog.year : cfg?.year || catalog.year,...(edit && cfg && cfg.year!==catalog.year ? {annualObjectiveId:'',effectiveFrom:`${catalog.year}-01-01`,target:null} : {})});setDraft(edit||null);setLocked(!!live&&!edit);setDirty(false);setBlocked(false);setReason(edit?.change_reason||'');setExample({value:'',numerator:'',denominator:''});
   };
@@ -44,10 +46,11 @@ export default function KpiMethodPlanner({ data, reload, createObjective }) {
   const reviewMeasures=data.metrics.map(metric=>({metric,reason:published(metric,data.year)?.configuration.goalStatus === 'review' ? published(metric,data.year).configuration.goalNote : published(metric,data.year) ? '' : definitionReviewReason(metric)})).filter(item=>item.reason);
   return <div className="kpi-planning-studio">
     <div className="planning-overview"><p>{data.metrics.filter(m=>published(m,data.year)?.configuration.year===data.year).length} KPIs ready for {data.year}. Select a KPI to review its goal or make a dated change.</p><strong>{data.metrics.filter(m=>published(m,data.year)).length} published KPIs</strong><span>{data.metrics.filter(m=>ordered(m).some(v=>v.state==='draft')).length} setup or change drafts</span><p>Report current figures when they change. Use calculated inputs only when a KPI needs them.</p></div>
-    <div className="workspace-filter"><KpiPicker label="KPI to plan" name="planningKpi" metrics={data.metrics} value={selected} disabled={op.busy||blocked} allowEmpty onChange={id=>{if(canNavigate())select(id);}} /><Action disabled={op.busy||blocked} onClick={()=>{if(canNavigate())select('');}}>Create a KPI</Action></div>
+    <div className="workspace-filter"><KpiPicker label="KPI to plan" name="planningKpi" metrics={data.metrics} value={selected} disabled={op.busy||blocked} allowEmpty onChange={id=>{if(canNavigate()){if(id)select(id);else {setSelected('');setEditorOpen(false);setDirty(false);}}}} />{!(editorOpen && !selected) && <Action primary disabled={op.busy||blocked} onClick={()=>{if(canNavigate())select('');}}>Create a KPI</Action>}{editorOpen && <Action disabled={op.busy} onClick={()=>{if(canNavigate()){setEditorOpen(false);setSelected('');setDirty(false);}}}>Close editor</Action>}</div>
     {!!reviewMeasures.length && <Panel><details><summary>Definitions for your review ({reviewMeasures.length})</summary><ul>{reviewMeasures.map(({metric,reason})=><li key={metric.id}><Action disabled={op.busy||blocked} onClick={()=>{if(canNavigate()){select(metric.id);focusContent('#kpi-planning-form',{firstField:true});}}}>{metric.name}</Action> <span>{reason}</span></li>)}</ul></details></Panel>}
     {!data.annualObjectives.length&&<Panel><h4>Start with an annual objective</h4><p>An annual objective connects your KPI to the long-term strategy. Add that connection before publishing. You can prepare the reporting setup now.</p><Action primary onClick={createObjective}>Create annual objective</Action></Panel>}
     <Notice error={op.failed}>{op.message}</Notice>
+    {editorOpen && <>
     {locked&&<Panel><h4>Published rules · Version {current?.version} <Help label="locked rules">{methodDescription(config)} Source: {config.sourceNote || "Source instructions need a dated update."}</Help></h4><p>Effective {current?.effective_from}. Existing results keep these rules when a later version is published.</p>{config.year!==data.year&&<p>These rules belong to {config.year}. Open a change draft to plan {data.year}.</p>}<Field label="Reason for changing the rules" value={reason} onChange={e=>setReason(e.target.value)} helperText="For example: a revised definition of eligible employees. Connecting another KPI does not require a math change." /><Action disabled={op.busy||reason.trim().length<5} onClick={()=>op.run(async()=>{await store.unlockKpi({metricId:selected,publishedVersionId:current.id,reason});await refresh();},'Change draft opened. Published rules remain in use until the new effective date.')}>Unlock for a dated change</Action></Panel>}
     <Panel component="form" id="kpi-planning-form" onSubmit={e=>{e.preventDefault();save(true);}}>
       <fieldset className="workspace-fieldset" disabled={op.busy||blocked||locked}>
@@ -86,6 +89,7 @@ export default function KpiMethodPlanner({ data, reload, createObjective }) {
     {!locked&&<Panel><h3>5. Review and publish</h3><p>{draft ? 'Your saved draft' : 'Your new KPI'} becomes available for reporting only after you publish. Changes to published rules require a reason and a new effective date.</p><div className="workspace-actions"><Action disabled={op.busy||blocked||!config.name.trim()} onClick={()=>save(false)}>Save setup draft</Action><Action primary type="submit" form="kpi-planning-form" disabled={op.busy||blocked||!data.annualObjectives.length}>Publish and lock rules</Action></div></Panel>}
     {metric&&<KpiConnections key={metric.id} metric={metric} data={data} reload={reload}/>}
     {metric&&<Panel><h3>Rule history</h3>{ordered(metric).map(v=><details key={v.id}><summary>Version {v.version} · {v.state==='published'?'Locked':'Draft'} · Effective {v.effective_from}</summary><p>{v.change_reason}</p><p>{methodDescription(v.configuration)}</p><p>Source: {v.configuration.sourceNote||'Source instructions have not been added.'}</p><p>{v.published_at?`Published ${v.published_at.slice(0,10)}`:'Draft rules are not used in reports.'}</p></details>)}</Panel>}
+    </>}
   </div>;
 }
 

@@ -7,8 +7,8 @@ async function setup(overrides={}) {
  const h=await mount('Admin',store);await until(()=>h.d.querySelector('#admin-user'));return {...h,calls,store,roster,workspace};
 }
 const tab=async(h,key)=>{click(h.w,h.d.querySelector(`[data-admin-tab="${key}"]`));await until(()=>h.d.querySelector('#admin-panel-'+key));await tick();};
-test('all ten Admin sections remain available and connecting a person sends only selected positions',async()=>{
- const h=await setup();try{assert.equal(h.d.querySelectorAll('[data-admin-tab]').length,10);change(h.w,h.d.querySelector('#create-user-form [name="email"]'),'person@example.invalid');click(h.w,h.d.querySelector('[name="positionIds"]'));submit(h.w,h.d.querySelector('#create-user-form'));await until(()=>h.d.querySelector('#admin-user').value==='created');assert.deepEqual([...h.calls[0].payload.positionIds],['finance']);assert.ok(h.calls[0].payload.requestId);assert.ok(h.d.querySelector('#send-invitation'));assert.match(h.d.body.textContent,/Person connected/);}finally{h.close();}
+test('all Admin sections remain available and connecting a person sends only selected positions',async()=>{
+ const h=await setup();try{assert.equal(h.d.querySelectorAll('[data-admin-tab]').length,11);change(h.w,h.d.querySelector('#create-user-form [name="email"]'),'person@example.invalid');click(h.w,h.d.querySelector('[name="positionIds"]'));submit(h.w,h.d.querySelector('#create-user-form'));await until(()=>h.d.querySelector('#admin-user').value==='created');assert.deepEqual([...h.calls[0].payload.positionIds],['finance']);assert.ok(h.calls[0].payload.requestId);assert.ok(h.d.querySelector('#send-invitation'));assert.match(h.d.body.textContent,/Person connected/);}finally{h.close();}
 });
 test('uncertain account creation retries preserve the same request ID and values',async()=>{
  const seen=[],h=await setup({manageUser:async p=>{seen.push(p);throw new Error('Network response unavailable');}});try{change(h.w,h.d.querySelector('#create-user-form [name="email"]'),'person@example.invalid');click(h.w,h.d.querySelector('[name="positionIds"]'));submit(h.w,h.d.querySelector('#create-user-form'));await until(()=>h.d.body.textContent.includes('Network response'));submit(h.w,h.d.querySelector('#create-user-form'));await until(()=>seen.length===2);assert.equal(seen[0].requestId,seen[1].requestId);assert.equal(h.d.querySelector('[name="email"]').value,'person@example.invalid');}finally{h.close();}
@@ -25,7 +25,7 @@ test('unsaved Admin forms block section changes and release the guard after unmo
 test('targets are controlled in KPI planning rather than a separate editor',async()=>{
  const data={year:2026,departments:['Finance'],metrics:[],annualObjectives:[{id:'annual',title:'Financial resilience'}],strategicObjectives:[],strategicMeasures:[]};
  let saved;const h=await setup({kpiCatalog:async()=>data,saveKpiDraft:async p=>{saved=p;throw new Error('Retained for review');}});
- try{assert.equal(h.d.querySelector('[data-admin-tab="targets"]'),null);await tab(h,'planning');await until(()=>h.d.querySelector('#kpi-planning-form'));
+ try{assert.equal(h.d.querySelector('[data-admin-tab="targets"]'),null);await tab(h,'planning');await until(()=>button(h.d,'Create a KPI'));click(h.w,button(h.d,'Create a KPI'));await until(()=>h.d.querySelector('#kpi-planning-form'));
  const field=label=>{const node=[...h.d.querySelectorAll('label')].find(n=>n.textContent.replace(/\s*\*$/,'')===label);return h.d.getElementById(node.htmlFor);};
  change(h.w,field('KPI name'),'Operating expenses');change(h.w,field('Target comparison'),'lte');change(h.w,field('Target (optional)'),'42');click(h.w,button(h.d,'Save setup draft'));await until(()=>saved);
  assert.equal(saved.configuration.target.operator,'lte');assert.equal(saved.configuration.target.value,42);assert.equal(saved.expectedRevision,null);

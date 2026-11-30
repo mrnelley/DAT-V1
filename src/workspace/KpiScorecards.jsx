@@ -1,3 +1,5 @@
+import KpiChart, { SignalOverview } from './KpiChart.jsx';
+export { default as KpiChart } from './KpiChart.jsx';
 import { metricRange, groupRange, metricOnDate } from '../features/scorecards/reportingRange.js';
 import { ButtonBase, Dialog, DialogTitle, DialogContent, Drawer, IconButton, SvgIcon } from '@mui/material';
 import { additionalAnnualMeasures, assessmentTarget, goalLabels, scorecardGroups, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
@@ -11,28 +13,6 @@ import { useResource, useWorkspace, monthNow } from './hooks.js';
 import { Action, Field, Hero, Notice, ResourceState, Status, Help, statusLabels } from './ui.jsx';
 const FilterListIcon=()=> <SvgIcon><path d="M3 6h18v2H3zm3 5h12v2H6zm4 5h4v2h-4z"/></SvgIcon>;
 
-export function KpiChart({ metric, series }) {
-  const points = series.filter(p => p.value != null), current = series.at(-1)?.value;
-
-  const high = Math.max(...points.map(p => p.value), ...series.map(p=>Number(p.target?.value ?? metric.target?.value ?? 0)), 1), low = Math.min(0, ...points.map(p => p.value));
-  const y = value => 135 - (value - low) / (high - low) * 110, x = index => 50 + index * 40;
-  const width = Math.max(180, series.length * 40 + 60), target = metric.target?.value;
-  const numberOnly = metric.visualization === 'number', progress = metric.visualization === 'progress';
-  return <div className="kpi-chart">
-    {!points.length && <p>{series.at(-1)?.state === 'not_started' ? 'Not tracking yet.' : 'No results recorded for this period.'}</p>}
-    {!!points.length && !numberOnly && (progress && target != null && current != null && target > 0 && ['gt', 'gte'].includes(metric.target.operator)
-      ? <><progress max={Number(target)} value={Math.max(0, Math.min(current, Number(target)))} aria-label={`${metric.name}: ${formatKpi(current, metric.unit)} of ${formatKpi(target, metric.unit)}`} /><p>{formatKpi(current, metric.unit)} of {formatKpi(target, metric.unit)}</p></>
-      : <svg viewBox={`0 0 ${width} 165`} role="img" aria-label={`${metric.name}, monthly ${metric.aggregation === 'cumulative' ? 'cumulative totals' : 'results'}`}>
-        <line x1="45" x2={width - 15} y1={y(0)} y2={y(0)} stroke="currentColor" opacity=".3" />
-        {series.map((p,i)=>{const t=p.state==='not_started' ? null : p.methodId ? p.target?.value : target;return t==null?null:<line key={(p.id || p.period)+'target'} x1={x(i)-20} x2={x(i)+20} y1={y(t)} y2={y(t)} stroke="var(--kpi-target, #936328)" strokeDasharray="4 3"><title>Target for {p.period}: {formatKpi(t,p.unit||metric.unit)}</title></line>;})}
-        <text x="3" y="17" fontSize="9">{formatKpi(high, metric.unit)}</text>
-        {series.map((p, i) => <g key={p.id || p.period}><text x={x(i)} y="156" textAnchor="middle" fontSize="10">{p.label || p.period.slice(5)}</text>{p.value != null && (metric.visualization === 'bar'
-          ? <rect x={x(i) - 10} y={Math.min(y(0), y(p.value))} width="20" height={Math.max(1, Math.abs(y(0) - y(p.value)))} fill="currentColor"><title>{p.period}: {formatKpi(p.value, metric.unit)}</title></rect>
-          : <><circle cx={x(i)} cy={y(p.value)} r="4" fill="currentColor"><title>{p.period}: {formatKpi(p.value, metric.unit)}</title></circle>{i > 0 && series[i - 1].value != null && series[i - 1].methodId === p.methodId && <line x1={x(i - 1)} x2={x(i)} y1={y(series[i - 1].value)} y2={y(p.value)} stroke="currentColor" strokeWidth="2" />}</>)}</g>)}
-      </svg>)}
-    <details><summary>{series[0]?.period.length>7?'Values by date':'Monthly values'}</summary><table><thead><tr><th>{series[0]?.period.length>7?'Date':'Month'}</th><th>Result</th><th>Last updated</th><th>Rules</th><th>Target</th></tr></thead><tbody>{series.map(p => <tr key={p.period}><td>{p.period}</td><td>{p.state === "not_started" ? "Not tracking yet" : formatKpi(p.value, p.unit || metric.unit)}</td><td>{p.baseline ? "Opening balance" : p.observedOn || "—"}{p.carried ? " · latest available" : ""}</td><td>{p.version ? "Version " + p.version : "—"}</td><td>{p.target?.value == null ? "—" : formatKpi(p.target.value,p.unit||metric.unit)}</td></tr>)}</tbody></table></details>
-  </div>;
-}
 export function KpiDetails({ metric, observations, month, leadershipPriorities, leadership = false, relationships = [], allMetrics = [], workContributions = [], actions, showOwnership, goal, strategy, dateRange, actionEvents=[] }) {
   const range = dateRange ? metricRange(metric,observations,dateRange.start,dateRange.end) : null;
   const series = range?.series || progressSeries(metric, observations, month), value = series.at(-1)?.value;
@@ -51,7 +31,7 @@ export function KpiDetails({ metric, observations, month, leadershipPriorities, 
     {dateRange && <><p>As of {dateRange.end}</p><SignalHistory history={range.history.map(p=>({...p,date:p.period}))} /></>}
     {actions}
     {dateRange && actionEvents.filter(event=>directWork.some(w=>w.userId===event.record.user_id && w.week===event.record.week && w.priority.id===event.record.priority_id)).map((event,index)=><article className="detail-section" key={event.date+index}><strong>{event.person}</strong><p>{event.date.slice(0,10)} · {event.record.status.replaceAll('_',' ')}</p><p>{event.record.note}</p></article>)}
-    <details><summary>{dateRange?'Trend over this period':'Trend and monthly results'}</summary><KpiChart metric={metric} series={series} /></details>
+    <KpiChart metric={metric} series={series} />
     {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p><p>The result above includes all departments.</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
     <details><summary>{leadership ? 'ELT evidence' : 'Results and supporting work'} ({(leadership ? elt : entries).length})</summary>{(leadership ? elt : entries).map(e => <article key={e.id}><p><strong>{e.kind === 'support' ? 'Supporting work' : formatKpi(e.value, metric.unit)}</strong> · {e.observedOn} · {e.department}</p><p>{e.description}</p>{e.inputValues && Object.keys(e.inputValues).length > 0 && <dl>{(metric.methods?.find(v=>v.id===e.methodVersionId)?.configuration.components || metric.components || []).map(c=><div key={c.key}><dt>{c.label} · {c.weight}% weight</dt><dd>{formatKpi(e.inputValues[c.key],"percent")}</dd></div>)}</dl>}<small>{e.contributor}</small></article>)}</details>
     {!!directWork.length && <details><summary>Weekly priorities and action plans ({directWork.length})</summary>{directWork.map((w,i)=><article key={i}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>)}</details>}
@@ -206,7 +186,7 @@ export default function KpiScorecards({ kind }) {
                 {!item.related.length && <p>No annual KPIs linked yet.</p>}
               </section>
             </> : item ? metricDetails(item.metric) : group ? <>
-              <Status value={group.status} />
+              <Status value={group.status} /><SignalOverview items={group.items}/>
               {ranged && <SignalHistory history={group.history}/>}
               {group.items.map(item => (
                 <MeasureRow key={item.id || item.metric.id} item={item} select={() => open(group.id,item.id || item.metric.id)} />

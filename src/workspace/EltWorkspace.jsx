@@ -3,8 +3,10 @@ import { Dialog, DialogContent, DialogTitle, Drawer, IconButton } from '@mui/mat
 import { useOperation, useResource, useUnsaved, useWorkspace, monthNow } from './hooks.js';
 import { Action, Field, Hero, Notice, ResourceState, Help, statusLabels } from './ui.jsx';
 import { KpiDetails, MeasureRow } from './KpiScorecards.jsx';
-import KpiPicker from './KpiPicker.jsx';
+import WorkspaceDragHandle from './WorkspaceDragHandle.jsx';
+import ConfirmWorkspaceDelete, { TrashButton } from './ConfirmWorkspaceDelete.jsx';
 import MustGetDones from './MustGetDones.jsx';
+import KpiPicker from './KpiPicker.jsx';
 import { metricReading, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 import { groupStatus } from '../features/scorecards/rollups.js';
 
@@ -23,7 +25,7 @@ export default function EltWorkspace({kind='leadership'}) {
     await (personal ? store.saveOltWorkspace(payload) : store.saveEltWorkspace(payload));
     if (!await resource.reload()) throw new Error('Saved, but the workspace could not reload. Please try again.');
   };
-  const addMetric = (workspaceId, metricId) => op.run(() => save({action:'addMetric',workspaceId,metricId}), 'KPI added. Its shared result history is unchanged.', {focus:false});
+  const addMetric = (workspaceId, metricId) => {if(resource.data?.workspaces.find(w=>w.id===workspaceId)?.metricIds.includes(metricId)){op.setMessage('This KPI is already in that workspace.');return;}return op.run(() => save({action:'addMetric',workspaceId,metricId}), 'KPI added. Its shared result history is unchanged.', {focus:false});};
   return <ResourceState resource={resource}>{data => {
     const allMetrics = scorecardMetrics(data, month), metrics = allMetrics.filter(m=>m.planned);
     const metric = allMetrics.find(m=>m.id===selected);
@@ -31,26 +33,26 @@ export default function EltWorkspace({kind='leadership'}) {
     return <>
       <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/>{edit && <IconButton className="elt-add" aria-label="Create workspace" title="Create workspace" onClick={()=>setDialog({type:'workspace'})}>+</IconButton>}</div>}>{personal?'Your priorities, connected to results.':'Our focus, connected to results.'}</Hero>
       {store.commitments && <MustGetDones month={month} metrics={allMetrics} onOpenMetric={setSelected}/>}
-      {personal && !data.workspaces.length && <p>Create a workspace to organize your priorities and KPIs.</p>}
       <section className="elt-theme"><div><p className="eyebrow">Quarterly theme · {data.quarterLabel}</p><h3>{data.theme?.title || 'What matters most right now?'}</h3></div>{edit && <Action onClick={()=>setDialog({type:'theme',title:data.theme?.title || '',revision:data.theme?.revision || 0})}>{data.theme?.title ? 'Edit theme' : 'Set theme'}</Action>}</section>
       <Notice error={op.failed}>{op.message}</Notice>
       {edit && <Help label="Organize workspaces">Drag a KPI by its grip to include it in another workspace. Its result history stays shared. You can also use Add to workspace.</Help>}
       <div className="cards annual elt-workspaces">{data.workspaces.map(workspace=>{
         const items=workspace.metricIds.map(id=>metrics.find(m=>m.id===id)).filter(Boolean).map(m=>metricReading(m,data.observations || [],month));
         const status=groupStatus(items);
-        return <article key={workspace.id} className={'card elt-workspace'+(dropTarget===workspace.id?' drop-target':'')} onDragOver={event=>{if(edit && !op.busy && event.dataTransfer.types.includes('application/compass-kpi')){event.preventDefault();event.dataTransfer.dropEffect='copy';setDropTarget(workspace.id);}}} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDropTarget('');}} onDrop={event=>{event.preventDefault();setDropTarget('');const id=event.dataTransfer.getData('application/compass-kpi');if(edit && !op.busy && metrics.some(m=>m.id===id))addMetric(workspace.id,id);}}>
-        <header className="elt-workspace-heading"><WorkspaceTitle workspace={workspace} editable={edit} onSave={save}/>{edit && <IconButton aria-label={'Add KPI to '+workspace.title} onClick={()=>setDialog({type:'metric',workspaceId:workspace.id,title:workspace.title})}>+</IconButton>}</header>
+        return <article key={workspace.id} data-workspace-id={workspace.id} className={'card elt-workspace'+(dropTarget===workspace.id?' drop-target':'')}>
+        <header className="elt-workspace-heading"><WorkspaceTitle workspace={workspace} editable={edit} onSave={save}/>{edit && <div className="workspace-actions"><IconButton aria-label={'Add KPI to '+workspace.title} onClick={()=>setDialog({type:'metric',workspaceId:workspace.id,title:workspace.title})}>+</IconButton><TrashButton disabled={op.busy} label={'Delete '+workspace.title+' workspace'} onClick={()=>{if(canNavigate())setDialog({type:'delete',workspaceId:workspace.id,title:workspace.title,revision:workspace.revision,summary:[workspace.title,...items.map(i=>i.metric.name)].join('\n')});}}/></div>}</header>
         <p className={'scorecard-status '+status} title="Reflects the most urgent nested KPI signal. Unreported KPIs keep the workspace awaiting assessment unless another KPI needs attention."><span className="dot"/>{statusLabels[status]} · {items.length} KPIs</p>
         <div className="metrics">{workspace.metricIds.map(id=>metrics.find(m=>m.id===id)).filter(Boolean).map(m=>{
           const item=metricReading(m,data.observations || [],month);
           return <div className="elt-kpi" key={m.id}>
-            <div className="elt-kpi-row">{edit && <IconButton className="kpi-drag-handle" aria-label={'Drag '+m.name} title="Drag to another workspace" draggable={!op.busy} onDragStart={event=>{event.dataTransfer.setData('application/compass-kpi',m.id);event.dataTransfer.effectAllowed='copy';const preview=document.createElement('div');preview.className='kpi-drag-preview';preview.textContent=m.name;document.body.appendChild(preview);event.dataTransfer.setDragImage(preview,18,18);window.setTimeout(()=>preview.remove(),0);}} onDragEnd={()=>setDropTarget('')}>⠿</IconButton>}<MeasureRow item={{...item,series:item.series.filter(p=>p.period>=quarterStart)}} select={()=>setSelected(m.id)}/></div>
-            {edit && <div className="elt-kpi-actions"><Action className="elt-copy" onClick={()=>setDialog({type:'copy',metricId:m.id,title:m.name,sourceId:workspace.id})}>Add to workspace</Action><IconButton disabled={op.busy} aria-label={'Remove '+m.name+' from '+workspace.title} title="Remove from this workspace only" onClick={()=>op.run(()=>save({action:'removeMetric',workspaceId:workspace.id,metricId:m.id}),'KPI removed from this workspace.',{focus:false})}>×</IconButton></div>}
+            <div className="elt-kpi-row">{edit && <WorkspaceDragHandle metric={m} sourceId={workspace.id} disabled={op.busy} onTarget={setDropTarget} onDrop={addMetric} onChoose={()=>setDialog({type:'copy',metricId:m.id,title:m.name,sourceId:workspace.id})}/>}<MeasureRow item={{...item,series:item.series.filter(p=>p.period>=quarterStart)}} select={()=>setSelected(m.id)}/></div>
+            {edit && <div className="elt-kpi-actions"><Action className="elt-copy" onClick={()=>setDialog({type:'copy',metricId:m.id,title:m.name,sourceId:workspace.id})}>Add to workspace</Action><TrashButton disabled={op.busy} label={'Remove '+m.name+' from '+workspace.title} onClick={()=>{if(canNavigate())setDialog({type:'removeMetric',workspaceId:workspace.id,metricId:m.id,title:m.name,summary:workspace.title+'\n'+m.name});}}/></div>}
           </div>;
         })}{!workspace.metricIds.some(id=>metrics.some(m=>m.id===id)) && <p className="elt-empty">{edit ? 'Add a KPI or drop one here.' : 'No KPIs for this period yet.'}</p>}</div>
       </article>;})}</div>
       <Drawer anchor="right" open={!!metric} onClose={()=>setSelected('')} PaperProps={{className:'scorecard-drawer react-workspace',sx:{width:{xs:'100%',sm:660},minHeight:0,maxWidth:'100%',background:'var(--hdc-canvas)',color:'var(--hdc-indigo)'}}}><div className="drawer-body"><IconButton aria-label="Close KPI details" onClick={()=>setSelected('')}>×</IconButton>{metric && <><h2>{metric.name}</h2><KpiDetails metric={metric} observations={data.observations || []} month={month} showOwnership workContributions={data.workContributions || []} relationships={data.relationships || []} allMetrics={allMetrics}/></>}</div></Drawer>
-      {dialog && <WorkspaceDialog key={dialog.type+(dialog.workspaceId || '')} dialog={dialog} data={data} metrics={metrics} onClose={()=>setDialog(null)} onSave={save}/>}
+      {!data.workspaces.length && <p className="elt-empty">No workspaces yet. Use + to create a workspace with a title, then add its KPIs.</p>}
+      {dialog && ['delete','removeMetric'].includes(dialog.type) ? <ConfirmWorkspaceDelete title={dialog.title} summary={dialog.summary} metricOnly={dialog.type==='removeMetric'} onClose={()=>setDialog(null)} onConfirm={()=>save({action:dialog.type,workspaceId:dialog.workspaceId,metricId:dialog.metricId,expectedRevision:dialog.revision})}/> : dialog && <WorkspaceDialog key={dialog.type+(dialog.workspaceId || '')} dialog={dialog} data={data} metrics={metrics} onClose={()=>setDialog(null)} onSave={save}/>}
     </>;
   }}</ResourceState>;
 }

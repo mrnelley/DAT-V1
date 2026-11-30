@@ -18,7 +18,7 @@ begin
  perform public.compass_save_elt_workspace(jsonb_build_object('action','addMetric','workspaceId',target,'metricId','human-resources-12'));
  perform public.compass_save_elt_workspace(jsonb_build_object('action','addMetric','workspaceId',another,'metricId','human-resources-12'));
  if (select count(*) from compass_private.elt_workspace_metrics where workspace_id in(target,another) and metric_id='human-resources-12')<>2 then raise exception 'KPI copy must preserve both memberships without duplicates'; end if;
- perform public.compass_save_elt_workspace(jsonb_build_object('action','rename','workspaceId',target,'title','People thrive','expectedRevision',1));
+ perform public.compass_save_elt_workspace(jsonb_build_object('action','rename','workspaceId',target,'title','People thrive','expectedRevision',(select revision from compass_private.elt_workspaces where id=target)));
  begin
   perform public.compass_save_elt_workspace(jsonb_build_object('action','rename','workspaceId',target,'title','Stale edit','expectedRevision',1));
   raise exception 'Stale rename allowed' using errcode='XX000';

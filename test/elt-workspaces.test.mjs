@@ -4,7 +4,7 @@ import {mount,until,click,change,submit,button,weeklyFixture} from './react-work
 function fixture(canEdit=true) {
  const data={metrics:[{id:'cash',name:'Days cash',planned:true,unit:'days',aggregation:'latest',target:{value:100,operator:'gte'},ownerDepartments:['Finance']},{id:'retention',name:'Employee retention',planned:true,unit:'percent',aggregation:'latest',target:{value:75,operator:'gte'},ownerDepartments:['Human Resources']}],observations:[{id:'reading',metricId:'cash',period:'2026-11',observedOn:'2026-11-15',value:110,kind:'result'}],canEdit,quarterStart:'2026-10-01',quarterLabel:'Q4 2026',theme:{title:'Room to thrive',revision:1},workspaces:[{id:'one',title:'Financial focus',revision:1,metricIds:['cash']},{id:'two',title:'People',revision:1,metricIds:[]}]};
  const calls=[];
- const store={scorecards:async()=>structuredClone(data),eltWorkspace:async()=>structuredClone(data),saveEltWorkspace:async p=>{calls.push(p);if(p.action==='create')data.workspaces.push({id:p.id,title:p.title,revision:1,metricIds:[]});if(p.action==='rename'){const w=data.workspaces.find(w=>w.id===p.workspaceId);w.title=p.title;w.revision++;}if(p.action==='addMetric'){const w=data.workspaces.find(w=>w.id===p.workspaceId);w.metricIds=[...new Set([...w.metricIds,p.metricId])];}if(p.action==='removeMetric'){const w=data.workspaces.find(w=>w.id===p.workspaceId);w.metricIds=w.metricIds.filter(id=>id!==p.metricId);}if(p.action==='theme')data.theme={title:p.title,revision:2};}};
+ const store={scorecards:async()=>structuredClone(data),eltWorkspace:async()=>structuredClone(data),saveEltWorkspace:async p=>{calls.push(p);if(p.action==='delete')data.workspaces=data.workspaces.filter(w=>w.id!==p.workspaceId);if(p.action==='create')data.workspaces.push({id:p.id,title:p.title,revision:1,metricIds:[]});if(p.action==='rename'){const w=data.workspaces.find(w=>w.id===p.workspaceId);w.title=p.title;w.revision++;}if(p.action==='addMetric'){const w=data.workspaces.find(w=>w.id===p.workspaceId);w.metricIds=[...new Set([...w.metricIds,p.metricId])];}if(p.action==='removeMetric'){const w=data.workspaces.find(w=>w.id===p.workspaceId);w.metricIds=w.metricIds.filter(id=>id!==p.metricId);}if(p.action==='theme')data.theme={title:p.title,revision:2};}};
  return {data,calls,store};
 }
 test('ELT creates titled workspaces, edits in place, copies shared KPIs and recalculates signals',async()=>{
@@ -29,7 +29,7 @@ test('ELT creates titled workspaces, edits in place, copies shared KPIs and reca
   // A fresh API response changes both cards' signals from the same history.
   f.data.observations[0].value=1;h.w.dispatchEvent(new h.w.Event('focus'));
   await until(()=>h.d.querySelectorAll('.elt-workspace .scorecard-status.watch').length===2);
-  click(h.w,h.d.querySelector('[aria-label="Remove Days cash from Resilience"]'));
+  click(h.w,h.d.querySelector('[aria-label="Remove Days cash from Resilience"]'));await until(()=>button(h.d,'Remove from workspace'));assert.ok(button(h.d,'Remove from workspace').disabled);click(h.w,h.d.querySelector('[role="dialog"] input[type="checkbox"]'));click(h.w,button(h.d,'Remove from workspace'));
   await until(()=>h.d.querySelectorAll('[data-measure="cash"]').length===1);
   assert.equal(f.data.observations.length,1);
   assert.ok(h.d.querySelector('.elt-workspace .scorecard-status.pending'));
@@ -57,4 +57,10 @@ test('weekly card opens progress modal, infers reporting context, preserves fail
   assert.equal(saved[0].period,'2026-09');assert.equal(saved[0].department,'Finance');assert.equal(saved[0].priorityId,'priority');
   click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>h.d.querySelector('.weekly-hero h2')?.textContent==='Room to thrive');
  }finally{h.close();}
+});
+
+for(const kind of ['leadership','olt'])test(kind+' workspace trash requires confirmation and preserves KPI results',async()=>{
+ const f=fixture();f.store.oltWorkspace=f.store.eltWorkspace;f.store.saveOltWorkspace=f.store.saveEltWorkspace;
+ const h=await mount('EltWorkspace',f.store,{kind});
+ try{await until(()=>h.d.querySelector('[aria-label="Delete Financial focus workspace"]'));click(h.w,h.d.querySelector('[aria-label="Delete Financial focus workspace"]'));await until(()=>button(h.d,'Delete workspace'));assert.ok(button(h.d,'Delete workspace').disabled);click(h.w,button(h.d,'Keep it'));assert.equal(f.calls.length,0);click(h.w,h.d.querySelector('[aria-label="Delete Financial focus workspace"]'));await until(()=>button(h.d,'Delete workspace'));click(h.w,h.d.querySelector('[role="dialog"] input[type="checkbox"]'));click(h.w,button(h.d,'Delete workspace'));await until(()=>h.d.querySelectorAll('.elt-workspace').length===1);assert.equal(f.data.observations.length,1);assert.equal(f.calls[0].expectedRevision,1);}finally{h.close();}
 });
