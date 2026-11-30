@@ -18,7 +18,7 @@
     "check": "npm run lint && npm test && npm run test:prototype && npm run test:planning && npm run test:weekly-hosted && npm run test:scorecards && npm run test:admin && npm run test:mvp && npm run build",
     "test:scorecards": "node --test test/scorecard-rollups.test.mjs test/scorecard-ui.test.mjs",
     "test:admin": "node --test test/edge-functions.test.mjs test/admin-user-handler.test.mjs test/admin-command-center.test.mjs test/admin-auth-flow.test.mjs test/auth-browser-lifecycle.test.mjs test/workspace-session.test.mjs test/positions-ui.test.mjs test/archive-ui.test.mjs",
-    "test:mvp": "node --test test/kpi-progress.test.mjs test/mvp-workspace.test.mjs test/workspace-ux.test.mjs test/kpi-methods.test.mjs test/reported-kpis.test.mjs test/annual-2027.test.mjs test/annual-2027-ui.test.mjs test/elt-workspaces.test.mjs test/reporting-range.test.mjs test/reporting-workflow-ui.test.mjs"
+    "test:mvp": "node --test test/kpi-progress.test.mjs test/mvp-workspace.test.mjs test/workspace-ux.test.mjs test/kpi-methods.test.mjs test/reported-kpis.test.mjs test/annual-2027.test.mjs test/annual-2027-ui.test.mjs test/elt-workspaces.test.mjs test/reporting-range.test.mjs test/reporting-workflow-ui.test.mjs test/launch-workplans.test.mjs"
   },
   "dependencies": {
     "@azure/msal-browser": "^3.23.0",

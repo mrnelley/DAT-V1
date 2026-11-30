@@ -1,0 +1,535 @@
+{
+  "formatVersion": 1,
+  "status": "mapped locally; not imported or deployed",
+  "year": 2027,
+  "department": "Human Resources",
+  "source": {
+    "kind": "user_message_table",
+    "receivedOn": "2026-11-30",
+    "preservation": "Human Resources table transcribed from the user message. Table-format whitespace normalized and HTML line breaks converted to newlines; supplied wording and blank cells retained."
+  },
+  "rules": [
+    "Objective is the initiative. Preserve the supplied title.",
+    "Tactics, quarterly milestones, owner, collaborators, dates, statuses, notes and annual goals remain supplied plan content.",
+    "Shared KPI links do not create duplicate results or additive targets.",
+    "Blank fields remain blank; source placeholder tactics remain placeholders.",
+    "Weekly priorities and action items are entered by users/admin, not generated as preexisting commitments.",
+    "Mapping IDs are local identifiers, not database IDs."
+  ],
+  "fieldMap": {
+    "Strategic Pillar": "objective.sourceAlignments[].pillar",
+    "Strategic Goals": "objective.sourceAlignments[].strategicGoal",
+    "Strategy": "objective.sourceAlignments[].strategy",
+    "Objective": "objective.title (initiative; supplied wording)",
+    "Objective Description": "objective.sourceDescriptions[]",
+    "Tactics": "tactic.text",
+    "Owner": "tactic.ownerText; source row retains its own supplied owner",
+    "Collaborator": "tactic.collaboratorText; source row retains its own supplied collaborators",
+    "KPI": "kpiLink.sourceLabel + existingMetricIds",
+    "Annual Goal": "kpiLink.annualGoalText (or tactic.annualGoalText when no KPI)",
+    "Start": "tactic.startText",
+    "End": "tactic.endText",
+    "Status": "tactic.statusText",
+    "Explanation for at risk (yellow red)": "tactic.riskExplanation",
+    "Date of last update": "tactic.lastUpdatedText",
+    "Q1 Milestone": "tactic.milestones.Q1",
+    "Q2 Milestone": "tactic.milestones.Q2",
+    "Q3 Milestone": "tactic.milestones.Q3",
+    "Q4 Milestone": "tactic.milestones.Q4"
+  },
+  "objectives": [
+    {
+      "id": "2027-hr-objective-01",
+      "title": "Strengthen talent management strategy",
+      "sourceDescriptions": [
+        "Strengthen and refine the talent management strategy to improve retention, cultivate strong leadership pipelines, and foster clear career advancement opportunities"
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "90% — Employee satisfaction rate",
+          "strategy": "SUSTAIN Supportive and Collaborative Culture"
+        }
+      ],
+      "sourceRows": [
+        "hr-source-01"
+      ],
+      "tacticIds": [
+        "2027-hr-tactic-01"
+      ]
+    },
+    {
+      "id": "2027-hr-objective-02",
+      "title": "Deploy technology solutions (including AI) that enhance both efficiency and accessibility.",
+      "sourceDescriptions": [
+        "Deploy technology solutions that enhance both efficiency and accessibility."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "5 — New technologies adopted that lead to measurable time and cost savings",
+          "strategy": "SHIFT to Future-Ready Operations"
+        }
+      ],
+      "sourceRows": [
+        "hr-source-02"
+      ],
+      "tacticIds": [
+        "2027-hr-tactic-02"
+      ]
+    },
+    {
+      "id": "2027-hr-objective-03",
+      "title": "Strengthen workplace culture",
+      "sourceDescriptions": [
+        "Preserve and enhance a welcoming, inclusive, and collaborative culture where employees feel connected, supported, and possess a strong sense of belonging."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "90% — Employee satisfaction rate",
+          "strategy": "SUSTAIN Supportive and Collaborative Culture"
+        }
+      ],
+      "sourceRows": [
+        "hr-source-03",
+        "hr-source-04"
+      ],
+      "tacticIds": [
+        "2027-hr-tactic-03",
+        "2027-hr-tactic-04"
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "id": "2027-hr-tactic-01",
+      "objectiveId": "2027-hr-objective-01",
+      "navigationCaption": "Recruitment time to fill",
+      "text": "Decrease time to fill for open positions by 30% compared to 2026 average of 60+ days",
+      "ownerText": "Theresa Sosko",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Create new dashboard for monthly TTF tracking.\n*Identify top causes of recruiting delays.\n*Determine baseline TTF by position type and department using 2026 data.",
+        "Q2": "*Update recruitment playbook.\n*Conduct hiring manager training on efficient recruitment practices.\n*Reduce scheduling delays between interview stages.",
+        "Q3": "*Review recruitment metrics and identify continuous improvement opportunities.",
+        "Q4": "*Sustain average TTF below 40 days for the full quarter."
+      },
+      "annualGoalText": "<40",
+      "sourceRows": [
+        "hr-source-01"
+      ],
+      "kpiLinkIds": [
+        "2027-hr-kpi-link-01"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-hr-tactic-02",
+      "objectiveId": "2027-hr-objective-02",
+      "navigationCaption": "ADP technology and time savings",
+      "text": "Decrease report production and manual data collection, saving 20 or more hours per month. This will allow more time to focus on strategic HR intiatives that support enterprise goals, such as strengthening retention and the employee experience.",
+      "ownerText": "Michele Stauffer",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "6/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "There is no KPI that seems to fit.",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Implement ADP Data Analytics and Compensation module.\n*Train HR team on Data Analytics and Comp module.",
+        "Q2": "*Achieve consistant utilization of the new technology.\n*Gather user feedback and identify additional optimization opportunities.",
+        "Q3": "*Conduct a full analysis of ADP and list all optimization possibilities.\n*Train HR team and mgmt team on optimized ADP functions.",
+        "Q4": "*Maintain a reduction of manual reporting and other manual tasks by 20 hours per month.\n*Establish ongoing monitoring of technology utilization and reporting effectiveness."
+      },
+      "annualGoalText": "Refocus time saved to strategic HR intiatives",
+      "sourceRows": [
+        "hr-source-02"
+      ],
+      "kpiLinkIds": [],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-hr-tactic-03",
+      "objectiveId": "2027-hr-objective-03",
+      "navigationCaption": "Employee lifecycle and retention",
+      "text": "Strengthen the employee experience and full lifecycle in order to increase retention.",
+      "ownerText": "Michele Stauffer",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Review 2026 quarterly pulse surveys and exit interviews and categorize challenges and create corrective action plans contributing to retention.\n*Finalize long-term (3 year) retention plan.\n*Strengthen leadership effectiveness through training.",
+        "Q2": "*Redesign/rebrand Leadership Dev Program and consider name change such as Employee Growth & Impact Program.\n*Create employee recognition program(s).",
+        "Q3": "*Build clear career growth pathways.\n*Strengthen organizational culture by strengthening connections inter-departmentally.",
+        "Q4": "*Implement a retention risk management process."
+      },
+      "annualGoalText": "75%",
+      "sourceRows": [
+        "hr-source-03"
+      ],
+      "kpiLinkIds": [
+        "2027-hr-kpi-link-03"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-hr-tactic-04",
+      "objectiveId": "2027-hr-objective-03",
+      "navigationCaption": "Standardized training",
+      "text": "Implement standardized training program for all positions, achieving 95% training completion and 90% new hire training satisfaction.",
+      "ownerText": "Michele Stauffer",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Conduct organization wide training needs assessment (PM completed by PM consultant?).\n*Identify core competencies for all roles.\n*Implement standardized post-training evaluations and analyze employee feedback to identify top improvement opportunities.",
+        "Q2": "*Create a library of trainings in Sharepoint organized by topic/position. Include other training folders such as Excel, Outlook, supervisory trainings, etc.",
+        "Q3": "*Conduct another organization wide training needs assessment.\n*Work with Senior Compliance and Training Manager to implement improvements to position-based trainings per employee feedback.",
+        "Q4": "*Maintain an overall training satisfaction score of 90% or higher.\n*Document best practices and continuous improvement opportunities."
+      },
+      "annualGoalText": ">90%",
+      "sourceRows": [
+        "hr-source-04"
+      ],
+      "kpiLinkIds": [
+        "2027-hr-kpi-link-04"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-hr-tactic-05",
+      "objectiveId": null,
+      "navigationCaption": "Leadership Development Plan placeholder",
+      "text": "Create Leadership Development Plan tactic here",
+      "ownerText": "",
+      "collaboratorText": "",
+      "startText": "",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "",
+        "Q2": "*Redesign/rebrand Leadership Dev Program and consider name change such as Employee Growth & Impact Program.",
+        "Q3": "",
+        "Q4": ""
+      },
+      "annualGoalText": ">50%",
+      "sourceRows": [
+        "hr-source-05"
+      ],
+      "kpiLinkIds": [
+        "2027-hr-kpi-link-05"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": true
+    },
+    {
+      "id": "2027-hr-tactic-06",
+      "objectiveId": null,
+      "navigationCaption": "Employee Experience placeholder",
+      "text": "Create Tactic for Employee Experience to improve employee satisfaction",
+      "ownerText": "",
+      "collaboratorText": "",
+      "startText": "",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "",
+        "Q2": "",
+        "Q3": "",
+        "Q4": ""
+      },
+      "annualGoalText": "90%",
+      "sourceRows": [
+        "hr-source-06"
+      ],
+      "kpiLinkIds": [
+        "2027-hr-kpi-link-06"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": true
+    }
+  ],
+  "kpiLinks": [
+    {
+      "id": "2027-hr-kpi-link-01",
+      "tacticId": "2027-hr-tactic-01",
+      "sourceRow": "hr-source-01",
+      "sourceLabel": "Time to fill open positions",
+      "annualGoalText": "<40",
+      "existingMetricIds": [
+        "human-resources-10"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-hr-kpi-link-03",
+      "tacticId": "2027-hr-tactic-03",
+      "sourceRow": "hr-source-03",
+      "sourceLabel": "Employee Retention",
+      "annualGoalText": "75%",
+      "existingMetricIds": [
+        "hr-retention-12-month"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-hr-kpi-link-04",
+      "tacticId": "2027-hr-tactic-04",
+      "sourceRow": "hr-source-04",
+      "sourceLabel": "training satisfaction score",
+      "annualGoalText": ">90%",
+      "existingMetricIds": [
+        "hr-training-satisfaction"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-hr-kpi-link-05",
+      "tacticId": "2027-hr-tactic-05",
+      "sourceRow": "hr-source-05",
+      "sourceLabel": "Leadership Development Plans",
+      "annualGoalText": ">50%",
+      "existingMetricIds": [
+        "hr-leadership-development-rate"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-hr-kpi-link-06",
+      "tacticId": "2027-hr-tactic-06",
+      "sourceRow": "hr-source-06",
+      "sourceLabel": "Employee Satisfaction",
+      "annualGoalText": "90%",
+      "existingMetricIds": [
+        "hr-employee-satisfaction"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    }
+  ],
+  "sourceRows": [
+    {
+      "id": "hr-source-01",
+      "rowNumber": 1,
+      "objectiveId": "2027-hr-objective-01",
+      "tacticId": "2027-hr-tactic-01",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SUSTAIN Supportive and Collaborative Culture",
+        "Objective": "Strengthen talent management strategy",
+        "Objective Description": "Strengthen and refine the talent management strategy to improve retention, cultivate strong leadership pipelines, and foster clear career advancement opportunities",
+        "Tactics": "Decrease time to fill for open positions by 30% compared to 2026 average of 60+ days",
+        "Owner": "Theresa Sosko",
+        "Collaborator": "",
+        "KPI": "Time to fill open positions",
+        "Annual Goal": "<40",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Create new dashboard for monthly TTF tracking.\n*Identify top causes of recruiting delays.\n*Determine baseline TTF by position type and department using 2026 data.",
+        "Q2 Milestone": "*Update recruitment playbook.\n*Conduct hiring manager training on efficient recruitment practices.\n*Reduce scheduling delays between interview stages.",
+        "Q3 Milestone": "*Review recruitment metrics and identify continuous improvement opportunities.",
+        "Q4 Milestone": "*Sustain average TTF below 40 days for the full quarter."
+      }
+    },
+    {
+      "id": "hr-source-02",
+      "rowNumber": 2,
+      "objectiveId": "2027-hr-objective-02",
+      "tacticId": "2027-hr-tactic-02",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "5 — New technologies adopted that lead to measurable time and cost savings",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Deploy technology solutions (including AI) that enhance both efficiency and accessibility.",
+        "Objective Description": "Deploy technology solutions that enhance both efficiency and accessibility.",
+        "Tactics": "Decrease report production and manual data collection, saving 20 or more hours per month. This will allow more time to focus on strategic HR intiatives that support enterprise goals, such as strengthening retention and the employee experience.",
+        "Owner": "Michele Stauffer",
+        "Collaborator": "",
+        "KPI": "",
+        "Annual Goal": "Refocus time saved to strategic HR intiatives",
+        "Start": "1/1/2027",
+        "End": "6/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "There is no KPI that seems to fit.",
+        "Date of last update": "",
+        "Q1 Milestone": "*Implement ADP Data Analytics and Compensation module.\n*Train HR team on Data Analytics and Comp module.",
+        "Q2 Milestone": "*Achieve consistant utilization of the new technology.\n*Gather user feedback and identify additional optimization opportunities.",
+        "Q3 Milestone": "*Conduct a full analysis of ADP and list all optimization possibilities.\n*Train HR team and mgmt team on optimized ADP functions.",
+        "Q4 Milestone": "*Maintain a reduction of manual reporting and other manual tasks by 20 hours per month.\n*Establish ongoing monitoring of technology utilization and reporting effectiveness."
+      }
+    },
+    {
+      "id": "hr-source-03",
+      "rowNumber": 3,
+      "objectiveId": "2027-hr-objective-03",
+      "tacticId": "2027-hr-tactic-03",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SUSTAIN Supportive and Collaborative Culture",
+        "Objective": "Strengthen workplace culture",
+        "Objective Description": "Preserve and enhance a welcoming, inclusive, and collaborative culture where employees feel connected, supported, and possess a strong sense of belonging.",
+        "Tactics": "Strengthen the employee experience and full lifecycle in order to increase retention.",
+        "Owner": "Michele Stauffer",
+        "Collaborator": "",
+        "KPI": "Employee Retention",
+        "Annual Goal": "75%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Review 2026 quarterly pulse surveys and exit interviews and categorize challenges and create corrective action plans contributing to retention.\n*Finalize long-term (3 year) retention plan.\n*Strengthen leadership effectiveness through training.",
+        "Q2 Milestone": "*Redesign/rebrand Leadership Dev Program and consider name change such as Employee Growth & Impact Program.\n*Create employee recognition program(s).",
+        "Q3 Milestone": "*Build clear career growth pathways.\n*Strengthen organizational culture by strengthening connections inter-departmentally.",
+        "Q4 Milestone": "*Implement a retention risk management process."
+      }
+    },
+    {
+      "id": "hr-source-04",
+      "rowNumber": 4,
+      "objectiveId": "2027-hr-objective-03",
+      "tacticId": "2027-hr-tactic-04",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SUSTAIN Supportive and Collaborative Culture",
+        "Objective": "Strengthen workplace culture",
+        "Objective Description": "Preserve and enhance a welcoming, inclusive, and collaborative culture where employees feel connected, supported, and possess a strong sense of belonging.",
+        "Tactics": "Implement standardized training program for all positions, achieving 95% training completion and 90% new hire training satisfaction.",
+        "Owner": "Michele Stauffer",
+        "Collaborator": "",
+        "KPI": "training satisfaction score",
+        "Annual Goal": ">90%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Conduct organization wide training needs assessment (PM completed by PM consultant?).\n*Identify core competencies for all roles.\n*Implement standardized post-training evaluations and analyze employee feedback to identify top improvement opportunities.",
+        "Q2 Milestone": "*Create a library of trainings in Sharepoint organized by topic/position. Include other training folders such as Excel, Outlook, supervisory trainings, etc.",
+        "Q3 Milestone": "*Conduct another organization wide training needs assessment.\n*Work with Senior Compliance and Training Manager to implement improvements to position-based trainings per employee feedback.",
+        "Q4 Milestone": "*Maintain an overall training satisfaction score of 90% or higher.\n*Document best practices and continuous improvement opportunities."
+      }
+    },
+    {
+      "id": "hr-source-05",
+      "rowNumber": 5,
+      "objectiveId": null,
+      "tacticId": "2027-hr-tactic-05",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "",
+        "Strategic Goals": "",
+        "Strategy": "",
+        "Objective": "",
+        "Objective Description": "",
+        "Tactics": "Create Leadership Development Plan tactic here",
+        "Owner": "",
+        "Collaborator": "",
+        "KPI": "Leadership Development Plans",
+        "Annual Goal": ">50%",
+        "Start": "",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "",
+        "Q2 Milestone": "*Redesign/rebrand Leadership Dev Program and consider name change such as Employee Growth & Impact Program.",
+        "Q3 Milestone": "",
+        "Q4 Milestone": ""
+      }
+    },
+    {
+      "id": "hr-source-06",
+      "rowNumber": 6,
+      "objectiveId": null,
+      "tacticId": "2027-hr-tactic-06",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "",
+        "Strategic Goals": "",
+        "Strategy": "",
+        "Objective": "",
+        "Objective Description": "",
+        "Tactics": "Create Tactic for Employee Experience to improve employee satisfaction",
+        "Owner": "",
+        "Collaborator": "",
+        "KPI": "Employee Satisfaction",
+        "Annual Goal": "90%",
+        "Start": "",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "",
+        "Q2 Milestone": "",
+        "Q3 Milestone": "",
+        "Q4 Milestone": ""
+      }
+    }
+  ],
+  "weeklyTracking": {
+    "path": [
+      "defined objective / initiative",
+      "supplied tactic",
+      "optional project plan and relevant supplied quarterly milestone",
+      "weekly priority",
+      "assigned action items"
+    ],
+    "tacticReference": "tactic.id",
+    "objectiveReference": "tactic.objectiveId",
+    "kpiReferences": "kpiLinks[].existingMetricIds",
+    "weeklyFields": [
+      "week",
+      "reporting person",
+      "weekly priority",
+      "desired result",
+      "due date",
+      "status",
+      "support needed",
+      "affected KPIs when supplied"
+    ],
+    "actionFields": [
+      "action item",
+      "responsible position",
+      "due date",
+      "status",
+      "progress or decision note"
+    ],
+    "quarterlyMilestones": "Reference original milestone text. Do not rewrite into invented commitments.",
+    "noKpiTactics": "Retain milestone and weekly tracking without creating a substitute KPI."
+  }
+}

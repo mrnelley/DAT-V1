@@ -1,0 +1,1163 @@
+{
+  "formatVersion": 1,
+  "status": "mapped locally; not imported or deployed",
+  "year": 2027,
+  "department": "Property Management",
+  "source": {
+    "kind": "pasted_tsv",
+    "attachmentId": "79c426b4-d646-49a7-9c59-199fbd2f76e0",
+    "filename": "Pasted text.txt",
+    "sha256": "6544d96a28222578af41ba4b19910ec2f744d6d762ff067cbef970fb9ccf8a7f",
+    "preservation": "All parsed source cells retained unchanged, including whitespace, blanks and source spellings."
+  },
+  "rules": [
+    "Objective is the initiative. Preserve the supplied title.",
+    "Tactics, quarterly milestones, owner, collaborators, dates, statuses, notes and annual goals remain supplied plan content.",
+    "Shared KPI links do not create duplicate results or additive targets.",
+    "Blank fields remain blank; source placeholder tactics remain placeholders.",
+    "Weekly priorities and action items are entered by users/admin, not generated as preexisting commitments.",
+    "Mapping IDs are local identifiers, not database IDs."
+  ],
+  "fieldMap": {
+    "Strategic Pillar": "objective.sourceAlignments[].pillar",
+    "Strategic Goals": "objective.sourceAlignments[].strategicGoal",
+    "Strategy": "objective.sourceAlignments[].strategy",
+    "Objective": "objective.title (initiative; supplied wording)",
+    "Objective Description": "objective.sourceDescriptions[]",
+    "Tactics": "tactic.text",
+    "Owner": "tactic.ownerText; source row retains its own supplied owner",
+    "Collaborator": "tactic.collaboratorText; source row retains its own supplied collaborators",
+    "KPI": "kpiLink.sourceLabel + existingMetricIds",
+    "Annual Goal": "kpiLink.annualGoalText (or tactic.annualGoalText when no KPI)",
+    "Start": "tactic.startText",
+    "End": "tactic.endText",
+    "Status": "tactic.statusText",
+    "Explanation for at risk (yellow red)": "tactic.riskExplanation",
+    "Date of last update": "tactic.lastUpdatedText",
+    "Q1 Milestone": "tactic.milestones.Q1",
+    "Q2 Milestone": "tactic.milestones.Q2",
+    "Q3 Milestone": "tactic.milestones.Q3",
+    "Q4 Milestone": "tactic.milestones.Q4"
+  },
+  "objectives": [
+    {
+      "id": "2027-pm-objective-01",
+      "title": "Improve the Resident Experience",
+      "sourceDescriptions": [
+        "Continue to prioritize a resident-centered approach as a key organizational differentiator and foundational value."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Care & Connection",
+          "strategicGoal": ">85% — Resident Satisfaction Rate",
+          "strategy": "SUSTAIN Resident-Centered Culture & Services"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-01"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-01"
+      ]
+    },
+    {
+      "id": "2027-pm-objective-02",
+      "title": "Strengthen Operational Efficiency",
+      "sourceDescriptions": [
+        "Implement strategic efficiency integrations leveraging technology to streamline operations across all departments (property management, asset management, resident services, finance, human resources, community relations, real estate development)."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "90% — Employee satisfaction rate",
+          "strategy": "SHIFT to Future-Ready Operations"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-02",
+        "pm-source-03",
+        "pm-source-06"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-02",
+        "2027-pm-tactic-03",
+        "2027-pm-tactic-06"
+      ]
+    },
+    {
+      "id": "2027-pm-objective-03",
+      "title": "Deploy technology solutions (including AI) that enhance both efficiency and accessibility.",
+      "sourceDescriptions": [
+        "Deploy technology solutions that enhance both efficiency and accessibility."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "5 — New technologies adopted that lead to measurable time and cost savings",
+          "strategy": "SHIFT to Future-Ready Operations"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-04"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-04"
+      ]
+    },
+    {
+      "id": "2027-pm-objective-04",
+      "title": "Strengthen workplace culture",
+      "sourceDescriptions": [
+        "Preserve and enhance a welcoming, inclusive, and collaborative culture where employees feel connected, supported, and possess a strong sense of belonging."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": ">50 — Employee net promoter score",
+          "strategy": "SUSTAIN Supportive and Collaborative Culture"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-05"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-05"
+      ]
+    },
+    {
+      "id": "2027-pm-objective-05",
+      "title": "Strengthen collaborative model of operations and inter-departmental synergy across departments",
+      "sourceDescriptions": [
+        "Continue to foster a collaborative model of operations and strengthen inter-departmental synergy across real estate development, property management, and resident services."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Balanced diversification of revenue streams - 33/33/33",
+          "strategy": "SUSTAIN Integrated Operations"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-07"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-07"
+      ]
+    },
+    {
+      "id": "2027-pm-objective-06",
+      "title": "Strengthen Asset Management Strategies",
+      "sourceDescriptions": [
+        "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Balanced diversification of revenue streams - 33/33/33",
+          "strategy": "SUSTAIN Integrated Operations"
+        },
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Balanced diversification of revenue streams - 33/33/34",
+          "strategy": "SUSTAIN Integrated Operations"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-08",
+        "pm-source-09",
+        "pm-source-10",
+        "pm-source-11"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-08",
+        "2027-pm-tactic-09",
+        "2027-pm-tactic-10",
+        "2027-pm-tactic-11"
+      ]
+    },
+    {
+      "id": "2027-pm-objective-07",
+      "title": "Strengthen talent management strategy",
+      "sourceDescriptions": [
+        "Strengthen and refine the talent management strategy to improve retention, cultivate strong leadership pipelines, and foster clear career advancement opportunities"
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "90% — Employee satisfaction rate",
+          "strategy": "SUSTAIN Supportive and Collaborative Culture"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-12"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-12"
+      ]
+    },
+    {
+      "id": "2027-pm-objective-08",
+      "title": "Advance a consistently trauma-informed, customer service-oriented approach across resident interactions and touchpoints.",
+      "sourceDescriptions": [
+        "Advance a consistently trauma-informed, customer service-oriented approach across resident interactions and touchpoints."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Care & Connection",
+          "strategicGoal": ">85% — Resident Satisfaction Rate",
+          "strategy": "SHIFT Value-Driven Customer Service Excellence"
+        }
+      ],
+      "sourceRows": [
+        "pm-source-13"
+      ],
+      "tacticIds": [
+        "2027-pm-tactic-13"
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "id": "2027-pm-tactic-01",
+      "objectiveId": "2027-pm-objective-01",
+      "navigationCaption": "Prospective resident and move-in experience",
+      "text": "Improve the prospective resident and move-in experience to create a consistent, welcoming, and resident-centered journey from first touchpoint through early residency. (where residents feel a sense of belonging and care & connection with property management staff)",
+      "ownerText": "Mallelyn Hernandez",
+      "collaboratorText": "Resident Services",
+      "startText": "1/1/2027",
+      "endText": "9/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Redesign: Complete the redesign of the prospective resident and move-in experience, including mapping the resident journey from initial inquiry through application, approval, move-in, and early residency; establish service standards, communication expectations, roles/hand-offs, and the standardized move-in experience.",
+        "Q2": "Launch: Launch the redesigned resident experience across the portfolio, including updated processes, tools/templates, staff training, and standardized move-in practices. Establish baseline measures and begin collecting resident feedback.",
+        "Q3": "Measure & Refine: Evaluate implementation and early resident feedback to identify gaps, inconsistencies, and opportunities for improvement; provide targeted coaching and refine processes and tools based on results.",
+        "Q4": ""
+      },
+      "annualGoalText": "90%",
+      "sourceRows": [
+        "pm-source-01"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-01"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-02",
+      "objectiveId": "2027-pm-objective-02",
+      "navigationCaption": "Workload and process improvement",
+      "text": "Workload & Process Improvement: Streamline and standardize Property Management processes to reduce administrative burden, eliminate unnecessary work, and create greater staff capacity to focus on residents and property performance. (including AP, compliance & recertifications, leasing, unit turns, move-out, reporting, resident communication)",
+      "ownerText": "Taylor Olweiler",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "9/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Identify the highest-burden PM processes using assessment findings; create separate implementation plans including timeline for each process that will be redesigned ",
+        "Q2": "Implement redesigned 3 priority processes in a phased approach based on the assessment findings. (Number could change based on complexity of processes)",
+        "Q3": "Implement redesigned 3 priority processes in a phased approach based on the assessment findings. (Number could change based on complexity of processes)",
+        "Q4": "Measure the impact of redesigend processes on staff time, workload, consistency and operational performance."
+      },
+      "annualGoalText": "90%/75%",
+      "sourceRows": [
+        "pm-source-02"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-02"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-03",
+      "objectiveId": "2027-pm-objective-02",
+      "navigationCaption": "Workload distribution",
+      "text": "Workload Distribution: Implement prioritized changes to PM work distribution and organizational structure to create greater staff capacity and a more sustainable operating model",
+      "ownerText": "Tammie Fitzpatrick",
+      "collaboratorText": "Human Resources",
+      "startText": "1/1/2027",
+      "endText": "3/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Assuming these areas will have been identified from the assessment, by the end of Q1 implement priority work redistribution, centalization, role, and/or structural changes",
+        "Q2": "",
+        "Q3": "",
+        "Q4": ""
+      },
+      "annualGoalText": "75%",
+      "sourceRows": [
+        "pm-source-03"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-03"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-04",
+      "objectiveId": "2027-pm-objective-03",
+      "navigationCaption": "Technology and automation",
+      "text": "Technology: Implement prioritized technology and automation improvements that reduce manual administrative work and improve the efficiency and consistency of core Property Management processes.",
+      "ownerText": "Janna Ricketts",
+      "collaboratorText": "Operations",
+      "startText": "4/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "",
+        "Q2": "Identify and prioritize 3 Yardi/CRM opportunities that support redesigned PM processes, including opportunities to better utilize existing systems and eliminate manual workarounds. Develop plan to implement each opportunity.",
+        "Q3": "Implement technology soluction including necessary workflow configuration, testing, staff training and change management",
+        "Q4": "Evaluate impact on staff time, administrative workload, process consistency, and operational efficiency, identify any remaining opportunities for 2028"
+      },
+      "annualGoalText": "75%",
+      "sourceRows": [
+        "pm-source-04"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-04"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-05",
+      "objectiveId": "2027-pm-objective-04",
+      "navigationCaption": "Training and employee development",
+      "text": "Training & Employee Development: Redesign the Property Management training and development model around clearly defined roles and competencies, incorporating changes to PM processes, work distribution, and technology to ensure employees are prepared to successfully perform their roles in the field.",
+      "ownerText": "Angie Ruhl",
+      "collaboratorText": "Human Resources",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Identify field-readiness and competency gaps and determine where employees experience the greatest barriers to successfully performing their roles. Feed findings into process, role, technology, and training work.",
+        "Q2": "Using Q1 findings and approved changes to processes, roles, work distribution, and technology, develop the future PM competency and development model—including role competencies, onboarding, field-based learning, coaching, 30/60/90 expectations, and competency validation",
+        "Q3": "Pilot the redesigned model with new employees",
+        "Q4": "Refine and implement the model as the standard PM approach and establish measures for time-to-competency, employee readiness, and training effectiveness."
+      },
+      "annualGoalText": "75%",
+      "sourceRows": [
+        "pm-source-05"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-05"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-06",
+      "objectiveId": "2027-pm-objective-02",
+      "navigationCaption": "Decision authority and escalation",
+      "text": "Establish clear decision-making authority, accountability, and escalation pathways across Property Management to increase manager autonomy, reduce bottlenecks, and ensure decisions are made at the appropriate level.",
+      "ownerText": "Taylor Olweiler",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "6/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Identify key decision-making and approval bottlenecks across Property Management and define where greater clarity, authority, and accountability are needed across site, regional, and leadership roles. Develop a decision-making framework that establishes appropriate levels of authority and escalation.",
+        "Q2": "Implement and communicate the PM decision-making framework, including clear decision authority, accountability, approval thresholds, and escalation pathways. Incorporate expectations into PM roles, operating procedures, and leadership practices.",
+        "Q3": "",
+        "Q4": ""
+      },
+      "annualGoalText": "75%",
+      "sourceRows": [
+        "pm-source-06"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-06"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-07",
+      "objectiveId": "2027-pm-objective-05",
+      "navigationCaption": "Proactive compliance reviews",
+      "text": "Implement a proactive compliance review and monitoring model to identify and correct file deficiencies before third-party reviews and strengthen ongoing site compliance.",
+      "ownerText": "Angie Ruhl",
+      "collaboratorText": "",
+      "startText": "2/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Establish the proactive compliance review model, including site review schedule, file sampling methodology, annual recertification review process, documentation standards, and baseline third-party review findings.",
+        "Q2": "Begin scheduled onsite compliance reviews focused on resident files and annual recertifications; identify recurring deficiencies and provide targeted coaching/training to site teams.",
+        "Q3": "Complete proactive reviews across 50% of properties and evaluate third-party review results to determine whether repeat findings and corrective actions are decreasing.",
+        "Q4": "Complete first-year implementation, measure improvement in third-party file review results, identify remaining systemic issues, and establish the 2028 compliance monitoring schedule and priorities."
+      },
+      "annualGoalText": "0",
+      "sourceRows": [
+        "pm-source-07"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-07"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-08",
+      "objectiveId": "2027-pm-objective-06",
+      "navigationCaption": "Unit turnover performance",
+      "text": "Improve unit turnover performance by strengthening Maintenance Technician ownership, consistent use of Yardi's make-ready process, and clear guidelines for completing work in-house versus utilizing vendors to reduce vacancy downtime and improve unit readiness.",
+      "ownerText": "Daniel Gonce",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Evaluate unit turn performance and use of Yardi's make-ready process. Clarify Maintenance Technician responsibilities and establish guidelines for when work should be completed in-house versus assigned to vendors, including approval authority and scheduling expectations.",
+        "Q2": "Communicate and implement vendor utilization guidelines and reinforce Maintenance Technician ownership of scheduling, coordinating work, updating Yardi, and completing unit turnover checklists. Establish consistent monitoring of turn performance.",
+        "Q3": "Evaluate unit turn performance, vendor utilization, cost savings, and recurring delays. Provide targeted coaching and address barriers at communities not meeting turnaround goals.",
+        "Q4": "Assess portfolio-wide performance, evaluate the effectiveness of vendor utilization guidelines, and establish ongoing accountability to consistently achieve unit turn goals."
+      },
+      "annualGoalText": "8 FT/ 14 PT",
+      "sourceRows": [
+        "pm-source-08"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-08"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-09",
+      "objectiveId": "2027-pm-objective-06",
+      "navigationCaption": "Biannual property inspections",
+      "text": "establishing accountability for completing biannual property inspections, ensuring our inspection checklist aligns with NSPIRE standards for HUD properties and HDC physical inspection standards, and following through on identified deficiencies.",
+      "ownerText": "Daniel Gonce",
+      "collaboratorText": "",
+      "startText": "3/1/2027",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Review and update HDC's property inspection checklist for HUD properties to align with applicable NSPIRE standards. Restablish inspection schedules, responsibilities, reporting expectations, and corrective action timelines.\n\nRegional Managers: Accountable for ensuring inspections are completed, reviewing findings, and following up on corrective actions.\n\nCommunity Managers and Maintenance Teams: Conduct inspections, document deficiencies, and complete assigned corrective actions.\n\nFacilities: Maintain the inspection checklist, provide technical guidance and training, monitor results, and support resolution of significant or recurring deficiencies.",
+        "Q2": "Complete first round of biannual property inspections using updated checklist. Document deficiencies, assign corrective actions, and provide targeted training to site teams.",
+        "Q3": "Evaluate first-round inspection results, identify recurring deficiencies, and provide additional training and support to address systemic issues.",
+        "Q4": "Complete second round of biannual inspections, verify corrective action completion, and evaluate inspection performance to establish priorities for 2028."
+      },
+      "annualGoalText": "95",
+      "sourceRows": [
+        "pm-source-09"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-09"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-10",
+      "objectiveId": "2027-pm-objective-06",
+      "navigationCaption": "Capital projects and five-year CapEx plans",
+      "text": "Execute planned capital improvement projects and update five-year capital expenditure plans across the portfolio to address property needs, preserve assets, and support long-term financial planning.",
+      "ownerText": "Daniel Gonce",
+      "collaboratorText": "Finance\nReal Estate Development\n",
+      "startText": "2/1/2027",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "RM to work with site staff to finalize 2027 capital project schedules, budgets, and responsibilities. Establish a consistent process for Regional Managers and site teams to update five-year CapEx plans, with Facilities providing technical guidance.",
+        "Q2": "Advance approved capital projects according to schedule. Begin updating five-year CapEx plans, prioritizing properties with significant capital needs and aging building systems. Facilities to provide technical expertise, validate priorities and costs, oversee capital project execution, and review the updated plans.",
+        "Q3": "Monitor capital project completion, budgets, and outstanding issues. Complete initial updates to all five-year CapEx plans, with Facilities reviewing priority needs and providing technical recommendations.",
+        "Q4": "Complete approved 2027 capital projects and finalize updated five-year CapEx plans, including prioritized capital needs and recommendations for 2028."
+      },
+      "annualGoalText": "100%",
+      "sourceRows": [
+        "pm-source-10"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-10"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-11",
+      "objectiveId": "2027-pm-objective-06",
+      "navigationCaption": "Community curb appeal",
+      "text": "Strengthen accountability for community curb appeal standards through consistent inspections, corrective action, and follow-through to ensure all HDC communities are well-maintained, welcoming, and reflect our commitment to resident experience.",
+      "ownerText": "Daniel Gonce",
+      "collaboratorText": "",
+      "startText": "",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "1. Establish baseline from Facilities' quarterly inspections; identify recurring deficiencies and implement a consistent process for communicating findings, assigning corrective actions, and tracking completion.\n\n2.Facilities to conduct quarterly curb appeal inspections, document deficienceis and communicate findings to Regional Managers.\n\n3.Regional Managers to review inspection results, prioritze deficiencies, ensure corrective action plans are developed and follow up on completion.\n\n4. CM/MT Teams address identified deviciencies, maintain standards between inspections, and report progress.",
+        "Q2": "Implement accountability and follow-up process with Regional Managers and site teams; prioritize communities with recurring deficiencies and monitor progress through quarterly Facilities inspections.",
+        "Q3": "Evaluate improvements across the portfolio, address communities with repeat findings, and identify any barriers related to staffing, resources, or capital needs.",
+        "Q4": "Achieve annual curb appeal performance goal and incorporate inspection results and corrective action accountability into ongoing property management performance reviews."
+      },
+      "annualGoalText": "2.75/3",
+      "sourceRows": [
+        "pm-source-11"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-11"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-12",
+      "objectiveId": "2027-pm-objective-07",
+      "navigationCaption": "Maintenance Technician Training Framework",
+      "text": "Develop and implement a comprehensive Maintenance Technician Training Framework in partnership with the Training Manager that integrates HDC operational processes, technical skills development, and vendor-led training to strengthen maintenance competency, consistency, and performance across the portfolio",
+      "ownerText": "Daniel Gonce",
+      "collaboratorText": "Human Resources",
+      "startText": "",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Launch the Maintenance Technician Training Framework, delivering training on HDC operational processes and priority technical skills through internal and vendor-led instruction.",
+        "Q2": "Continue structured technical skills training, incorporating hands-on learning and coaching. Evaluate initial training participation and identify additional development needs.\n",
+        "Q3": "Assess training effectiveness and improvements in Maintenance Technician competencies and operational performance. Provide targeted training to address remaining skill gaps.\n",
+        "Q4": "Complete the annual training program, evaluate overall effectiveness, and establish ongoing training priorities and schedules for 2028"
+      },
+      "annualGoalText": "75%",
+      "sourceRows": [
+        "pm-source-12"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-12"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-pm-tactic-13",
+      "objectiveId": "2027-pm-objective-08",
+      "navigationCaption": "Google reviews",
+      "text": "Implement a strategy to increase google review rating",
+      "ownerText": "Gigi Brea Lopze",
+      "collaboratorText": "",
+      "startText": "",
+      "endText": "",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Google review rating 4.1",
+        "Q2": "4.25",
+        "Q3": "4.4",
+        "Q4": "4.5"
+      },
+      "annualGoalText": "4.5",
+      "sourceRows": [
+        "pm-source-13"
+      ],
+      "kpiLinkIds": [
+        "2027-pm-kpi-link-13"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    }
+  ],
+  "kpiLinks": [
+    {
+      "id": "2027-pm-kpi-link-01",
+      "tacticId": "2027-pm-tactic-01",
+      "sourceRow": "pm-source-01",
+      "sourceLabel": "resident satisfaction",
+      "annualGoalText": "90%",
+      "existingMetricIds": [
+        "resident-services-1"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-02",
+      "tacticId": "2027-pm-tactic-02",
+      "sourceRow": "pm-source-02",
+      "sourceLabel": "employee satisfaction and retention",
+      "annualGoalText": "90%/75%",
+      "existingMetricIds": [
+        "hr-employee-satisfaction",
+        "hr-retention-12-month"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null,
+      "sourceComponents": [
+        {
+          "label": "employee satisfaction",
+          "targetText": "90%",
+          "existingMetricId": "hr-employee-satisfaction"
+        },
+        {
+          "label": "retention",
+          "targetText": "75%",
+          "existingMetricId": "hr-retention-12-month"
+        }
+      ]
+    },
+    {
+      "id": "2027-pm-kpi-link-03",
+      "tacticId": "2027-pm-tactic-03",
+      "sourceRow": "pm-source-03",
+      "sourceLabel": "employee retention",
+      "annualGoalText": "75%",
+      "existingMetricIds": [
+        "hr-retention-12-month"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-04",
+      "tacticId": "2027-pm-tactic-04",
+      "sourceRow": "pm-source-04",
+      "sourceLabel": "employee retention",
+      "annualGoalText": "75%",
+      "existingMetricIds": [
+        "hr-retention-12-month"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-05",
+      "tacticId": "2027-pm-tactic-05",
+      "sourceRow": "pm-source-05",
+      "sourceLabel": "employee retention",
+      "annualGoalText": "75%",
+      "existingMetricIds": [
+        "hr-retention-12-month"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-06",
+      "tacticId": "2027-pm-tactic-06",
+      "sourceRow": "pm-source-06",
+      "sourceLabel": "employee retention",
+      "annualGoalText": "75%",
+      "existingMetricIds": [
+        "hr-retention-12-month"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-07",
+      "tacticId": "2027-pm-tactic-07",
+      "sourceRow": "pm-source-07",
+      "sourceLabel": "Non compliance unresolved",
+      "annualGoalText": "0",
+      "existingMetricIds": [
+        "property-management-1"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-08",
+      "tacticId": "2027-pm-tactic-08",
+      "sourceRow": "pm-source-08",
+      "sourceLabel": "average turnover time",
+      "annualGoalText": "8 FT/ 14 PT",
+      "existingMetricIds": [
+        "property-management-12"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null,
+      "sourceComponents": [
+        {
+          "label": "FT",
+          "targetText": "8"
+        },
+        {
+          "label": "PT",
+          "targetText": "14"
+        }
+      ]
+    },
+    {
+      "id": "2027-pm-kpi-link-09",
+      "tacticId": "2027-pm-tactic-09",
+      "sourceRow": "pm-source-09",
+      "sourceLabel": "NPSIRE score (avg)",
+      "annualGoalText": "95",
+      "existingMetricIds": [
+        "property-management-8"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-10",
+      "tacticId": "2027-pm-tactic-10",
+      "sourceRow": "pm-source-10",
+      "sourceLabel": "cap ex projects on track/# total",
+      "annualGoalText": "100%",
+      "existingMetricIds": [
+        "property-management-14"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-11",
+      "tacticId": "2027-pm-tactic-11",
+      "sourceRow": "pm-source-11",
+      "sourceLabel": "Average curb appeal rating",
+      "annualGoalText": "2.75/3",
+      "existingMetricIds": [
+        "property-management-10"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-12",
+      "tacticId": "2027-pm-tactic-12",
+      "sourceRow": "pm-source-12",
+      "sourceLabel": "employee retention",
+      "annualGoalText": "75%",
+      "existingMetricIds": [
+        "hr-retention-12-month"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-pm-kpi-link-13",
+      "tacticId": "2027-pm-tactic-13",
+      "sourceRow": "pm-source-13",
+      "sourceLabel": "Google Review rating",
+      "annualGoalText": "4.5",
+      "existingMetricIds": [
+        "property-management-16"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    }
+  ],
+  "sourceRows": [
+    {
+      "id": "pm-source-01",
+      "rowNumber": 1,
+      "objectiveId": "2027-pm-objective-01",
+      "tacticId": "2027-pm-tactic-01",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Care & Connection",
+        "Strategic Goals": ">85% — Resident Satisfaction Rate",
+        "Strategy": "SUSTAIN Resident-Centered Culture & Services",
+        "Objective": "Improve the Resident Experience",
+        "Objective Description": "Continue to prioritize a resident-centered approach as a key organizational differentiator and foundational value.",
+        "Tactics": "Improve the prospective resident and move-in experience to create a consistent, welcoming, and resident-centered journey from first touchpoint through early residency. (where residents feel a sense of belonging and care & connection with property management staff)",
+        "Owner": "Mallelyn Hernandez",
+        "Collaborator": "Resident Services",
+        "KPI": "resident satisfaction",
+        "Annual Goal": "90%",
+        "Start": "1/1/2027",
+        "End": "9/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Redesign: Complete the redesign of the prospective resident and move-in experience, including mapping the resident journey from initial inquiry through application, approval, move-in, and early residency; establish service standards, communication expectations, roles/hand-offs, and the standardized move-in experience.",
+        "Q2 Milestone": "Launch: Launch the redesigned resident experience across the portfolio, including updated processes, tools/templates, staff training, and standardized move-in practices. Establish baseline measures and begin collecting resident feedback.",
+        "Q3 Milestone": "Measure & Refine: Evaluate implementation and early resident feedback to identify gaps, inconsistencies, and opportunities for improvement; provide targeted coaching and refine processes and tools based on results.",
+        "Q4 Milestone": ""
+      }
+    },
+    {
+      "id": "pm-source-02",
+      "rowNumber": 2,
+      "objectiveId": "2027-pm-objective-02",
+      "tacticId": "2027-pm-tactic-02",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Strengthen Operational Efficiency",
+        "Objective Description": "Implement strategic efficiency integrations leveraging technology to streamline operations across all departments (property management, asset management, resident services, finance, human resources, community relations, real estate development).",
+        "Tactics": "Workload & Process Improvement: Streamline and standardize Property Management processes to reduce administrative burden, eliminate unnecessary work, and create greater staff capacity to focus on residents and property performance. (including AP, compliance & recertifications, leasing, unit turns, move-out, reporting, resident communication)",
+        "Owner": "Taylor Olweiler",
+        "Collaborator": "",
+        "KPI": "employee satisfaction and retention",
+        "Annual Goal": "90%/75%",
+        "Start": "1/1/2027",
+        "End": "9/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Identify the highest-burden PM processes using assessment findings; create separate implementation plans including timeline for each process that will be redesigned ",
+        "Q2 Milestone": "Implement redesigned 3 priority processes in a phased approach based on the assessment findings. (Number could change based on complexity of processes)",
+        "Q3 Milestone": "Implement redesigned 3 priority processes in a phased approach based on the assessment findings. (Number could change based on complexity of processes)",
+        "Q4 Milestone": "Measure the impact of redesigend processes on staff time, workload, consistency and operational performance."
+      }
+    },
+    {
+      "id": "pm-source-03",
+      "rowNumber": 3,
+      "objectiveId": "2027-pm-objective-02",
+      "tacticId": "2027-pm-tactic-03",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Strengthen Operational Efficiency",
+        "Objective Description": "Implement strategic efficiency integrations leveraging technology to streamline operations across all departments (property management, asset management, resident services, finance, human resources, community relations, real estate development).",
+        "Tactics": "Workload Distribution: Implement prioritized changes to PM work distribution and organizational structure to create greater staff capacity and a more sustainable operating model",
+        "Owner": "Tammie Fitzpatrick",
+        "Collaborator": "Human Resources",
+        "KPI": "employee retention",
+        "Annual Goal": "75%",
+        "Start": "1/1/2027",
+        "End": "3/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Assuming these areas will have been identified from the assessment, by the end of Q1 implement priority work redistribution, centalization, role, and/or structural changes",
+        "Q2 Milestone": "",
+        "Q3 Milestone": "",
+        "Q4 Milestone": ""
+      }
+    },
+    {
+      "id": "pm-source-04",
+      "rowNumber": 4,
+      "objectiveId": "2027-pm-objective-03",
+      "tacticId": "2027-pm-tactic-04",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "5 — New technologies adopted that lead to measurable time and cost savings",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Deploy technology solutions (including AI) that enhance both efficiency and accessibility.",
+        "Objective Description": "Deploy technology solutions that enhance both efficiency and accessibility.",
+        "Tactics": "Technology: Implement prioritized technology and automation improvements that reduce manual administrative work and improve the efficiency and consistency of core Property Management processes.",
+        "Owner": "Janna Ricketts",
+        "Collaborator": "Operations",
+        "KPI": "employee retention",
+        "Annual Goal": "75%",
+        "Start": "4/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "",
+        "Q2 Milestone": "Identify and prioritize 3 Yardi/CRM opportunities that support redesigned PM processes, including opportunities to better utilize existing systems and eliminate manual workarounds. Develop plan to implement each opportunity.",
+        "Q3 Milestone": "Implement technology soluction including necessary workflow configuration, testing, staff training and change management",
+        "Q4 Milestone": "Evaluate impact on staff time, administrative workload, process consistency, and operational efficiency, identify any remaining opportunities for 2028"
+      }
+    },
+    {
+      "id": "pm-source-05",
+      "rowNumber": 5,
+      "objectiveId": "2027-pm-objective-04",
+      "tacticId": "2027-pm-tactic-05",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": ">50 — Employee net promoter score",
+        "Strategy": "SUSTAIN Supportive and Collaborative Culture",
+        "Objective": "Strengthen workplace culture",
+        "Objective Description": "Preserve and enhance a welcoming, inclusive, and collaborative culture where employees feel connected, supported, and possess a strong sense of belonging.",
+        "Tactics": "Training & Employee Development: Redesign the Property Management training and development model around clearly defined roles and competencies, incorporating changes to PM processes, work distribution, and technology to ensure employees are prepared to successfully perform their roles in the field.",
+        "Owner": "Angie Ruhl",
+        "Collaborator": "Human Resources",
+        "KPI": "employee retention",
+        "Annual Goal": "75%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Identify field-readiness and competency gaps and determine where employees experience the greatest barriers to successfully performing their roles. Feed findings into process, role, technology, and training work.",
+        "Q2 Milestone": "Using Q1 findings and approved changes to processes, roles, work distribution, and technology, develop the future PM competency and development model—including role competencies, onboarding, field-based learning, coaching, 30/60/90 expectations, and competency validation",
+        "Q3 Milestone": "Pilot the redesigned model with new employees",
+        "Q4 Milestone": "Refine and implement the model as the standard PM approach and establish measures for time-to-competency, employee readiness, and training effectiveness."
+      }
+    },
+    {
+      "id": "pm-source-06",
+      "rowNumber": 6,
+      "objectiveId": "2027-pm-objective-02",
+      "tacticId": "2027-pm-tactic-06",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Strengthen Operational Efficiency",
+        "Objective Description": "Implement strategic efficiency integrations leveraging technology to streamline operations across all departments (property management, asset management, resident services, finance, human resources, community relations, real estate development).",
+        "Tactics": "Establish clear decision-making authority, accountability, and escalation pathways across Property Management to increase manager autonomy, reduce bottlenecks, and ensure decisions are made at the appropriate level.",
+        "Owner": "Taylor Olweiler",
+        "Collaborator": "",
+        "KPI": "employee retention",
+        "Annual Goal": "75%",
+        "Start": "1/1/2027",
+        "End": "6/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Identify key decision-making and approval bottlenecks across Property Management and define where greater clarity, authority, and accountability are needed across site, regional, and leadership roles. Develop a decision-making framework that establishes appropriate levels of authority and escalation.",
+        "Q2 Milestone": "Implement and communicate the PM decision-making framework, including clear decision authority, accountability, approval thresholds, and escalation pathways. Incorporate expectations into PM roles, operating procedures, and leadership practices.",
+        "Q3 Milestone": "",
+        "Q4 Milestone": ""
+      }
+    },
+    {
+      "id": "pm-source-07",
+      "rowNumber": 7,
+      "objectiveId": "2027-pm-objective-05",
+      "tacticId": "2027-pm-tactic-07",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen collaborative model of operations and inter-departmental synergy across departments",
+        "Objective Description": "Continue to foster a collaborative model of operations and strengthen inter-departmental synergy across real estate development, property management, and resident services.",
+        "Tactics": "Implement a proactive compliance review and monitoring model to identify and correct file deficiencies before third-party reviews and strengthen ongoing site compliance.",
+        "Owner": "Angie Ruhl",
+        "Collaborator": "",
+        "KPI": "Non compliance unresolved",
+        "Annual Goal": "0",
+        "Start": "2/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Establish the proactive compliance review model, including site review schedule, file sampling methodology, annual recertification review process, documentation standards, and baseline third-party review findings.",
+        "Q2 Milestone": "Begin scheduled onsite compliance reviews focused on resident files and annual recertifications; identify recurring deficiencies and provide targeted coaching/training to site teams.",
+        "Q3 Milestone": "Complete proactive reviews across 50% of properties and evaluate third-party review results to determine whether repeat findings and corrective actions are decreasing.",
+        "Q4 Milestone": "Complete first-year implementation, measure improvement in third-party file review results, identify remaining systemic issues, and establish the 2028 compliance monitoring schedule and priorities."
+      }
+    },
+    {
+      "id": "pm-source-08",
+      "rowNumber": 8,
+      "objectiveId": "2027-pm-objective-06",
+      "tacticId": "2027-pm-tactic-08",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Improve unit turnover performance by strengthening Maintenance Technician ownership, consistent use of Yardi's make-ready process, and clear guidelines for completing work in-house versus utilizing vendors to reduce vacancy downtime and improve unit readiness.",
+        "Owner": "Daniel Gonce",
+        "Collaborator": "",
+        "KPI": "average turnover time",
+        "Annual Goal": "8 FT/ 14 PT",
+        "Start": "1/1/2027",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Evaluate unit turn performance and use of Yardi's make-ready process. Clarify Maintenance Technician responsibilities and establish guidelines for when work should be completed in-house versus assigned to vendors, including approval authority and scheduling expectations.",
+        "Q2 Milestone": "Communicate and implement vendor utilization guidelines and reinforce Maintenance Technician ownership of scheduling, coordinating work, updating Yardi, and completing unit turnover checklists. Establish consistent monitoring of turn performance.",
+        "Q3 Milestone": "Evaluate unit turn performance, vendor utilization, cost savings, and recurring delays. Provide targeted coaching and address barriers at communities not meeting turnaround goals.",
+        "Q4 Milestone": "Assess portfolio-wide performance, evaluate the effectiveness of vendor utilization guidelines, and establish ongoing accountability to consistently achieve unit turn goals."
+      }
+    },
+    {
+      "id": "pm-source-09",
+      "rowNumber": 9,
+      "objectiveId": "2027-pm-objective-06",
+      "tacticId": "2027-pm-tactic-09",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "establishing accountability for completing biannual property inspections, ensuring our inspection checklist aligns with NSPIRE standards for HUD properties and HDC physical inspection standards, and following through on identified deficiencies.",
+        "Owner": "Daniel Gonce",
+        "Collaborator": "",
+        "KPI": "NPSIRE score (avg)",
+        "Annual Goal": "95",
+        "Start": "3/1/2027",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Review and update HDC's property inspection checklist for HUD properties to align with applicable NSPIRE standards. Restablish inspection schedules, responsibilities, reporting expectations, and corrective action timelines.\n\nRegional Managers: Accountable for ensuring inspections are completed, reviewing findings, and following up on corrective actions.\n\nCommunity Managers and Maintenance Teams: Conduct inspections, document deficiencies, and complete assigned corrective actions.\n\nFacilities: Maintain the inspection checklist, provide technical guidance and training, monitor results, and support resolution of significant or recurring deficiencies.",
+        "Q2 Milestone": "Complete first round of biannual property inspections using updated checklist. Document deficiencies, assign corrective actions, and provide targeted training to site teams.",
+        "Q3 Milestone": "Evaluate first-round inspection results, identify recurring deficiencies, and provide additional training and support to address systemic issues.",
+        "Q4 Milestone": "Complete second round of biannual inspections, verify corrective action completion, and evaluate inspection performance to establish priorities for 2028."
+      }
+    },
+    {
+      "id": "pm-source-10",
+      "rowNumber": 10,
+      "objectiveId": "2027-pm-objective-06",
+      "tacticId": "2027-pm-tactic-10",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Execute planned capital improvement projects and update five-year capital expenditure plans across the portfolio to address property needs, preserve assets, and support long-term financial planning.",
+        "Owner": "Daniel Gonce",
+        "Collaborator": "Finance\nReal Estate Development\n",
+        "KPI": "cap ex projects on track/# total",
+        "Annual Goal": "100%",
+        "Start": "2/1/2027",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "RM to work with site staff to finalize 2027 capital project schedules, budgets, and responsibilities. Establish a consistent process for Regional Managers and site teams to update five-year CapEx plans, with Facilities providing technical guidance.",
+        "Q2 Milestone": "Advance approved capital projects according to schedule. Begin updating five-year CapEx plans, prioritizing properties with significant capital needs and aging building systems. Facilities to provide technical expertise, validate priorities and costs, oversee capital project execution, and review the updated plans.",
+        "Q3 Milestone": "Monitor capital project completion, budgets, and outstanding issues. Complete initial updates to all five-year CapEx plans, with Facilities reviewing priority needs and providing technical recommendations.",
+        "Q4 Milestone": "Complete approved 2027 capital projects and finalize updated five-year CapEx plans, including prioritized capital needs and recommendations for 2028."
+      }
+    },
+    {
+      "id": "pm-source-11",
+      "rowNumber": 11,
+      "objectiveId": "2027-pm-objective-06",
+      "tacticId": "2027-pm-tactic-11",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/34",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Strengthen accountability for community curb appeal standards through consistent inspections, corrective action, and follow-through to ensure all HDC communities are well-maintained, welcoming, and reflect our commitment to resident experience.",
+        "Owner": "Daniel Gonce",
+        "Collaborator": "",
+        "KPI": "Average curb appeal rating",
+        "Annual Goal": "2.75/3",
+        "Start": "",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "1. Establish baseline from Facilities' quarterly inspections; identify recurring deficiencies and implement a consistent process for communicating findings, assigning corrective actions, and tracking completion.\n\n2.Facilities to conduct quarterly curb appeal inspections, document deficienceis and communicate findings to Regional Managers.\n\n3.Regional Managers to review inspection results, prioritze deficiencies, ensure corrective action plans are developed and follow up on completion.\n\n4. CM/MT Teams address identified deviciencies, maintain standards between inspections, and report progress.",
+        "Q2 Milestone": "Implement accountability and follow-up process with Regional Managers and site teams; prioritize communities with recurring deficiencies and monitor progress through quarterly Facilities inspections.",
+        "Q3 Milestone": "Evaluate improvements across the portfolio, address communities with repeat findings, and identify any barriers related to staffing, resources, or capital needs.",
+        "Q4 Milestone": "Achieve annual curb appeal performance goal and incorporate inspection results and corrective action accountability into ongoing property management performance reviews."
+      }
+    },
+    {
+      "id": "pm-source-12",
+      "rowNumber": 12,
+      "objectiveId": "2027-pm-objective-07",
+      "tacticId": "2027-pm-tactic-12",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SUSTAIN Supportive and Collaborative Culture",
+        "Objective": "Strengthen talent management strategy",
+        "Objective Description": "Strengthen and refine the talent management strategy to improve retention, cultivate strong leadership pipelines, and foster clear career advancement opportunities",
+        "Tactics": "Develop and implement a comprehensive Maintenance Technician Training Framework in partnership with the Training Manager that integrates HDC operational processes, technical skills development, and vendor-led training to strengthen maintenance competency, consistency, and performance across the portfolio",
+        "Owner": "Daniel Gonce",
+        "Collaborator": "Human Resources",
+        "KPI": "employee retention",
+        "Annual Goal": "75%",
+        "Start": "",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Launch the Maintenance Technician Training Framework, delivering training on HDC operational processes and priority technical skills through internal and vendor-led instruction.",
+        "Q2 Milestone": "Continue structured technical skills training, incorporating hands-on learning and coaching. Evaluate initial training participation and identify additional development needs.\n",
+        "Q3 Milestone": "Assess training effectiveness and improvements in Maintenance Technician competencies and operational performance. Provide targeted training to address remaining skill gaps.\n",
+        "Q4 Milestone": "Complete the annual training program, evaluate overall effectiveness, and establish ongoing training priorities and schedules for 2028"
+      }
+    },
+    {
+      "id": "pm-source-13",
+      "rowNumber": 13,
+      "objectiveId": "2027-pm-objective-08",
+      "tacticId": "2027-pm-tactic-13",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Care & Connection",
+        "Strategic Goals": ">85% — Resident Satisfaction Rate",
+        "Strategy": "SHIFT Value-Driven Customer Service Excellence",
+        "Objective": "Advance a consistently trauma-informed, customer service-oriented approach across resident interactions and touchpoints.",
+        "Objective Description": "Advance a consistently trauma-informed, customer service-oriented approach across resident interactions and touchpoints.",
+        "Tactics": "Implement a strategy to increase google review rating",
+        "Owner": "Gigi Brea Lopze",
+        "Collaborator": "",
+        "KPI": "Google Review rating",
+        "Annual Goal": "4.5",
+        "Start": "",
+        "End": "",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Google review rating 4.1",
+        "Q2 Milestone": "4.25",
+        "Q3 Milestone": "4.4",
+        "Q4 Milestone": "4.5"
+      }
+    }
+  ],
+  "weeklyTracking": {
+    "path": [
+      "defined objective / initiative",
+      "supplied tactic",
+      "optional project plan and relevant supplied quarterly milestone",
+      "weekly priority",
+      "assigned action items"
+    ],
+    "tacticReference": "tactic.id",
+    "objectiveReference": "tactic.objectiveId",
+    "kpiReferences": "kpiLinks[].existingMetricIds",
+    "weeklyFields": [
+      "week",
+      "reporting person",
+      "weekly priority",
+      "desired result",
+      "due date",
+      "status",
+      "support needed",
+      "affected KPIs when supplied"
+    ],
+    "actionFields": [
+      "action item",
+      "responsible position",
+      "due date",
+      "status",
+      "progress or decision note"
+    ],
+    "quarterlyMilestones": "Reference original milestone text. Do not rewrite into invented commitments.",
+    "noKpiTactics": "Retain milestone and weekly tracking without creating a substitute KPI."
+  }
+}

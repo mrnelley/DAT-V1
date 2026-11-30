@@ -10,6 +10,7 @@ import SignIn from './SignIn.jsx';
 import NeedsAttention from './NeedsAttention.jsx';
 const Scorecards = lazy(() => import('./KpiScorecards.jsx'));
 const EltWorkspace = lazy(() => import('./EltWorkspace.jsx'));
+const Workplans = lazy(() => import('./Workplans.jsx'));
 const Weekly = lazy(() => import('./Weekly.jsx'));
 const Learn = lazy(() => import('./Learn.jsx'));
 const Profile = lazy(() => import('./Profile.jsx'));
@@ -109,7 +110,7 @@ export default function WorkspaceApp({ store }) {
   const signOut = () => { if (canNavigate()) operation.run(async () => { await store.signOut(); setRoute('strategic', true); await refreshIdentity(true); }, 'Signed out.'); };
   let screen;
   if (visible(access, view) && !(view === 'profile' && selected)) {
-    screen = view === 'leadership' ? <EltWorkspace /> : view === 'weekly' ? <Weekly /> : view === 'learn' ? <Learn /> : view === 'profile' ? <Profile /> : view === 'admin' ? <Admin /> : <Scorecards kind={view} />;
+    screen = ['leadership','olt'].includes(view) ? <EltWorkspace key={view} kind={view}/> : view === 'workplans' ? <Workplans/> : view === 'weekly' ? <Weekly /> : view === 'learn' ? <Learn /> : view === 'profile' ? <Profile /> : view === 'admin' ? <Admin /> : <Scorecards kind={view} />;
   } else screen = <Notice>{view === 'profile' ? 'Your working dashboard has not been enabled yet.' : 'No workspace sections are assigned. Contact your Compass administrator.'}</Notice>;
   return <ThemeProvider theme={theme}><WorkspaceContext.Provider value={{ store, access, navigate, registerGuard, canNavigate, refreshIdentity, notify }}>
     <div className="react-workspace">
@@ -124,7 +125,7 @@ export default function WorkspaceApp({ store }) {
       <main>
         {selected && <aside className="workspace-banner"><div><strong>Viewing as {selected.name || selected.email}</strong><p>{selected.positionTitle} · {selected.allowWrites ? 'Saving enabled — changes affect real records and are attributed to you.' : 'View only — saving is disabled.'}</p></div><Action disabled={operation.busy} onClick={() => { if (canNavigate()) operation.run(() => store.endWorkspace(), 'Returned to Admin.'); }}>Return to my Admin workspace</Action></aside>}
         <Notice error={operation.failed}>{operation.message}</Notice>
-        {!signedOut && <div className="intro"><div><p className="eyebrow">Strategy &amp; performance</p><h1 id="workspace-title" tabIndex={-1}>{({ weekly: 'Weekly accountability', admin: 'Admin', learn: 'Learn', profile: 'My workspace', leadership: 'ELT' })[view] || 'Enterprise scorecards'}</h1></div></div>}
+        {!signedOut && <div className="intro"><div><p className="eyebrow">Strategy &amp; performance</p><h1 id="workspace-title" tabIndex={-1}>{({ weekly: 'Weekly accountability', admin: 'Admin', learn: 'Learn', profile: 'My workspace', leadership: 'ELT', olt: 'OLT', workplans: 'Department workplans' })[view] || 'Enterprise scorecards'}</h1></div></div>}
         {access && <nav className="workspace-choices main-navigation" aria-label="Compass">{navigation.filter(([key]) => visible(access, key)).map(([key, label]) => <Action key={key} data-surface={key} primary={view === key} aria-current={view === key ? 'page' : undefined} aria-pressed={view === key} onClick={() => navigate(key)}>{label}</Action>)}</nav>}
         <section id="surface" aria-label="Workspace" tabIndex={-1}>
           {auth.loading ? <div role="status"><LinearProgress /><p>Loading Compass…</p></div> : auth.error ? <><h2>{session ? 'Your Microsoft sign-in is complete' : 'Compass could not connect'}</h2><Notice error>{auth.error}</Notice><Action onClick={() => refreshIdentity(true)}>Try again</Action></> : signedOut ? <SignIn store={store} /> : <ScreenBoundary key={`${epoch}:${view}`}><Suspense fallback={<div role="status"><LinearProgress />Loading workspace…</div>}>{screen}</Suspense></ScreenBoundary>}

@@ -1,0 +1,754 @@
+{
+  "formatVersion": 1,
+  "status": "mapped locally; not imported or deployed",
+  "year": 2027,
+  "department": "Community Relations",
+  "source": {
+    "kind": "pasted_tsv",
+    "attachmentId": "732a2e4c-eef1-4106-bf49-4f48055b7878",
+    "filename": "Pasted text.txt",
+    "sha256": "45a7856b17e4b1a0ba41436cdc1e196fbc2b94987762e01f07927b51d8b04e7c",
+    "preservation": "All parsed source cells retained unchanged, including whitespace, blanks and source spellings."
+  },
+  "rules": [
+    "Objective is the initiative. Preserve the supplied title.",
+    "Tactics, quarterly milestones, owner, collaborators, dates, statuses, notes and annual goals remain supplied plan content.",
+    "Shared KPI links do not create duplicate results or additive targets.",
+    "Blank fields remain blank; source placeholder tactics remain placeholders.",
+    "Weekly priorities and action items are entered by users/admin, not generated as preexisting commitments.",
+    "Mapping IDs are local identifiers, not database IDs."
+  ],
+  "fieldMap": {
+    "Strategic Pillar": "objective.sourceAlignments[].pillar",
+    "Strategic Goals": "objective.sourceAlignments[].strategicGoal",
+    "Strategy": "objective.sourceAlignments[].strategy",
+    "Objective": "objective.title (initiative; supplied wording)",
+    "Objective Description": "objective.sourceDescriptions[]",
+    "Tactics": "tactic.text",
+    "Owner": "tactic.ownerText; source row retains its own supplied owner",
+    "Collaborator": "tactic.collaboratorText; source row retains its own supplied collaborators",
+    "KPI": "kpiLink.sourceLabel + existingMetricIds",
+    "Annual Goal": "kpiLink.annualGoalText (or tactic.annualGoalText when no KPI)",
+    "Start": "tactic.startText",
+    "End": "tactic.endText",
+    "Status": "tactic.statusText",
+    "Explanation for at risk (yellow red)": "tactic.riskExplanation",
+    "Date of last update": "tactic.lastUpdatedText",
+    "Q1 Milestone": "tactic.milestones.Q1",
+    "Q2 Milestone": "tactic.milestones.Q2",
+    "Q3 Milestone": "tactic.milestones.Q3",
+    "Q4 Milestone": "tactic.milestones.Q4"
+  },
+  "objectives": [
+    {
+      "id": "2027-cr-objective-01",
+      "title": "Grow long-term financial resilience through philanthropic engagement",
+      "sourceDescriptions": [
+        "Long term financial resilience through engagement of: 1. Establish an endowment fund to attract and secure major donors, high-net-worth individuals, and funders aligned with HDC's mission and strategic goals, ensuring long-term financial resilience. 2. Conduct an assessment of internal capacity to raise additional philanthropic resources and deepen a diversified resource development strategy, including major gifts, planned giving, and individual donor campaigns."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Grow — Philanthropic contributions that outpace the national average",
+          "strategy": "GROW Revenue and Community Support"
+        }
+      ],
+      "sourceRows": [
+        "cr-source-01",
+        "cr-source-02"
+      ],
+      "tacticIds": [
+        "2027-cr-tactic-01",
+        "2027-cr-tactic-02"
+      ]
+    },
+    {
+      "id": "2027-cr-objective-02",
+      "title": "Increase Brand Awareness",
+      "sourceDescriptions": [
+        "Significantly increase community awareness of HDC's brand, mission, and impact to garner enhanced support and increase funding."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": ">80% — Positive brand visibility and reach score (blended: social impressions, followers, earned media)",
+          "strategy": "GROW Revenue and Community Support"
+        }
+      ],
+      "sourceRows": [
+        "cr-source-03"
+      ],
+      "tacticIds": [
+        "2027-cr-tactic-03"
+      ]
+    },
+    {
+      "id": "2027-cr-objective-03",
+      "title": "Grow Enterprise-level Capital for Predevelopment",
+      "sourceDescriptions": [
+        "Develop diverse, enterprise-level capital solutions for early-stage predevelopment, equity-like investments, and permanent gap funding."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Diversify & Innovate",
+          "strategicGoal": "$1.5M — Enterprise-level capital for real estate development",
+          "strategy": "GROW Investment & Development Model"
+        }
+      ],
+      "sourceRows": [
+        "cr-source-04"
+      ],
+      "tacticIds": [
+        "2027-cr-tactic-04"
+      ]
+    },
+    {
+      "id": "2027-cr-objective-04",
+      "title": "Build local, state, and federal advocacy capacity",
+      "sourceDescriptions": [
+        "Build robust local, state, and federal advocacy capacity through formal coalitions, targeted campaigns, and strategic partnerships."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Advocate for Change",
+          "strategicGoal": ">50% — Increase in elected-official and policymaker engagement in HDC's footprint",
+          "strategy": "SUSTAIN Advocacy Commitment"
+        },
+        {
+          "pillar": "Advocate for Change",
+          "strategicGoal": "2–3 — Coalitions and alliances with active involvement",
+          "strategy": "GROW Advocacy Capital & Impact"
+        }
+      ],
+      "sourceRows": [
+        "cr-source-05",
+        "cr-source-08"
+      ],
+      "tacticIds": [
+        "2027-cr-tactic-05",
+        "2027-cr-tactic-08"
+      ]
+    },
+    {
+      "id": "2027-cr-objective-05",
+      "title": "Develop, and empower resident leaders to share their stories of impact",
+      "sourceDescriptions": [
+        "Continue to identify, develop, and empower resident leaders to share their stories of impact and engage their communities to affect positive policy change."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Advocate for Change",
+          "strategicGoal": "100 — Resident leaders and HDC stakeholders participating in advocacy efforts",
+          "strategy": "GROW Advocacy Capital & Impact"
+        }
+      ],
+      "sourceRows": [
+        "cr-source-06"
+      ],
+      "tacticIds": [
+        "2027-cr-tactic-06"
+      ]
+    },
+    {
+      "id": "2027-cr-objective-06",
+      "title": "Elevate HDC leadership and Board of Directors in Advocacy work",
+      "sourceDescriptions": [
+        "Elevate the active engagement of Executive Leadership, Operational Leadership, and the Board of Directors in facets of advocacy work."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Advocate for Change",
+          "strategicGoal": "100 — Resident leaders and HDC stakeholders participating in advocacy efforts",
+          "strategy": "SHIFT Leadership & Board Engagement"
+        }
+      ],
+      "sourceRows": [
+        "cr-source-07"
+      ],
+      "tacticIds": [
+        "2027-cr-tactic-07"
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "id": "2027-cr-tactic-01",
+      "objectiveId": "2027-cr-objective-01",
+      "navigationCaption": "Revenue strategy",
+      "text": "Strengthen HDC’s financial performance and long-term sustainability through a diversified, enterprise-wide revenue strategy that aligns philanthropic, corporate, institutional, and strategic funding opportunities with organizational priorities.",
+      "ownerText": "Meg Strunk",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Q1 Target: $130,000 \nCumulative Target: $130,000 (12%)",
+        "Q2": "Q2 Target: $410,000\nCumulative Target: $540,000 (50%)",
+        "Q3": "Q3 Target: $290,000 \nCumulative Target: $830,000 (77%)",
+        "Q4": "Q4 Target: $245,000\nCumulative Target: $1,075,000 (100%)"
+      },
+      "annualGoalText": "$1,075,000 ",
+      "sourceRows": [
+        "cr-source-01"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-01"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-cr-tactic-02",
+      "objectiveId": "2027-cr-objective-01",
+      "navigationCaption": "Donor stewardship",
+      "text": "Operationalize and strengthen HDC’s funder and stakeholder stewardship strategy, grounded in the Four Pillars of Donor Relations, to improve donor retention, grow giving, and deepen long-term engagement with HDC.",
+      "ownerText": "Meg Strunk",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Segment portfolio into stewardship tiers; establish touch expectations and 2026 baselines for visits, calls, retention, and NDRR.",
+        "Q2": "Complete first-half priority donor visits and stewardship touches; review portfolio activity and identify relationships requiring additional cultivation.",
+        "Q3": "Maintain tier-based cultivation cadence; execute leadership engagement and targeted stewardship strategies ahead of fall fundraising.",
+        "Q4": "Complete annual stewardship commitments; calculate retention, upgrades, and NDRR; evaluate which engagement activities correlated with stronger donor outcomes."
+      },
+      "annualGoalText": "70%",
+      "sourceRows": [
+        "cr-source-02"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-02"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-cr-tactic-03",
+      "objectiveId": "2027-cr-objective-02",
+      "navigationCaption": "Brand and communications",
+      "text": "Strengthen HDC’s brand visibility and reach through a coordinated communications strategy that modernizes collateral, expands digital engagement, increases earned media, elevates milestone events, and advances resident-centered storytelling through consistent messaging that clearly communicates HDC’s mission and impact.",
+      "ownerText": "Add Nana Sallh",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Increase the Brand Visibility & Reach Score to 71%; grow LinkedIn followers to 3,400; achieve at least 17,000 social impressions and 10–11 earned media placements. Launch the 2027 communications cadence with resident-centered storytelling as a consistent content priority, and engage a designer to begin development of modernized collateral.",
+        "Q2": "Increase the Brand Visibility & Reach Score to 73%; grow LinkedIn followers to 3,600; reach at least 36,000 cumulative social impressions and 21–22 cumulative earned media placements. Launch modernized collateral and evaluate first-half performance to refine content, media outreach, digital engagement, and storytelling strategies.",
+        "Q3": "Increase the Brand Visibility & Reach Score to 76%; grow LinkedIn followers to 3,800; reach at least 56,000 cumulative social impressions and 32 cumulative earned media placements. Leverage key organizational milestones, resident-centered stories, thought leadership, and proactive media outreach to expand HDC’s visibility and reach.",
+        "Q4": "Achieve a 78% Brand Visibility & Reach Score, grow LinkedIn followers to 4,000, reach at least 77,000 social impressions, and secure 44 earned media placements. Evaluate year-end performance and identify the communications strategies, content, and storytelling approaches that generated the strongest visibility and engagement to inform the 2028 strategy."
+      },
+      "annualGoalText": "78%",
+      "sourceRows": [
+        "cr-source-03"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-03"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-cr-tactic-04",
+      "objectiveId": "2027-cr-objective-03",
+      "navigationCaption": "Revolving Predevelopment Fund",
+      "text": "Execute a targeted philanthropic strategy to grow the Revolving Predevelopment Fund and expand access to flexible predevelopment capital across HDC’s priority secondary markets",
+      "ownerText": "Meg Strunk",
+      "collaboratorText": "Real Estate Development\nFinance",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Finalize the 2027 Predevelopment Fund philanthropic strategy and develop a qualified prospect pipeline for Delaware and Coller Counties.",
+        "Q2": "Advance cultivation of priority prospects and secure meetings with institutional, corporate, and philanthropic partners capable of supporting the Fund, with targeted solicitations underway in both secondary markets.",
+        "Q3": "Convert priority prospects to commitments, deepen cultivation of anchor funders, and maintain a qualified pipeline sufficient to achieve the annual capital target.",
+        "Q4": "Reach $2.1 million in cumulative commitments, close or advance remaining priority requests, assess new prospects and funder diversification, and establish the 2028 prospect pipeline."
+      },
+      "annualGoalText": "$2,100,000 ",
+      "sourceRows": [
+        "cr-source-04"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-04"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-cr-tactic-05",
+      "objectiveId": "2027-cr-objective-04",
+      "navigationCaption": "Policymaker engagement",
+      "text": "Execute a proactive, bipartisan policymaker engagement strategy focused on HDC’s priority housing issues through direct engagement, site visits, policy briefings, community-based meetings, and HDC-led advocacy convenings.",
+      "ownerText": "",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Confirm 2027 policy priorities and update PA/DE legislative relationship map; complete at least six (6) engagements; convene a Q1 Affordable Housing Policy Roundtable bringing together policymakers, residents/stakeholders, HDC leadership, and key partners. ",
+        "Q2": "Reach 14 cumulative engagements through direct meetings, site visits, lobby days, and coalition opportunities.",
+        "Q3": "Reach 20 cumulative engagements; pursue a legislative committee/field hearing, policy hearing, or equivalent public policy briefing hosted or supported by HDC; secure HDC participation in at least one formal testimony or policymaker briefing opportunity",
+        "Q4": "Reach 25 engagements; complete follow-up with priority policymakers, assess relationship growth and policy progress, and establish the 2028 engagement strategy."
+      },
+      "annualGoalText": "25",
+      "sourceRows": [
+        "cr-source-05"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-05"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-cr-tactic-06",
+      "objectiveId": "2027-cr-objective-05",
+      "navigationCaption": "Resident advocacy pathway",
+      "text": "Establish and activate a structured, consent-based pathway that prepares residents and other HDC stakeholders to participate meaningfully in advocacy and bring lived experience into policy conversations.",
+      "ownerText": "",
+      "collaboratorText": "Resident Services",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Finalize resident advocacy participation, consent, preparation, and support process; identify an initial pool of at least 4 prospective participants. ",
+        "Q2": "Engage at least 3 participants in advocacy activity and begin integrating resident voice into policymaker meetings and site visits. ",
+        "Q3": "Reach at least 6 cumulative participants, with resident/stakeholder participation incorporated into the Q3 advocacy convening or hearing opportunity. ",
+        "Q4": "Reach 10 participants; gather participant feedback, document lessons learned, and establish a 2028 resident advocacy pipeline."
+      },
+      "annualGoalText": "10",
+      "sourceRows": [
+        "cr-source-06"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-06"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-cr-tactic-07",
+      "objectiveId": "2027-cr-objective-06",
+      "navigationCaption": "Testimony and op-eds",
+      "text": "Elevate HDC’s policy expertise and resident-centered perspective through testimony, op-eds, public commentary, and advocacy storytelling tied directly to HDC’s priority housing issues.",
+      "ownerText": "",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Develop an advocacy editorial calendar aligned with the three policy priorities; identify topics, messengers, and resident/story opportunities; complete or pitch the first advocacy piece. ",
+        "Q2": "Achieve two (2 )cumulative pieces and ensure at least one elevates resident experience or HDC’s on-the-ground expertise. ",
+        "Q3": "Achieve three (3) cumulative pieces, including testimony or public comment connected to the Q3 hearing/briefing opportunity where feasible.",
+        "Q4": "Deliver four (4 ) total pieces; evaluate reach, policymaker response, and earned-media value."
+      },
+      "annualGoalText": "4",
+      "sourceRows": [
+        "cr-source-07"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-07"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-cr-tactic-08",
+      "objectiveId": "2027-cr-objective-04",
+      "navigationCaption": "Coalitions and alliances",
+      "text": "Deepen HDC’s advocacy capital and influence through active participation in priority coalitions, leadership roles, and coordinated collective action aligned with HDC’s housing policy priorities.",
+      "ownerText": "",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/31/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Prioritize HDC’s 5–6 highest-value coalitions/alliances; confirm staff/leadership representation and align coalition agendas with HDC’s 2027 priorities.",
+        "Q2": "Complete at least two (2) collective advocacy actions and actively contribute HDC data, project experience, or policy expertise.",
+        "Q3": "Reach four (4) cumulative collective actions and leverage coalition relationships to support the Q3 advocacy convening/hearing and priority policy issues.",
+        "Q4": "Reach six (6) collective actions; evaluate coalition influence, leadership participation, and value to HDC."
+      },
+      "annualGoalText": "6",
+      "sourceRows": [
+        "cr-source-08"
+      ],
+      "kpiLinkIds": [
+        "2027-cr-kpi-link-08"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    }
+  ],
+  "kpiLinks": [
+    {
+      "id": "2027-cr-kpi-link-01",
+      "tacticId": "2027-cr-tactic-01",
+      "sourceRow": "cr-source-01",
+      "sourceLabel": "Contributed Revenue Total",
+      "annualGoalText": "$1,075,000 ",
+      "existingMetricIds": [
+        "community-relations-1"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-cr-kpi-link-02",
+      "tacticId": "2027-cr-tactic-02",
+      "sourceRow": "cr-source-02",
+      "sourceLabel": "Donor Retention Rate",
+      "annualGoalText": "70%",
+      "existingMetricIds": [
+        "community-relations-12"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-cr-kpi-link-03",
+      "tacticId": "2027-cr-tactic-03",
+      "sourceRow": "cr-source-03",
+      "sourceLabel": "Brand Visibility & Reach Score",
+      "annualGoalText": "78%",
+      "existingMetricIds": [
+        "community-relations-13"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-cr-kpi-link-04",
+      "tacticId": "2027-cr-tactic-04",
+      "sourceRow": "cr-source-04",
+      "sourceLabel": "Predevelopment Capital Raised",
+      "annualGoalText": "$2,100,000 ",
+      "existingMetricIds": [
+        "community-relations-8"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-cr-kpi-link-05",
+      "tacticId": "2027-cr-tactic-05",
+      "sourceRow": "cr-source-05",
+      "sourceLabel": "# of Engagements with Policy Decision-Makers",
+      "annualGoalText": "25",
+      "existingMetricIds": [
+        "annual-policy-engagements"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-cr-kpi-link-06",
+      "tacticId": "2027-cr-tactic-06",
+      "sourceRow": "cr-source-06",
+      "sourceLabel": "# Residents/HDC Stakeholders Engaged in Advocacy",
+      "annualGoalText": "10",
+      "existingMetricIds": [
+        "resident-advocacy-participants"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-cr-kpi-link-07",
+      "tacticId": "2027-cr-tactic-07",
+      "sourceRow": "cr-source-07",
+      "sourceLabel": "# Testimonies/Op-Eds Delivered",
+      "annualGoalText": "4",
+      "existingMetricIds": [
+        "annual-testimonies-op-eds"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-cr-kpi-link-08",
+      "tacticId": "2027-cr-tactic-08",
+      "sourceRow": "cr-source-08",
+      "sourceLabel": "# Coalitions & Alliances with Active Involvement",
+      "annualGoalText": "6",
+      "existingMetricIds": [
+        "cr-active-coalitions"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    }
+  ],
+  "sourceRows": [
+    {
+      "id": "cr-source-01",
+      "rowNumber": 1,
+      "objectiveId": "2027-cr-objective-01",
+      "tacticId": "2027-cr-tactic-01",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Grow — Philanthropic contributions that outpace the national average",
+        "Strategy": "GROW Revenue and Community Support",
+        "Objective": "Grow long-term financial resilience through philanthropic engagement",
+        "Objective Description": "Long term financial resilience through engagement of: 1. Establish an endowment fund to attract and secure major donors, high-net-worth individuals, and funders aligned with HDC's mission and strategic goals, ensuring long-term financial resilience. 2. Conduct an assessment of internal capacity to raise additional philanthropic resources and deepen a diversified resource development strategy, including major gifts, planned giving, and individual donor campaigns.",
+        "Tactics": "Strengthen HDC’s financial performance and long-term sustainability through a diversified, enterprise-wide revenue strategy that aligns philanthropic, corporate, institutional, and strategic funding opportunities with organizational priorities.",
+        "Owner": "Meg Strunk",
+        "Collaborator": "",
+        "KPI": "Contributed Revenue Total",
+        "Annual Goal": "$1,075,000 ",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Q1 Target: $130,000 \nCumulative Target: $130,000 (12%)",
+        "Q2 Milestone": "Q2 Target: $410,000\nCumulative Target: $540,000 (50%)",
+        "Q3 Milestone": "Q3 Target: $290,000 \nCumulative Target: $830,000 (77%)",
+        "Q4 Milestone": "Q4 Target: $245,000\nCumulative Target: $1,075,000 (100%)"
+      }
+    },
+    {
+      "id": "cr-source-02",
+      "rowNumber": 2,
+      "objectiveId": "2027-cr-objective-01",
+      "tacticId": "2027-cr-tactic-02",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Grow — Philanthropic contributions that outpace the national average",
+        "Strategy": "GROW Revenue and Community Support",
+        "Objective": "Grow long-term financial resilience through philanthropic engagement",
+        "Objective Description": "Long term financial resilience through engagement of: 1. Establish an endowment fund to attract and secure major donors, high-net-worth individuals, and funders aligned with HDC's mission and strategic goals, ensuring long-term financial resilience. 2. Conduct an assessment of internal capacity to raise additional philanthropic resources and deepen a diversified resource development strategy, including major gifts, planned giving, and individual donor campaigns.",
+        "Tactics": "Operationalize and strengthen HDC’s funder and stakeholder stewardship strategy, grounded in the Four Pillars of Donor Relations, to improve donor retention, grow giving, and deepen long-term engagement with HDC.",
+        "Owner": "Meg Strunk",
+        "Collaborator": "",
+        "KPI": "Donor Retention Rate",
+        "Annual Goal": "70%",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Segment portfolio into stewardship tiers; establish touch expectations and 2026 baselines for visits, calls, retention, and NDRR.",
+        "Q2 Milestone": "Complete first-half priority donor visits and stewardship touches; review portfolio activity and identify relationships requiring additional cultivation.",
+        "Q3 Milestone": "Maintain tier-based cultivation cadence; execute leadership engagement and targeted stewardship strategies ahead of fall fundraising.",
+        "Q4 Milestone": "Complete annual stewardship commitments; calculate retention, upgrades, and NDRR; evaluate which engagement activities correlated with stronger donor outcomes."
+      }
+    },
+    {
+      "id": "cr-source-03",
+      "rowNumber": 3,
+      "objectiveId": "2027-cr-objective-02",
+      "tacticId": "2027-cr-tactic-03",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": ">80% — Positive brand visibility and reach score (blended: social impressions, followers, earned media)",
+        "Strategy": "GROW Revenue and Community Support",
+        "Objective": "Increase Brand Awareness",
+        "Objective Description": "Significantly increase community awareness of HDC's brand, mission, and impact to garner enhanced support and increase funding.",
+        "Tactics": "Strengthen HDC’s brand visibility and reach through a coordinated communications strategy that modernizes collateral, expands digital engagement, increases earned media, elevates milestone events, and advances resident-centered storytelling through consistent messaging that clearly communicates HDC’s mission and impact.",
+        "Owner": "Add Nana Sallh",
+        "Collaborator": "",
+        "KPI": "Brand Visibility & Reach Score",
+        "Annual Goal": "78%",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Increase the Brand Visibility & Reach Score to 71%; grow LinkedIn followers to 3,400; achieve at least 17,000 social impressions and 10–11 earned media placements. Launch the 2027 communications cadence with resident-centered storytelling as a consistent content priority, and engage a designer to begin development of modernized collateral.",
+        "Q2 Milestone": "Increase the Brand Visibility & Reach Score to 73%; grow LinkedIn followers to 3,600; reach at least 36,000 cumulative social impressions and 21–22 cumulative earned media placements. Launch modernized collateral and evaluate first-half performance to refine content, media outreach, digital engagement, and storytelling strategies.",
+        "Q3 Milestone": "Increase the Brand Visibility & Reach Score to 76%; grow LinkedIn followers to 3,800; reach at least 56,000 cumulative social impressions and 32 cumulative earned media placements. Leverage key organizational milestones, resident-centered stories, thought leadership, and proactive media outreach to expand HDC’s visibility and reach.",
+        "Q4 Milestone": "Achieve a 78% Brand Visibility & Reach Score, grow LinkedIn followers to 4,000, reach at least 77,000 social impressions, and secure 44 earned media placements. Evaluate year-end performance and identify the communications strategies, content, and storytelling approaches that generated the strongest visibility and engagement to inform the 2028 strategy."
+      }
+    },
+    {
+      "id": "cr-source-04",
+      "rowNumber": 4,
+      "objectiveId": "2027-cr-objective-03",
+      "tacticId": "2027-cr-tactic-04",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": "$1.5M — Enterprise-level capital for real estate development",
+        "Strategy": "GROW Investment & Development Model",
+        "Objective": "Grow Enterprise-level Capital for Predevelopment",
+        "Objective Description": "Develop diverse, enterprise-level capital solutions for early-stage predevelopment, equity-like investments, and permanent gap funding.",
+        "Tactics": "Execute a targeted philanthropic strategy to grow the Revolving Predevelopment Fund and expand access to flexible predevelopment capital across HDC’s priority secondary markets",
+        "Owner": "Meg Strunk",
+        "Collaborator": "Real Estate Development\nFinance",
+        "KPI": "Predevelopment Capital Raised",
+        "Annual Goal": "$2,100,000 ",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Finalize the 2027 Predevelopment Fund philanthropic strategy and develop a qualified prospect pipeline for Delaware and Coller Counties.",
+        "Q2 Milestone": "Advance cultivation of priority prospects and secure meetings with institutional, corporate, and philanthropic partners capable of supporting the Fund, with targeted solicitations underway in both secondary markets.",
+        "Q3 Milestone": "Convert priority prospects to commitments, deepen cultivation of anchor funders, and maintain a qualified pipeline sufficient to achieve the annual capital target.",
+        "Q4 Milestone": "Reach $2.1 million in cumulative commitments, close or advance remaining priority requests, assess new prospects and funder diversification, and establish the 2028 prospect pipeline."
+      }
+    },
+    {
+      "id": "cr-source-05",
+      "rowNumber": 5,
+      "objectiveId": "2027-cr-objective-04",
+      "tacticId": "2027-cr-tactic-05",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Advocate for Change",
+        "Strategic Goals": ">50% — Increase in elected-official and policymaker engagement in HDC's footprint",
+        "Strategy": "SUSTAIN Advocacy Commitment",
+        "Objective": "Build local, state, and federal advocacy capacity",
+        "Objective Description": "Build robust local, state, and federal advocacy capacity through formal coalitions, targeted campaigns, and strategic partnerships.",
+        "Tactics": "Execute a proactive, bipartisan policymaker engagement strategy focused on HDC’s priority housing issues through direct engagement, site visits, policy briefings, community-based meetings, and HDC-led advocacy convenings.",
+        "Owner": "",
+        "Collaborator": "",
+        "KPI": "# of Engagements with Policy Decision-Makers",
+        "Annual Goal": "25",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Confirm 2027 policy priorities and update PA/DE legislative relationship map; complete at least six (6) engagements; convene a Q1 Affordable Housing Policy Roundtable bringing together policymakers, residents/stakeholders, HDC leadership, and key partners. ",
+        "Q2 Milestone": "Reach 14 cumulative engagements through direct meetings, site visits, lobby days, and coalition opportunities.",
+        "Q3 Milestone": "Reach 20 cumulative engagements; pursue a legislative committee/field hearing, policy hearing, or equivalent public policy briefing hosted or supported by HDC; secure HDC participation in at least one formal testimony or policymaker briefing opportunity",
+        "Q4 Milestone": "Reach 25 engagements; complete follow-up with priority policymakers, assess relationship growth and policy progress, and establish the 2028 engagement strategy."
+      }
+    },
+    {
+      "id": "cr-source-06",
+      "rowNumber": 6,
+      "objectiveId": "2027-cr-objective-05",
+      "tacticId": "2027-cr-tactic-06",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Advocate for Change",
+        "Strategic Goals": "100 — Resident leaders and HDC stakeholders participating in advocacy efforts",
+        "Strategy": "GROW Advocacy Capital & Impact",
+        "Objective": "Develop, and empower resident leaders to share their stories of impact",
+        "Objective Description": "Continue to identify, develop, and empower resident leaders to share their stories of impact and engage their communities to affect positive policy change.",
+        "Tactics": "Establish and activate a structured, consent-based pathway that prepares residents and other HDC stakeholders to participate meaningfully in advocacy and bring lived experience into policy conversations.",
+        "Owner": "",
+        "Collaborator": "Resident Services",
+        "KPI": "# Residents/HDC Stakeholders Engaged in Advocacy",
+        "Annual Goal": "10",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Finalize resident advocacy participation, consent, preparation, and support process; identify an initial pool of at least 4 prospective participants. ",
+        "Q2 Milestone": "Engage at least 3 participants in advocacy activity and begin integrating resident voice into policymaker meetings and site visits. ",
+        "Q3 Milestone": "Reach at least 6 cumulative participants, with resident/stakeholder participation incorporated into the Q3 advocacy convening or hearing opportunity. ",
+        "Q4 Milestone": "Reach 10 participants; gather participant feedback, document lessons learned, and establish a 2028 resident advocacy pipeline."
+      }
+    },
+    {
+      "id": "cr-source-07",
+      "rowNumber": 7,
+      "objectiveId": "2027-cr-objective-06",
+      "tacticId": "2027-cr-tactic-07",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Advocate for Change",
+        "Strategic Goals": "100 — Resident leaders and HDC stakeholders participating in advocacy efforts",
+        "Strategy": "SHIFT Leadership & Board Engagement",
+        "Objective": "Elevate HDC leadership and Board of Directors in Advocacy work",
+        "Objective Description": "Elevate the active engagement of Executive Leadership, Operational Leadership, and the Board of Directors in facets of advocacy work.",
+        "Tactics": "Elevate HDC’s policy expertise and resident-centered perspective through testimony, op-eds, public commentary, and advocacy storytelling tied directly to HDC’s priority housing issues.",
+        "Owner": "",
+        "Collaborator": "",
+        "KPI": "# Testimonies/Op-Eds Delivered",
+        "Annual Goal": "4",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Develop an advocacy editorial calendar aligned with the three policy priorities; identify topics, messengers, and resident/story opportunities; complete or pitch the first advocacy piece. ",
+        "Q2 Milestone": "Achieve two (2 )cumulative pieces and ensure at least one elevates resident experience or HDC’s on-the-ground expertise. ",
+        "Q3 Milestone": "Achieve three (3) cumulative pieces, including testimony or public comment connected to the Q3 hearing/briefing opportunity where feasible.",
+        "Q4 Milestone": "Deliver four (4 ) total pieces; evaluate reach, policymaker response, and earned-media value."
+      }
+    },
+    {
+      "id": "cr-source-08",
+      "rowNumber": 8,
+      "objectiveId": "2027-cr-objective-04",
+      "tacticId": "2027-cr-tactic-08",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Advocate for Change",
+        "Strategic Goals": "2–3 — Coalitions and alliances with active involvement",
+        "Strategy": "GROW Advocacy Capital & Impact",
+        "Objective": "Build local, state, and federal advocacy capacity",
+        "Objective Description": "Build robust local, state, and federal advocacy capacity through formal coalitions, targeted campaigns, and strategic partnerships.",
+        "Tactics": "Deepen HDC’s advocacy capital and influence through active participation in priority coalitions, leadership roles, and coordinated collective action aligned with HDC’s housing policy priorities.",
+        "Owner": "",
+        "Collaborator": "",
+        "KPI": "# Coalitions & Alliances with Active Involvement",
+        "Annual Goal": "6",
+        "Start": "1/1/2027",
+        "End": "12/31/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Prioritize HDC’s 5–6 highest-value coalitions/alliances; confirm staff/leadership representation and align coalition agendas with HDC’s 2027 priorities.",
+        "Q2 Milestone": "Complete at least two (2) collective advocacy actions and actively contribute HDC data, project experience, or policy expertise.",
+        "Q3 Milestone": "Reach four (4) cumulative collective actions and leverage coalition relationships to support the Q3 advocacy convening/hearing and priority policy issues.",
+        "Q4 Milestone": "Reach six (6) collective actions; evaluate coalition influence, leadership participation, and value to HDC."
+      }
+    }
+  ],
+  "weeklyTracking": {
+    "path": [
+      "defined objective / initiative",
+      "supplied tactic",
+      "optional project plan and relevant supplied quarterly milestone",
+      "weekly priority",
+      "assigned action items"
+    ],
+    "tacticReference": "tactic.id",
+    "objectiveReference": "tactic.objectiveId",
+    "kpiReferences": "kpiLinks[].existingMetricIds",
+    "weeklyFields": [
+      "week",
+      "reporting person",
+      "weekly priority",
+      "desired result",
+      "due date",
+      "status",
+      "support needed",
+      "affected KPIs when supplied"
+    ],
+    "actionFields": [
+      "action item",
+      "responsible position",
+      "due date",
+      "status",
+      "progress or decision note"
+    ],
+    "quarterlyMilestones": "Reference original milestone text. Do not rewrite into invented commitments.",
+    "noKpiTactics": "Retain milestone and weekly tracking without creating a substitute KPI."
+  }
+}

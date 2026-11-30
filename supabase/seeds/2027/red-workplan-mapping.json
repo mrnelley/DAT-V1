@@ -1,0 +1,880 @@
+{
+  "formatVersion": 1,
+  "status": "mapped locally; not imported or deployed",
+  "year": 2027,
+  "department": "Real Estate Development",
+  "source": {
+    "kind": "pasted_tsv",
+    "attachmentId": "37a02f3f-cab1-42d2-a6cb-f8564cca2406",
+    "filename": "Pasted text.txt",
+    "sha256": "2931cc9d7ec54ceaa9b82925c5be30f86a5ac052954e0f7c327e4dae70501225",
+    "preservation": "All parsed source cells retained unchanged, including whitespace, blanks and source spellings."
+  },
+  "rules": [
+    "Objective is the initiative. Preserve the supplied title.",
+    "Tactics, quarterly milestones, owner, collaborators, dates, statuses, notes and annual goals remain supplied plan content.",
+    "Shared KPI links do not create duplicate results or additive targets.",
+    "Blank fields remain blank; source placeholder tactics remain placeholders.",
+    "Weekly priorities and action items are entered by users/admin, not generated as preexisting commitments.",
+    "Mapping IDs are local identifiers, not database IDs."
+  ],
+  "fieldMap": {
+    "Strategic Pillar": "objective.sourceAlignments[].pillar",
+    "Strategic Goals": "objective.sourceAlignments[].strategicGoal",
+    "Strategy": "objective.sourceAlignments[].strategy",
+    "Objective": "objective.title (initiative; supplied wording)",
+    "Objective Description": "objective.sourceDescriptions[]",
+    "Tactics": "tactic.text",
+    "Owner": "tactic.ownerText; source row retains its own supplied owner",
+    "Collaborator": "tactic.collaboratorText; source row retains its own supplied collaborators",
+    "KPI": "kpiLink.sourceLabel + existingMetricIds",
+    "Annual Goal": "kpiLink.annualGoalText (or tactic.annualGoalText when no KPI)",
+    "Start": "tactic.startText",
+    "End": "tactic.endText",
+    "Status": "tactic.statusText",
+    "Explanation for at risk (yellow red)": "tactic.riskExplanation",
+    "Date of last update": "tactic.lastUpdatedText",
+    "Q1 Milestone": "tactic.milestones.Q1",
+    "Q2 Milestone": "tactic.milestones.Q2",
+    "Q3 Milestone": "tactic.milestones.Q3",
+    "Q4 Milestone": "tactic.milestones.Q4"
+  },
+  "objectives": [
+    {
+      "id": "2027-red-objective-01",
+      "title": "Strengthen Rehabilition & Preservation of Affordable Housing",
+      "sourceDescriptions": [
+        "Continue comprehensive rehabilitation of existing affordable housing assets to preserve long-term affordability and essential housing supply."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Diversify & Innovate",
+          "strategicGoal": ">750 — Units created, acquired, or preserved",
+          "strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production"
+        }
+      ],
+      "sourceRows": [
+        "red-source-01",
+        "red-source-07"
+      ],
+      "tacticIds": [
+        "2027-red-tactic-01",
+        "2027-red-tactic-07"
+      ]
+    },
+    {
+      "id": "2027-red-objective-02",
+      "title": "Assess the profitability and mission-related return on investment of key business lines",
+      "sourceDescriptions": [
+        "Continue comprehensive analysis of dispostion of the NEPA portfolio."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": ">750 — Units created, acquired, or preserved",
+          "strategy": "SHIFT Business Model Elements"
+        }
+      ],
+      "sourceRows": [
+        "red-source-02"
+      ],
+      "tacticIds": [
+        "2027-red-tactic-02"
+      ]
+    },
+    {
+      "id": "2027-red-objective-03",
+      "title": "Develop New Affordable Housing",
+      "sourceDescriptions": [
+        "Continue to develop new construction affordable housing within HDC's defined target markets where community support is strong and consistent with business development strategy."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Diversify & Innovate",
+          "strategicGoal": ">15% — Growth in new units (outside of acquisitions)",
+          "strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production"
+        },
+        {
+          "pillar": "Diversify & Innovate",
+          "strategicGoal": ">750 — Units created, acquired, or preserved",
+          "strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production"
+        }
+      ],
+      "sourceRows": [
+        "red-source-03",
+        "red-source-04",
+        "red-source-06",
+        "red-source-09"
+      ],
+      "tacticIds": [
+        "2027-red-tactic-03",
+        "2027-red-tactic-04",
+        "2027-red-tactic-06",
+        "2027-red-tactic-09"
+      ]
+    },
+    {
+      "id": "2027-red-objective-04",
+      "title": "Explore innovative housing models",
+      "sourceDescriptions": [
+        "Explore mixed-income, mixed-use, workforce, and/or market-rate components, either within existing LIHTC structure or as separate complementary developments, to broaden housing solutions."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Diversify & Innovate",
+          "strategicGoal": "5–7 — New housing models explored and vetted for feasibility",
+          "strategy": "SHIFT New Models of Affordable Housing"
+        }
+      ],
+      "sourceRows": [
+        "red-source-05"
+      ],
+      "tacticIds": [
+        "2027-red-tactic-05"
+      ]
+    },
+    {
+      "id": "2027-red-objective-05",
+      "title": "Strengthen Asset Management Strategies",
+      "sourceDescriptions": [
+        "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Balanced diversification of revenue streams - 33/33/33",
+          "strategy": "SUSTAIN Integrated Operations"
+        }
+      ],
+      "sourceRows": [
+        "red-source-08"
+      ],
+      "tacticIds": [
+        "2027-red-tactic-08"
+      ]
+    },
+    {
+      "id": "2027-red-objective-06",
+      "title": "Strengthen collaborative model of operations and inter-departmental synergy across departments",
+      "sourceDescriptions": [
+        "Continue to foster a collaborative model of operations and strengthen inter-departmental synergy across real estate development, property management, and resident services."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Balanced diversification of revenue streams - 33/33/33",
+          "strategy": "SUSTAIN Integrated Operations"
+        }
+      ],
+      "sourceRows": [
+        "red-source-10"
+      ],
+      "tacticIds": [
+        "2027-red-tactic-10"
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "id": "2027-red-tactic-01",
+      "objectiveId": "2027-red-objective-01",
+      "navigationCaption": "NEPA Penn Homes preservation",
+      "text": "Advance NEPA Preservation Penn Homes Strategy",
+      "ownerText": "Kim Krauter",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "Dependent on PHFA's decisions and timeline. Continue to accrue AR and unable to take action. Continue to defer maintenance",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Submit an application for Penn Homes for one building by 2/17",
+        "Q2": "Anticipate PHARE awards being announced",
+        "Q3": "Anticipate PennHOMES awards being announced",
+        "Q4": "Close on financing (anticipate paying off some AR and generating some fee tbd)"
+      },
+      "annualGoalText": "23",
+      "sourceRows": [
+        "red-source-01"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-01"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-02",
+      "objectiveId": "2027-red-objective-02",
+      "navigationCaption": "NEPA disposition",
+      "text": " Develop a strategy for disposition that includes consideration of the residents who currently reside in these communities.",
+      "ownerText": "Kim Krauter",
+      "collaboratorText": "Finance \nProperty Management\nCommunity Relations\nResident Services\nHuman Resource",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "Reputation. Dependent on resolution of opportunity to use Penn Homes",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "1. Meet with Neighborworks partners who have successfuly disposed of assets.  \n2. Meet with a broker to evaluate the best option for successful disposition. \n3. Create a marketing strategy.  \n4. Get an appraisal.  \n5. Create a communication strategy with CR for Weinberg and Fetterman's office re. the earmark. ",
+        "Q2": "1. Create operational and communication strategy that includes consideration of the employees and residents who reside in the buildings. \n2. Seek ELT approval of disposition strategy. \n3. Seek REI and board approval for disposition. ",
+        "Q3": "Actively List the properties for sale. If disposition requires residents to move out, work with safety net partners to help with transition.",
+        "Q4": "Support residents and partners through disposition."
+      },
+      "annualGoalText": "",
+      "sourceRows": [
+        "red-source-02"
+      ],
+      "kpiLinkIds": [],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-03",
+      "objectiveId": "2027-red-objective-03",
+      "navigationCaption": "Cornerstone construction",
+      "text": "Cornerstone at 6th and Chestnut is 80% construction complete",
+      "ownerText": "Christopher Clement",
+      "collaboratorText": "finance",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "Availability of materials, BABA, section 3 requirements",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Construction at 10% completion and on time and budget for.",
+        "Q2": "Construction at 25% completion and on time and budget.",
+        "Q3": "Construction at 55% completion and on time and budget. Contingency spend pace does not exceed the percentage completion.",
+        "Q4": "Construction at 80% completion and on time and budget. Contingency spend pace does not exceed the percentage completion."
+      },
+      "annualGoalText": "80%",
+      "sourceRows": [
+        "red-source-03"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-03"
+      ],
+      "projectContext": "Cornerstone at 6th and Chestnut",
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-04",
+      "objectiveId": "2027-red-objective-03",
+      "navigationCaption": "College Avenue Phase II construction",
+      "text": "College Avenue Phase II is 80% complete",
+      "ownerText": "Christopher Clement",
+      "collaboratorText": "finance",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "Milagro House, availability of materials, BABA, section 3 requirements, variable interest rate on construction bridge loan",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Construction at 10% completion and on time and budget.",
+        "Q2": "Construction at 25% completion and on time and budget.",
+        "Q3": "Construction at 55% completion and on time and budget for. Contingency spend pace does not exceed the percentage completion.",
+        "Q4": "Construction at 80% completion and on time and budget for. Contingency spend pace does not exceed the percentage completion."
+      },
+      "annualGoalText": "80%",
+      "sourceRows": [
+        "red-source-04"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-04"
+      ],
+      "projectContext": "College Avenue Phase II",
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-05",
+      "objectiveId": "2027-red-objective-04",
+      "navigationCaption": "New housing models",
+      "text": "Explore at least three new types of Development.",
+      "ownerText": "Kim Krauter",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Home ownership and 538 are identified as possible options. \n1. Homeownership at CA3 \n2. 538 Loan\n3. PennHOMES",
+        "Q2": "Conduct preliminary financial, operational, and site feasibiliity. ",
+        "Q3": "Select at least one new model to advance",
+        "Q4": "Align with timelines of future funding opportunities for new development type to make recommendations to ELT and align next steps with timeline for implementation. "
+      },
+      "annualGoalText": "3",
+      "sourceRows": [
+        "red-source-05"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-05"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-06",
+      "objectiveId": "2027-red-objective-03",
+      "navigationCaption": "Smyrna II LIHTC submission",
+      "text": "Advance Smyrna II through DE 9% LIHTC Submission",
+      "ownerText": "Abby Haines",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "DSHA is working through a full refresh of new QAP to be released in Q2. Collaboration with Town of Smyrna, currently do not have anything in writing regarding partnership opportunity. DSHA's input on PSH and how it fits in the deal.",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "1. Resolve shared infrastructure with the town with a written agreement. \n2. Advance any additional zoning. \n3. Complete draft earmark agreement, pending award.\n4. Complete community engagement strategy with CR. \n5. Receive approval from REI to spend funds on civil.\n6. Complete civil site plans.\n7. Development budget is set.",
+        "Q2": "1. Determine capability to progress with PSH. \n2. Engage with DSHA to request technical assistance after anticipated release of updated QAP. \n3. Receive equity pricing from Cinnaire\n4. Engage all third party partners for estimates and proposals and execute them.\n5. Application binders 50% complete\n",
+        "Q3": "1. Submit application for 9% LIHTC to DSHA. \nLIHTC application will be ready for initial review 10 business days ahead of deadline  submitted at least 1 day prior to deadline. \nAnticipate awards beeing announced Q1 2028",
+        "Q4": "Anticipate awards beeing announced Q1 2028"
+      },
+      "annualGoalText": "4",
+      "sourceRows": [
+        "red-source-06"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-06"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-07",
+      "objectiveId": "2027-red-objective-01",
+      "navigationCaption": "Nathan Village and LIHTC I preservation",
+      "text": "Advance two Preservation Initiative through 4% TC/Bond transaction (Nathan Village and LIHTC I)",
+      "ownerText": "Abby Haines",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "PHFA's timing for 4%, scope of work, gap financing, volume cap",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "1. Confirm preservation initiative strategy for LIHTC I. \n2. Confirm 4% strategy or a 538 Loan strategy.\n3. All PCNA's are complete ",
+        "Q2": "1. Complete underwriting with full scope of work and all financial details that comply with RD requirements.  \n2. Select funding path forward.\n3. Begin 4% application preparation",
+        "Q3": "1. Select 538 lending partner \n2. Prepare 538 application for funding with all required documentation.",
+        "Q4": "Prepare Equity RFP."
+      },
+      "annualGoalText": "4",
+      "sourceRows": [
+        "red-source-07"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-07"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-08",
+      "objectiveId": "2027-red-objective-05",
+      "navigationCaption": "Norriswood Finanta capital strategy",
+      "text": "Execute the capital strategy to reduce the Norriswood Finanta loan obligation",
+      "ownerText": "Abby Haines",
+      "collaboratorText": "Finance\nCommunity Relations",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "Potential to not get funded, partnership interest",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Prepare NAP applications. Investigate other financing options that have lower interest rates, including Neighborworks Capital",
+        "Q2": "Submit NAP applications",
+        "Q3": "NA",
+        "Q4": "NA"
+      },
+      "annualGoalText": "$125,000 ",
+      "sourceRows": [
+        "red-source-08"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-08"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-09",
+      "objectiveId": "2027-red-objective-03",
+      "navigationCaption": "2028–2030 development pipeline",
+      "text": "Advance HDC's 2028–2030 Development Pipeline",
+      "ownerText": "Kim Krauter",
+      "collaboratorText": "Community Relations\nFinance\nProperty Management",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Forest Hills - Option executed\nNewArk property option executed",
+        "Q2": "Arcadia- Option Executed   ",
+        "Q3": "Complete due dilligence to prep for an application to PHFA 9% for August of 2028 for Forest Hills and Arcadia",
+        "Q4": "Complete due dilligence to prep for an application to PHFA 9% for August of 2028 for Forest Hills and Arcadia"
+      },
+      "annualGoalText": "149",
+      "sourceRows": [
+        "red-source-09"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-09"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-red-tactic-10",
+      "objectiveId": "2027-red-objective-06",
+      "navigationCaption": "Budgeted developer fee",
+      "text": "Deliver budgeted developer fee income from the development portfolio",
+      "ownerText": "Kim Krauter",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Advance Cornerstone and CA2 through construction to 20% completion",
+        "Q2": "Advance Cornerstone and CA2 through construction to 40% completion.",
+        "Q3": "Advance Cornerstone and CA2 through construction to 60% completion.",
+        "Q4": "Advance Cornerstone and CA2 through construction to 80% completion."
+      },
+      "annualGoalText": "$1,600,000 ",
+      "sourceRows": [
+        "red-source-10"
+      ],
+      "kpiLinkIds": [
+        "2027-red-kpi-link-10"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    }
+  ],
+  "kpiLinks": [
+    {
+      "id": "2027-red-kpi-link-01",
+      "tacticId": "2027-red-tactic-01",
+      "sourceRow": "red-source-01",
+      "sourceLabel": "# units closed",
+      "annualGoalText": "23",
+      "existingMetricIds": [
+        "real-estate-development-7"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-red-kpi-link-03",
+      "tacticId": "2027-red-tactic-03",
+      "sourceRow": "red-source-03",
+      "sourceLabel": "% Construction Complete",
+      "annualGoalText": "80%",
+      "existingMetricIds": [
+        "red-construction-complete"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": "Cornerstone at 6th and Chestnut"
+    },
+    {
+      "id": "2027-red-kpi-link-04",
+      "tacticId": "2027-red-tactic-04",
+      "sourceRow": "red-source-04",
+      "sourceLabel": "% Construction Complete",
+      "annualGoalText": "80%",
+      "existingMetricIds": [
+        "red-construction-complete"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": "College Avenue Phase II"
+    },
+    {
+      "id": "2027-red-kpi-link-05",
+      "tacticId": "2027-red-tactic-05",
+      "sourceRow": "red-source-05",
+      "sourceLabel": "New Housing models explored and vetted for feasibility",
+      "annualGoalText": "3",
+      "existingMetricIds": [
+        "red-housing-models-vetted"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-red-kpi-link-06",
+      "tacticId": "2027-red-tactic-06",
+      "sourceRow": "red-source-06",
+      "sourceLabel": "# LIHTC Apps awarded",
+      "annualGoalText": "4",
+      "existingMetricIds": [
+        "red-lihtc-awards"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-red-kpi-link-07",
+      "tacticId": "2027-red-tactic-07",
+      "sourceRow": "red-source-07",
+      "sourceLabel": "# LIHTC Apps awarded",
+      "annualGoalText": "4",
+      "existingMetricIds": [
+        "red-lihtc-awards"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-red-kpi-link-08",
+      "tacticId": "2027-red-tactic-08",
+      "sourceRow": "red-source-08",
+      "sourceLabel": "Funds secured to reduce loan",
+      "annualGoalText": "$125,000 ",
+      "existingMetricIds": [
+        "red-loan-reduction-funds"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-red-kpi-link-09",
+      "tacticId": "2027-red-tactic-09",
+      "sourceRow": "red-source-09",
+      "sourceLabel": "# units under site control",
+      "annualGoalText": "149",
+      "existingMetricIds": [
+        "real-estate-development-2"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-red-kpi-link-10",
+      "tacticId": "2027-red-tactic-10",
+      "sourceRow": "red-source-10",
+      "sourceLabel": "$ Developer Fee",
+      "annualGoalText": "$1,600,000 ",
+      "existingMetricIds": [
+        "real-estate-development-8"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    }
+  ],
+  "sourceRows": [
+    {
+      "id": "red-source-01",
+      "rowNumber": 1,
+      "objectiveId": "2027-red-objective-01",
+      "tacticId": "2027-red-tactic-01",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": ">750 — Units created, acquired, or preserved",
+        "Strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production",
+        "Objective": "Strengthen Rehabilition & Preservation of Affordable Housing",
+        "Objective Description": "Continue comprehensive rehabilitation of existing affordable housing assets to preserve long-term affordability and essential housing supply.",
+        "Tactics": "Advance NEPA Preservation Penn Homes Strategy",
+        "Owner": "Kim Krauter",
+        "Collaborator": "",
+        "KPI": "# units closed",
+        "Annual Goal": "23",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "Dependent on PHFA's decisions and timeline. Continue to accrue AR and unable to take action. Continue to defer maintenance",
+        "Date of last update": "",
+        "Q1 Milestone": "Submit an application for Penn Homes for one building by 2/17",
+        "Q2 Milestone": "Anticipate PHARE awards being announced",
+        "Q3 Milestone": "Anticipate PennHOMES awards being announced",
+        "Q4 Milestone": "Close on financing (anticipate paying off some AR and generating some fee tbd)"
+      }
+    },
+    {
+      "id": "red-source-02",
+      "rowNumber": 2,
+      "objectiveId": "2027-red-objective-02",
+      "tacticId": "2027-red-tactic-02",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": ">750 — Units created, acquired, or preserved",
+        "Strategy": "SHIFT Business Model Elements",
+        "Objective": "Assess the profitability and mission-related return on investment of key business lines",
+        "Objective Description": "Continue comprehensive analysis of dispostion of the NEPA portfolio.",
+        "Tactics": " Develop a strategy for disposition that includes consideration of the residents who currently reside in these communities.",
+        "Owner": "Kim Krauter",
+        "Collaborator": "Finance \nProperty Management\nCommunity Relations\nResident Services\nHuman Resource",
+        "KPI": "",
+        "Annual Goal": "",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "Reputation. Dependent on resolution of opportunity to use Penn Homes",
+        "Date of last update": "",
+        "Q1 Milestone": "1. Meet with Neighborworks partners who have successfuly disposed of assets.  \n2. Meet with a broker to evaluate the best option for successful disposition. \n3. Create a marketing strategy.  \n4. Get an appraisal.  \n5. Create a communication strategy with CR for Weinberg and Fetterman's office re. the earmark. ",
+        "Q2 Milestone": "1. Create operational and communication strategy that includes consideration of the employees and residents who reside in the buildings. \n2. Seek ELT approval of disposition strategy. \n3. Seek REI and board approval for disposition. ",
+        "Q3 Milestone": "Actively List the properties for sale. If disposition requires residents to move out, work with safety net partners to help with transition.",
+        "Q4 Milestone": "Support residents and partners through disposition."
+      }
+    },
+    {
+      "id": "red-source-03",
+      "rowNumber": 3,
+      "objectiveId": "2027-red-objective-03",
+      "tacticId": "2027-red-tactic-03",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": ">15% — Growth in new units (outside of acquisitions)",
+        "Strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production",
+        "Objective": "Develop New Affordable Housing",
+        "Objective Description": "Continue to develop new construction affordable housing within HDC's defined target markets where community support is strong and consistent with business development strategy.",
+        "Tactics": "Cornerstone at 6th and Chestnut is 80% construction complete",
+        "Owner": "Christopher Clement",
+        "Collaborator": "finance",
+        "KPI": "% Construction Complete",
+        "Annual Goal": "80%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "Availability of materials, BABA, section 3 requirements",
+        "Date of last update": "",
+        "Q1 Milestone": "Construction at 10% completion and on time and budget for.",
+        "Q2 Milestone": "Construction at 25% completion and on time and budget.",
+        "Q3 Milestone": "Construction at 55% completion and on time and budget. Contingency spend pace does not exceed the percentage completion.",
+        "Q4 Milestone": "Construction at 80% completion and on time and budget. Contingency spend pace does not exceed the percentage completion."
+      }
+    },
+    {
+      "id": "red-source-04",
+      "rowNumber": 4,
+      "objectiveId": "2027-red-objective-03",
+      "tacticId": "2027-red-tactic-04",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": ">15% — Growth in new units (outside of acquisitions)",
+        "Strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production",
+        "Objective": "Develop New Affordable Housing",
+        "Objective Description": "Continue to develop new construction affordable housing within HDC's defined target markets where community support is strong and consistent with business development strategy.",
+        "Tactics": "College Avenue Phase II is 80% complete",
+        "Owner": "Christopher Clement",
+        "Collaborator": "finance",
+        "KPI": "% Construction Complete",
+        "Annual Goal": "80%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "Milagro House, availability of materials, BABA, section 3 requirements, variable interest rate on construction bridge loan",
+        "Date of last update": "",
+        "Q1 Milestone": "Construction at 10% completion and on time and budget.",
+        "Q2 Milestone": "Construction at 25% completion and on time and budget.",
+        "Q3 Milestone": "Construction at 55% completion and on time and budget for. Contingency spend pace does not exceed the percentage completion.",
+        "Q4 Milestone": "Construction at 80% completion and on time and budget for. Contingency spend pace does not exceed the percentage completion."
+      }
+    },
+    {
+      "id": "red-source-05",
+      "rowNumber": 5,
+      "objectiveId": "2027-red-objective-04",
+      "tacticId": "2027-red-tactic-05",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": "5–7 — New housing models explored and vetted for feasibility",
+        "Strategy": "SHIFT New Models of Affordable Housing",
+        "Objective": "Explore innovative housing models",
+        "Objective Description": "Explore mixed-income, mixed-use, workforce, and/or market-rate components, either within existing LIHTC structure or as separate complementary developments, to broaden housing solutions.",
+        "Tactics": "Explore at least three new types of Development.",
+        "Owner": "Kim Krauter",
+        "Collaborator": "",
+        "KPI": "New Housing models explored and vetted for feasibility",
+        "Annual Goal": "3",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Home ownership and 538 are identified as possible options. \n1. Homeownership at CA3 \n2. 538 Loan\n3. PennHOMES",
+        "Q2 Milestone": "Conduct preliminary financial, operational, and site feasibiliity. ",
+        "Q3 Milestone": "Select at least one new model to advance",
+        "Q4 Milestone": "Align with timelines of future funding opportunities for new development type to make recommendations to ELT and align next steps with timeline for implementation. "
+      }
+    },
+    {
+      "id": "red-source-06",
+      "rowNumber": 6,
+      "objectiveId": "2027-red-objective-03",
+      "tacticId": "2027-red-tactic-06",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": ">15% — Growth in new units (outside of acquisitions)",
+        "Strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production",
+        "Objective": "Develop New Affordable Housing",
+        "Objective Description": "Continue to develop new construction affordable housing within HDC's defined target markets where community support is strong and consistent with business development strategy.",
+        "Tactics": "Advance Smyrna II through DE 9% LIHTC Submission",
+        "Owner": "Abby Haines",
+        "Collaborator": "",
+        "KPI": "# LIHTC Apps awarded",
+        "Annual Goal": "4",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "DSHA is working through a full refresh of new QAP to be released in Q2. Collaboration with Town of Smyrna, currently do not have anything in writing regarding partnership opportunity. DSHA's input on PSH and how it fits in the deal.",
+        "Date of last update": "",
+        "Q1 Milestone": "1. Resolve shared infrastructure with the town with a written agreement. \n2. Advance any additional zoning. \n3. Complete draft earmark agreement, pending award.\n4. Complete community engagement strategy with CR. \n5. Receive approval from REI to spend funds on civil.\n6. Complete civil site plans.\n7. Development budget is set.",
+        "Q2 Milestone": "1. Determine capability to progress with PSH. \n2. Engage with DSHA to request technical assistance after anticipated release of updated QAP. \n3. Receive equity pricing from Cinnaire\n4. Engage all third party partners for estimates and proposals and execute them.\n5. Application binders 50% complete\n",
+        "Q3 Milestone": "1. Submit application for 9% LIHTC to DSHA. \nLIHTC application will be ready for initial review 10 business days ahead of deadline  submitted at least 1 day prior to deadline. \nAnticipate awards beeing announced Q1 2028",
+        "Q4 Milestone": "Anticipate awards beeing announced Q1 2028"
+      }
+    },
+    {
+      "id": "red-source-07",
+      "rowNumber": 7,
+      "objectiveId": "2027-red-objective-01",
+      "tacticId": "2027-red-tactic-07",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": ">750 — Units created, acquired, or preserved",
+        "Strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production",
+        "Objective": "Strengthen Rehabilition & Preservation of Affordable Housing",
+        "Objective Description": "Continue comprehensive rehabilitation of existing affordable housing assets to preserve long-term affordability and essential housing supply.",
+        "Tactics": "Advance two Preservation Initiative through 4% TC/Bond transaction (Nathan Village and LIHTC I)",
+        "Owner": "Abby Haines",
+        "Collaborator": "",
+        "KPI": "# LIHTC Apps awarded",
+        "Annual Goal": "4",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "PHFA's timing for 4%, scope of work, gap financing, volume cap",
+        "Date of last update": "",
+        "Q1 Milestone": "1. Confirm preservation initiative strategy for LIHTC I. \n2. Confirm 4% strategy or a 538 Loan strategy.\n3. All PCNA's are complete ",
+        "Q2 Milestone": "1. Complete underwriting with full scope of work and all financial details that comply with RD requirements.  \n2. Select funding path forward.\n3. Begin 4% application preparation",
+        "Q3 Milestone": "1. Select 538 lending partner \n2. Prepare 538 application for funding with all required documentation.",
+        "Q4 Milestone": "Prepare Equity RFP."
+      }
+    },
+    {
+      "id": "red-source-08",
+      "rowNumber": 8,
+      "objectiveId": "2027-red-objective-05",
+      "tacticId": "2027-red-tactic-08",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Execute the capital strategy to reduce the Norriswood Finanta loan obligation",
+        "Owner": "Abby Haines",
+        "Collaborator": "Finance\nCommunity Relations",
+        "KPI": "Funds secured to reduce loan",
+        "Annual Goal": "$125,000 ",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "Potential to not get funded, partnership interest",
+        "Date of last update": "",
+        "Q1 Milestone": "Prepare NAP applications. Investigate other financing options that have lower interest rates, including Neighborworks Capital",
+        "Q2 Milestone": "Submit NAP applications",
+        "Q3 Milestone": "NA",
+        "Q4 Milestone": "NA"
+      }
+    },
+    {
+      "id": "red-source-09",
+      "rowNumber": 9,
+      "objectiveId": "2027-red-objective-03",
+      "tacticId": "2027-red-tactic-09",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Diversify & Innovate",
+        "Strategic Goals": ">750 — Units created, acquired, or preserved",
+        "Strategy": "SUSTAIN Community-oriented Affordable Rental Housing Production",
+        "Objective": "Develop New Affordable Housing",
+        "Objective Description": "Continue to develop new construction affordable housing within HDC's defined target markets where community support is strong and consistent with business development strategy.",
+        "Tactics": "Advance HDC's 2028–2030 Development Pipeline",
+        "Owner": "Kim Krauter",
+        "Collaborator": "Community Relations\nFinance\nProperty Management",
+        "KPI": "# units under site control",
+        "Annual Goal": "149",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Forest Hills - Option executed\nNewArk property option executed",
+        "Q2 Milestone": "Arcadia- Option Executed   ",
+        "Q3 Milestone": "Complete due dilligence to prep for an application to PHFA 9% for August of 2028 for Forest Hills and Arcadia",
+        "Q4 Milestone": "Complete due dilligence to prep for an application to PHFA 9% for August of 2028 for Forest Hills and Arcadia"
+      }
+    },
+    {
+      "id": "red-source-10",
+      "rowNumber": 10,
+      "objectiveId": "2027-red-objective-06",
+      "tacticId": "2027-red-tactic-10",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen collaborative model of operations and inter-departmental synergy across departments",
+        "Objective Description": "Continue to foster a collaborative model of operations and strengthen inter-departmental synergy across real estate development, property management, and resident services.",
+        "Tactics": "Deliver budgeted developer fee income from the development portfolio",
+        "Owner": "Kim Krauter",
+        "Collaborator": "",
+        "KPI": "$ Developer Fee",
+        "Annual Goal": "$1,600,000 ",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow/red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Advance Cornerstone and CA2 through construction to 20% completion",
+        "Q2 Milestone": "Advance Cornerstone and CA2 through construction to 40% completion.",
+        "Q3 Milestone": "Advance Cornerstone and CA2 through construction to 60% completion.",
+        "Q4 Milestone": "Advance Cornerstone and CA2 through construction to 80% completion."
+      }
+    }
+  ],
+  "weeklyTracking": {
+    "path": [
+      "defined objective / initiative",
+      "supplied tactic",
+      "optional project plan and relevant supplied quarterly milestone",
+      "weekly priority",
+      "assigned action items"
+    ],
+    "tacticReference": "tactic.id",
+    "objectiveReference": "tactic.objectiveId",
+    "kpiReferences": "kpiLinks[].existingMetricIds",
+    "weeklyFields": [
+      "week",
+      "reporting person",
+      "weekly priority",
+      "desired result",
+      "due date",
+      "status",
+      "support needed",
+      "affected KPIs when supplied"
+    ],
+    "actionFields": [
+      "action item",
+      "responsible position",
+      "due date",
+      "status",
+      "progress or decision note"
+    ],
+    "quarterlyMilestones": "Reference original milestone text. Do not rewrite into invented commitments.",
+    "noKpiTactics": "Retain milestone and weekly tracking without creating a substitute KPI."
+  }
+}

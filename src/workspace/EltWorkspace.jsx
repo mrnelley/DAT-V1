@@ -4,30 +4,34 @@ import { useOperation, useResource, useUnsaved, useWorkspace, monthNow } from '.
 import { Action, Field, Hero, Notice, ResourceState, Help, statusLabels } from './ui.jsx';
 import { KpiDetails, MeasureRow } from './KpiScorecards.jsx';
 import KpiPicker from './KpiPicker.jsx';
+import MustGetDones from './MustGetDones.jsx';
 import { metricReading, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 import { groupStatus } from '../features/scorecards/rollups.js';
 
-export default function EltWorkspace() {
+export default function EltWorkspace({kind='leadership'}) {
+  const personal=kind==='olt', label=personal?'OLT':'ELT';
   const { store, canNavigate = () => true } = useWorkspace();
   const [month, setMonth] = useState(monthNow), [dialog, setDialog] = useState(null), [selected, setSelected] = useState('');
   const [dropTarget, setDropTarget] = useState('');
   const resource = useResource(async () => {
-    const [scorecard, board] = await Promise.all([store.scorecards(month), store.eltWorkspace(month+'-01')]);
+    const [scorecard, board] = await Promise.all([store.scorecards(month), personal ? store.oltWorkspace(month+'-01') : store.eltWorkspace(month+'-01')]);
     return { ...scorecard, ...board };
-  }, [store, month]);
+  }, [store, month, personal]);
   const op = useOperation();
   const edit = resource.data?.canEdit && store.workspaceSession?.()?.allowWrites !== false;
   const save = async payload => {
-    await store.saveEltWorkspace(payload);
+    await (personal ? store.saveOltWorkspace(payload) : store.saveEltWorkspace(payload));
     if (!await resource.reload()) throw new Error('Saved, but the workspace could not reload. Please try again.');
   };
   const addMetric = (workspaceId, metricId) => op.run(() => save({action:'addMetric',workspaceId,metricId}), 'KPI added. Its shared result history is unchanged.', {focus:false});
   return <ResourceState resource={resource}>{data => {
-    const metrics = scorecardMetrics(data, month).filter(m=>m.planned);
-    const metric = metrics.find(m=>m.id===selected);
+    const allMetrics = scorecardMetrics(data, month), metrics = allMetrics.filter(m=>m.planned);
+    const metric = allMetrics.find(m=>m.id===selected);
     const quarterStart = month.slice(0,4)+'-'+String(Math.floor((Number(month.slice(5))-1)/3)*3+1).padStart(2,'0');
     return <>
-      <Hero title="ELT" aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/>{edit && <IconButton className="elt-add" aria-label="Create workspace" title="Create workspace" onClick={()=>setDialog({type:'workspace'})}>+</IconButton>}</div>}>Our focus, connected to results.</Hero>
+      <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/>{edit && <IconButton className="elt-add" aria-label="Create workspace" title="Create workspace" onClick={()=>setDialog({type:'workspace'})}>+</IconButton>}</div>}>{personal?'Your priorities, connected to results.':'Our focus, connected to results.'}</Hero>
+      {store.commitments && <MustGetDones month={month} metrics={allMetrics} onOpenMetric={setSelected}/>}
+      {personal && !data.workspaces.length && <p>Create a workspace to organize your priorities and KPIs.</p>}
       <section className="elt-theme"><div><p className="eyebrow">Quarterly theme · {data.quarterLabel}</p><h3>{data.theme?.title || 'What matters most right now?'}</h3></div>{edit && <Action onClick={()=>setDialog({type:'theme',title:data.theme?.title || '',revision:data.theme?.revision || 0})}>{data.theme?.title ? 'Edit theme' : 'Set theme'}</Action>}</section>
       <Notice error={op.failed}>{op.message}</Notice>
       {edit && <Help label="Organize workspaces">Drag a KPI by its grip to include it in another workspace. Its result history stays shared. You can also use Add to workspace.</Help>}
@@ -45,7 +49,7 @@ export default function EltWorkspace() {
           </div>;
         })}{!workspace.metricIds.some(id=>metrics.some(m=>m.id===id)) && <p className="elt-empty">{edit ? 'Add a KPI or drop one here.' : 'No KPIs for this period yet.'}</p>}</div>
       </article>;})}</div>
-      <Drawer anchor="right" open={!!metric} onClose={()=>setSelected('')} PaperProps={{className:'scorecard-drawer react-workspace',sx:{width:{xs:'100%',sm:660},minHeight:0,maxWidth:'100%',background:'var(--hdc-canvas)',color:'var(--hdc-indigo)'}}}><div className="drawer-body"><IconButton aria-label="Close KPI details" onClick={()=>setSelected('')}>×</IconButton>{metric && <><h2>{metric.name}</h2><KpiDetails metric={metric} observations={data.observations || []} month={month} showOwnership workContributions={data.workContributions || []} relationships={data.relationships || []} allMetrics={metrics}/></>}</div></Drawer>
+      <Drawer anchor="right" open={!!metric} onClose={()=>setSelected('')} PaperProps={{className:'scorecard-drawer react-workspace',sx:{width:{xs:'100%',sm:660},minHeight:0,maxWidth:'100%',background:'var(--hdc-canvas)',color:'var(--hdc-indigo)'}}}><div className="drawer-body"><IconButton aria-label="Close KPI details" onClick={()=>setSelected('')}>×</IconButton>{metric && <><h2>{metric.name}</h2><KpiDetails metric={metric} observations={data.observations || []} month={month} showOwnership workContributions={data.workContributions || []} relationships={data.relationships || []} allMetrics={allMetrics}/></>}</div></Drawer>
       {dialog && <WorkspaceDialog key={dialog.type+(dialog.workspaceId || '')} dialog={dialog} data={data} metrics={metrics} onClose={()=>setDialog(null)} onSave={save}/>}
     </>;
   }}</ResourceState>;

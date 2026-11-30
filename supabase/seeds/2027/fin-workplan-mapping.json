@@ -1,0 +1,1092 @@
+{
+  "formatVersion": 1,
+  "status": "mapped locally; not imported or deployed",
+  "year": 2027,
+  "department": "Finance",
+  "source": {
+    "kind": "pasted_tsv",
+    "attachmentId": "6a458baf-e412-497b-b1f1-7e30025384b9",
+    "filename": "Pasted text.txt",
+    "sha256": "6da4ef0cbc3f226425693e003ccf3b10ed1c912d33be0f16b4f412fdf5971974",
+    "preservation": "All parsed source cells retained unchanged, including whitespace, blanks and source spellings."
+  },
+  "rules": [
+    "Objective is the initiative. Preserve the supplied title.",
+    "Tactics, quarterly milestones, owner, collaborators, dates, statuses, notes and annual goals remain supplied plan content.",
+    "Shared KPI links do not create duplicate results or additive targets.",
+    "Blank fields remain blank; source placeholder tactics remain placeholders.",
+    "Weekly priorities and action items are entered by users/admin, not generated as preexisting commitments.",
+    "Mapping IDs are local identifiers, not database IDs."
+  ],
+  "fieldMap": {
+    "Strategic Pillar": "objective.sourceAlignments[].pillar",
+    "Strategic Goals": "objective.sourceAlignments[].strategicGoal",
+    "Strategy": "objective.sourceAlignments[].strategy",
+    "Objective": "objective.title (initiative; supplied wording)",
+    "Objective Description": "objective.sourceDescriptions[]",
+    "Tactics": "tactic.text",
+    "Owner": "tactic.ownerText; source row retains its own supplied owner",
+    "Collaborator": "tactic.collaboratorText; source row retains its own supplied collaborators",
+    "KPI": "kpiLink.sourceLabel + existingMetricIds",
+    "Annual Goal": "kpiLink.annualGoalText (or tactic.annualGoalText when no KPI)",
+    "Start": "tactic.startText",
+    "End": "tactic.endText",
+    "Status": "tactic.statusText",
+    "Explanation for at risk (yellow red)": "tactic.riskExplanation",
+    "Date of last update": "tactic.lastUpdatedText",
+    "Q1 Milestone": "tactic.milestones.Q1",
+    "Q2 Milestone": "tactic.milestones.Q2",
+    "Q3 Milestone": "tactic.milestones.Q3",
+    "Q4 Milestone": "tactic.milestones.Q4"
+  },
+  "objectives": [
+    {
+      "id": "2027-fin-objective-01",
+      "title": "Strengthen Asset Management Strategies",
+      "sourceDescriptions": [
+        "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Balanced diversification of revenue streams - 33/33/33",
+          "strategy": "SUSTAIN Integrated Operations"
+        },
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Increase — Days Cash on Hand to 150 days",
+          "strategy": "SUSTAIN Integrated Operations"
+        }
+      ],
+      "sourceRows": [
+        "fin-source-01",
+        "fin-source-02",
+        "fin-source-03",
+        "fin-source-04",
+        "fin-source-05",
+        "fin-source-06",
+        "fin-source-07",
+        "fin-source-08"
+      ],
+      "tacticIds": [
+        "2027-fin-tactic-01",
+        "2027-fin-tactic-02",
+        "2027-fin-tactic-03",
+        "2027-fin-tactic-04",
+        "2027-fin-tactic-05",
+        "2027-fin-tactic-06",
+        "2027-fin-tactic-07",
+        "2027-fin-tactic-08"
+      ]
+    },
+    {
+      "id": "2027-fin-objective-02",
+      "title": "Deploy technology solutions (including AI) that enhance both efficiency and accessibility.",
+      "sourceDescriptions": [
+        "Deploy technology solutions that enhance both efficiency and accessibility."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "5 — New technologies adopted that lead to measurable time and cost savings",
+          "strategy": "SHIFT to Future-Ready Operations"
+        }
+      ],
+      "sourceRows": [
+        "fin-source-09"
+      ],
+      "tacticIds": [
+        "2027-fin-tactic-09"
+      ]
+    },
+    {
+      "id": "2027-fin-objective-03",
+      "title": "Strengthen collaborative model of operations and inter-departmental synergy across departments",
+      "sourceDescriptions": [
+        "Continue to foster a collaborative model of operations and strengthen inter-departmental synergy across real estate development, property management, and resident services."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Increase — Days Cash on Hand to 150 days",
+          "strategy": "SUSTAIN Integrated Operations"
+        }
+      ],
+      "sourceRows": [
+        "fin-source-10"
+      ],
+      "tacticIds": [
+        "2027-fin-tactic-10"
+      ]
+    },
+    {
+      "id": "2027-fin-objective-04",
+      "title": "Assess the profitability and mission-related return on investment of key business lines",
+      "sourceDescriptions": [
+        "Assess the profitability and mission-related return on investment of key business lines (real estate development, property management, resident services) and implement measures to increase net revenue generation and impact."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Sustainable Growth",
+          "strategicGoal": "Balanced diversification of revenue streams - 33/33/33",
+          "strategy": "SHIFT Business Model Elements"
+        }
+      ],
+      "sourceRows": [
+        "fin-source-11"
+      ],
+      "tacticIds": [
+        "2027-fin-tactic-11"
+      ]
+    },
+    {
+      "id": "2027-fin-objective-05",
+      "title": "Strengthen Operational Efficiency",
+      "sourceDescriptions": [
+        "Implement strategic efficiency integrations leveraging technology to streamline operations across all departments (property management, asset management, resident services, finance, human resources, community relations, real estate development)."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "90% — Employee satisfaction rate",
+          "strategy": "SHIFT to Future-Ready Operations"
+        },
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "90% — Employee satisfaction rate",
+          "strategy": "SUSTAIN Supportive and Collaborative Culture"
+        }
+      ],
+      "sourceRows": [
+        "fin-source-12",
+        "fin-source-13"
+      ],
+      "tacticIds": [
+        "2027-fin-tactic-12",
+        "2027-fin-tactic-13"
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "id": "2027-fin-tactic-01",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Cash to parent property strategies",
+      "text": "Determine list of properties who have historically generated cash to parent as well as properties that have been on the cusp of generating cash to parent and implement a proactive portfolio strategy to analyze past, current and future performance in order to drive cash to parent which will be reflected in 2028.",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "Property Management\nResident Services",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Define the properties that have historically generated cash to parent and develop property-specific action plans to continue to bolster or improve cash flow. \n*Identify a secondary list of properties that are not historical drivers of excess cash but are on the cusp of driving cash to produce a secondary plan for cash flow\n",
+        "Q2": "*Implement plans\n* Track early performance indicators against goals\n* Adjust as needed",
+        "Q3": "*Evaluate performance against action plans and monitor forecasted cash to parent results\n*Refine strategies based on results \n* Add/remove properties from watchlist based on improvements or emerging risks\n",
+        "Q4": "* Assess performance against goal. Measure total performance against the 10% goal.\n* Document successful strategies, continue to refine other strategies\n* Develop recommendation/goals for next year \n* Prepare plan for 2029 cash to parent strategy"
+      },
+      "annualGoalText": "$228,295 ",
+      "sourceRows": [
+        "fin-source-01"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-01"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-02",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Deferred developer fee repayment",
+      "text": "Identify properties with outstanding deferred developer fee balances and leverage KPIs to develop and implement property-level action plans that improve operating performance and support developer fee repayment which will be reflected in 2028.",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "Property Management",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Identify properties with outstanding deferred developer fee\n* Develop action plan to address lagging performance or to bolster current performance. \n* Hold training session and discussion with critical stakeholders including community managers, regional managers, and accounting to educate the connection between financial performance and the collection of deferred developer fee. \n\n\n ",
+        "Q2": "*Implement plan \n*Track early performance indicators",
+        "Q3": "*Continue to track performance indicators and adjust as needed\n*Refine strategy based on results",
+        "Q4": "* Assess performance against goal. Measure total performance against the $110,000 goal\n* Document successful strategies, continue to refine other strategies\n* Develop recommendation/goals for next year "
+      },
+      "annualGoalText": "$110,000 ",
+      "sourceRows": [
+        "fin-source-02"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-02"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-03",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Aged receivables and troubled properties",
+      "text": "Identify properties who are currently and have historically been contributors to aged receivables to HDC and formulate a plan to improve operations in order to reduce ongoing balances and prevent past due payments in the future. This work will include analyzing property performance, identify arenas for improvement and work with the relevant stakeholders to execute performance plans. ",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "Property Management",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Identify list of properties that have been driving AR to HDC. \n• By analyzing KPIs identify a strategy for each property to drive revenue and/or decrease expenses in order to either help pay past due HDC balances or prevent the accumulation of AR. \n• We recognize that some of these assets, especially NEPA, have their own set of challenges which may not be fully resolved with this strategy but  the strategy seeks to incrementally improve performance ",
+        "Q2": "*Implement plan \n*Track early performance indicators including the rate in which AR is changing. ",
+        "Q3": "*Continue to track performance indicators and adjust as needed\n*Refine strategy based on results",
+        "Q4": "*Assess performance and determine if metrics have improved to remove at least 3 properties from the watch list"
+      },
+      "annualGoalText": "Reduce AR to HDC by 10% ($228,000)",
+      "sourceRows": [
+        "fin-source-03"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-03"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-04",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Cash flow and liquidity",
+      "text": "Develop and implement strategies to improve cash flow, accelerate collections, and preserve liquidity in order to increase cash distributions to HDC and facilitate repayment of deferred developer fees. Key tactics include improving rent collection timeliness, reducing vacancies through proactive occupancy management, controlling operating expenses (as further outlined in the expense reduction goals), and accelerating the collection of accounts receivable owed to HDC.",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "Property Management",
+      "startText": "",
+      "endText": "",
+      "statusText": "",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Assess current cash flow position by reviewing current days cash on hand, total outstanding AR, HDC receivables, and vacancy trends.\n• Identify properties as candidates for liquidity improvement.\n• Develop property-specific action plans focused on collections, driving revenue, and expense management. These action plans will likely overlap with other initiatives within this workplan.\n",
+        "Q2": "•Begin execution of initiatives through partnership with other stakeholders including property management to address rent collections and vacancy. \n• Review overall operating expenses through regular financial reviews to determine performance against target.",
+        "Q3": "• Continue to evaluate progress in accordance with the work plan.\n• Refine strategies and/or work to find additional opportunities to increase cash ",
+        "Q4": "• Measure overall progress of plans. Document successful initiatives and recommendations for next year's work plan."
+      },
+      "annualGoalText": "110 Days",
+      "sourceRows": [
+        "fin-source-04"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-04"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-05",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Current ratio",
+      "text": "Develop strategy to achieve and maintain a ratio of 1.5 through analyzing current cash management and developing a plan to improve cash management, work on consistent payment of aged receivables, address any occupancy troubles, manage expense control though other goals in this work plan, and understand and manage liabilities",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "",
+      "startText": "",
+      "endText": "",
+      "statusText": "",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Understand overall baseline ratio and historical ratio trends.\n• Identify properties that are both driving the current ratio positively and negatively.\n• Develop a plan to improve performance through both types of assets",
+        "Q2": "•By using strategies outlined in this work plan, begin execution of initiatives to improve financial performance of identified assets.\n• Review status and progress against goal.",
+        "Q3": "• Continue to evaluate progress in accordance with the work plan.\n• Refine strategies and/or work to find additional opportunities to improve assets and reduce liabilities",
+        "Q4": "• Measure overall progress of plans in comparison to the goal.\n• Adjust as necessary\n• Document successful initiatives and recommendations for next year's work plan."
+      },
+      "annualGoalText": "Achieve Current Ratio of 1.5",
+      "sourceRows": [
+        "fin-source-05"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-05"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-06",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Maintenance contracts and costs",
+      "text": "Build consistency and uniformity through service contracts, vendor performance, and R&M spending to  identify cost-saving opportunities, implement enterprise contracts, vendor optimization, and strategic utilization of in-house versus third-party service providers.",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Analyze existing service agreements  and repair expenditures.\n* Identify and evaluate at least five contracts for potential cost savings\n*Develop recommendations and prioritize opportunities based on projected financial impact and operational improvement.",
+        "Q2": "*Partner with Operations to obtain bids  for at least 2 services.\n* Evaluate vendor proposals, service levels, and expected savings.\n*Develop implementation plans and obtain stakeholder alignment on vendor selection recommendations",
+        "Q3": "*Finalize vendor selection and execute updated contracts \n* Implement pricing, service, and process improvements designed to reduce R&M costs \n* Begin tracking realized savings against projected targets.",
+        "Q4": "* Partner with Operations to obtain bids for at least three additional contracts.\n*Measure performance and savings achieved \n*Document successful contract management strategies for future application \n*Identify additional opportunities to sustain or exceed the 5% R&M expense reduction target."
+      },
+      "annualGoalText": "Reduce controllable costs by 5% of average PUPY or $5,412 (to be determined after finalizing the 2027 budget)",
+      "sourceRows": [
+        "fin-source-06"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-06"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-07",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Utilities, taxes and operating costs",
+      "text": "Improve tracking of portfolio-wide analyses of utility expenses, real estate tax assessments, and other non-controllable expenses  to identify cost-saving opportunities and implement targeted action plans that reduce utility costs, strategically appeal tax expenses, and address other non-controllable expenses.",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "Property Management",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Conduct portfolio-wide analysis of utility expenses and consumption trends to identify properties with excessive usage or costs.\n*Review tax assessments and identify properties that may qualify for appeal or reassessment.\n*Prioritize opportunities based on potential savings and develop property-specific action plans.",
+        "Q2": "*Implement utility cost-reduction strategies, including  energy-efficiency measures, and other conservation measures\n*Implement tax reassessment efforts for identified properties.\n*Establish tracking mechanisms to monitor projected and realized savings.",
+        "Q3": "*Continue implementation of utility reduction and tax appeal strategies.\n*Monitor property performance against established savings targets.\n*Adjust action plans as needed",
+        "Q4": "*Measure portfolio performance against the goal\n*Document successful utility management and tax reduction strategies.\n*Identify opportunities to replicate best practices across additional properties."
+      },
+      "annualGoalText": "Reduce total operating expenses by 5% of average PUPY or $8,693 (to be determined after finalizing the 2027 budget)",
+      "sourceRows": [
+        "fin-source-07"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-07"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-08",
+      "objectiveId": "2027-fin-objective-01",
+      "navigationCaption": "Invoice processing and communication",
+      "text": "Through collaboration with Finance and Property Management, establish protocols for the timely receipt, approval, and processing of invoices to support payment within 30 days of receipt whenever operationally feasible. For assets experiencing cash flow constraints, implement proactive communication and escalation procedures to ensure vendors are informed of payment status and expected timelines. This approach will strengthen vendor relationships, improve interdepartmental coordination, and protect the organization's reputation.",
+      "ownerText": "Corporate Accounting Manager",
+      "collaboratorText": "Property Management",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Finance and Property Management to align on protocols for the timely processing of invoices. This includes establishing and following processes for approving POs, regular communications with vendors and completion of monthly reviews to ensure invoices are received timely and processed within the 30 day time frame. Protocol should also address next steps for any invoice that exceeds 31 days.\n• For assets that are experiencing cash flow issues, communication should be proactive between finance and Property Management in order to create transparency amongst departments as well as support efforts to maintain good relationships with vendors.\n \n",
+        "Q2": "• Monitor the performance of the invoice processing to determine if invoices are being received timely, if invoices are being approved and paid within 30 days. \n• Monitor communication between vendors and property management for timeliness of payments in an effort to preserve HDC's reputation",
+        "Q3": "• Continue to monitor progress, are invoices being received timely, are they being paid timely, is communication amongst finance, PM, and vendors proactive? Monitor vendor satisfaction\n• Make adjustments as necessary",
+        "Q4": "•Continue to monitor progress and identify if goal has been met. \n• Document both successes and areas for improvement and make adjustments as necessary\n• Set goal for following year "
+      },
+      "annualGoalText": "90% of all invoices paid in 30 days",
+      "sourceRows": [
+        "fin-source-08"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-08"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-09",
+      "objectiveId": "2027-fin-objective-02",
+      "navigationCaption": "Asset management software",
+      "text": "Identify and implement an asset management software platform that enhances visibility into KPIs, supports monitoring of leading indicators, and serves as a centralized repository for critical property information. The platform will improve forecasting capabilities, facilitate cross-departmental collaboration, and provide the data infrastructure necessary for the efficient development and maintenance of  deal books.",
+      "ownerText": "Erin Schroettinger",
+      "collaboratorText": "Operations",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "*Define business requirements to inform software selection\n* Evaluate software solutions and assess them with organizational needs\n* Select software and obtain stakeholder buy-in\n* Develop implementation road-map",
+        "Q2": "*Initiate software implementation\n* Establish dashboards and reports to support performance monitoring\n*Define key leading indicators and benchmarking to be included in the software\n*Conduct initial testing of software",
+        "Q3": "*Finalize deployment and ensure software is operational\n*Lead user training to encourage adoption across organization\n* Launch benchmarking and scenario modeling tools to support strategy and decision-making\n",
+        "Q4": "*Utilize software to monitor leading indicators, benchmarking, performance, and trends\n* Leverage software to support decision making\n• Leverage software in the completion of deal books\n*Assess adoption rate and overall business impact."
+      },
+      "annualGoalText": "Implement Asset Management Software ",
+      "sourceRows": [
+        "fin-source-09"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-09"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-10",
+      "objectiveId": "2027-fin-objective-03",
+      "navigationCaption": "Property NOI reviews",
+      "text": "Conduct monthly financial performance reviews to proactively identify budget variances, monitor key operating trends, and implement corrective actions, including timely rent collection efforts, to ensure properties operate within  budget.",
+      "ownerText": "Sharlene Woodruff",
+      "collaboratorText": "Propeety Management",
+      "startText": "4/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Finance and Property Management to meet monthly to review financials of properties that are not meeting NOI. Purpose is to identify any budget variances and establish proactive action plans that are tracking variances from budgeted NOI\n• Identify any properties that are at risk of missing the budgeted NOI to be rolled up in the above-referenced action plans to ensure positive performance to budget for the remainder of the year",
+        "Q2": "• Finance and Property Management to continue to meet monthly and discuss financial performance. Identify any properties deviating from budgeted NOI.\n• Reduce number of properties to miss budgeted NOI by 25% from the Q1 baseline",
+        "Q3": "• Continue monthly variance reviews and monitor effectiveness of corrective actions.\n• Achieve budgeted or better year-to-date NOI performance for at least 75% of properties and develop targeted recovery plans for remaining assets that are off budget.",
+        "Q4": "• Complete year-end financial performance review for all properties.\n• Achieve 100% of properties meeting budgeted NOI or document and communicate unavoidable variances with mitigation strategies in place for the following fiscal year.\n• Summarize best practices to support 2028 budgeting"
+      },
+      "annualGoalText": "100%",
+      "sourceRows": [
+        "fin-source-10"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-10"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-11",
+      "objectiveId": "2027-fin-objective-04",
+      "navigationCaption": "PM business profitability",
+      "text": "Implement program to increase Property Management line of business profitability by analyzing revenue and expense drivers, optimizing management fee structures and staffing models, and executing targeted property-level strategies to increase recurring revenue and improve Property Management profitability.",
+      "ownerText": "Sam Jordan",
+      "collaboratorText": "Property Management",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Conduct a portfolio-wide profitability analysis measuring management fee revenue, ancillary revenue, payroll expenses, and operating overhead by property and portfolio.\n• Establish profitability benchmarks and identify key drivers impacting Property Management performance.\n• Prioritize target properties for profitability improvements, including management fee structure reviews, revenue enhancement opportunities, staffing optimization, and overhead reduction initiatives.",
+        "Q2": "• Partner with Property Management leadership to develop property-specific profitability improvement plans for identified assets.\n• Establish measurable targets for revenue growth, management fee optimization, staffing efficiency, and expense management.\n• Begin implementation of approved strategies and operational improvements.",
+        "Q3": "• Track progress against established profitability targets and analyze performance trends.\n• Evaluate the effectiveness of revenue enhancement and staffing optimization initiatives.\n• Refine property-specific action plans based on performance results and emerging opportunities.",
+        "Q4": "• Measure annual profitability improvements against baseline performance.\n• Develop ongoing monitoring and reporting processes to support continued growth in Property Management profitability and recurring revenue."
+      },
+      "annualGoalText": " Increase Property Management profitability by 3%  or _____ ",
+      "sourceRows": [
+        "fin-source-11"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-11"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-12",
+      "objectiveId": "2027-fin-objective-05",
+      "navigationCaption": "Property close by the 15th",
+      "text": "Evaluate and refine process and/or system to enable all properties to close by the 15th of each month.",
+      "ownerText": "Sharlene Woodruff",
+      "collaboratorText": "Property Management",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Communicate expectations around close deadline\n• Monitor historic performance of staff reaching that goal and providing additional support to newer staff members who may be falling short of the goal. \n• Track whether goal is being reached",
+        "Q2": "• Continue to track progress of goal by monitoring which staff members/properties are consistently reaching the 15th of the month close goal\n• Continue to provide support to staff not meeting the goal by revaluating work load or providing additional training",
+        "Q3": "• Continue to monitor progress, make adjustments as necessary",
+        "Q4": "• Evaluate progress against established goals, document successes, identify areas for improvement, and implement adjustments as needed.\n• Gather feedback from staff to identify process improvements and opportunities to enhance efficiency for future closing cycles"
+      },
+      "annualGoalText": "100%",
+      "sourceRows": [
+        "fin-source-12"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-12"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-fin-tactic-13",
+      "objectiveId": "2027-fin-objective-05",
+      "navigationCaption": "Department financials by the 10th",
+      "text": "Establish and maintain standardized reporting timelines, accountability measures, and financial review procedures to ensure accurate departmental financial statements are completed, reviewed, and distributed by the 10th of each month.",
+      "ownerText": "Corporate Accounting Manager",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Refine month-end close and reporting process, ensure that all team members are trained and expectations are clearly communicated.\n• Establish a reporting calendar with interim deadlines to ensure financials are prepared and distributed by the 15th of the month\n• Develop baseline metrics for reporting timeliness and accuracy",
+        "Q2": "• Execute month-end process\n• Monitor adherence to timelines and identify and challenges\n• Refine workflows as necessary to improve efficiency\n• Measure if financials are being distributed by the 10th of the month",
+        "Q3": "• Continue to review reporting performance and continue to identify any challenges or delays. \n• Gather feedback from all parties including recipients to determine the usefulness of the data and seek feedback for improvements\n• Continue to track if distributions are meeting target",
+        "Q4": "• Evaluate progress against the goal. \n• Document any process improvements and timelines as necessary\n• Establish goals for the following year"
+      },
+      "annualGoalText": "100%",
+      "sourceRows": [
+        "fin-source-13"
+      ],
+      "kpiLinkIds": [
+        "2027-fin-kpi-link-13"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    }
+  ],
+  "kpiLinks": [
+    {
+      "id": "2027-fin-kpi-link-01",
+      "tacticId": "2027-fin-tactic-01",
+      "sourceRow": "fin-source-01",
+      "sourceLabel": "Increase Excess Cash to Parent",
+      "annualGoalText": "$228,295 ",
+      "existingMetricIds": [
+        "finance-5"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-02",
+      "tacticId": "2027-fin-tactic-02",
+      "sourceRow": "fin-source-02",
+      "sourceLabel": "Payment of deferred developer fee",
+      "annualGoalText": "$110,000 ",
+      "existingMetricIds": [
+        "finance-6"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-03",
+      "tacticId": "2027-fin-tactic-03",
+      "sourceRow": "fin-source-03",
+      "sourceLabel": "Reduction of troubled properties & Accounts Receivable",
+      "annualGoalText": "Reduce AR to HDC by 10% ($228,000)",
+      "existingMetricIds": [
+        "finance-3",
+        "pm-troubled-properties"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-04",
+      "tacticId": "2027-fin-tactic-04",
+      "sourceRow": "fin-source-04",
+      "sourceLabel": "Days Cash",
+      "annualGoalText": "110 Days",
+      "existingMetricIds": [
+        "finance-1"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-05",
+      "tacticId": "2027-fin-tactic-05",
+      "sourceRow": "fin-source-05",
+      "sourceLabel": "Current Ratio",
+      "annualGoalText": "Achieve Current Ratio of 1.5",
+      "existingMetricIds": [
+        "finance-4"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-06",
+      "tacticId": "2027-fin-tactic-06",
+      "sourceRow": "fin-source-06",
+      "sourceLabel": "Reduce avg maintenance exp",
+      "annualGoalText": "Reduce controllable costs by 5% of average PUPY or $5,412 (to be determined after finalizing the 2027 budget)",
+      "existingMetricIds": [
+        "finance-maintenance-expense-reduction"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-07",
+      "tacticId": "2027-fin-tactic-07",
+      "sourceRow": "fin-source-07",
+      "sourceLabel": "reduce total operating expense",
+      "annualGoalText": "Reduce total operating expenses by 5% of average PUPY or $8,693 (to be determined after finalizing the 2027 budget)",
+      "existingMetricIds": [
+        "finance-operating-expense-reduction"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-08",
+      "tacticId": "2027-fin-tactic-08",
+      "sourceRow": "fin-source-08",
+      "sourceLabel": "% of all invoices (vendors & HDC) paid in 30 days",
+      "annualGoalText": "90% of all invoices paid in 30 days",
+      "existingMetricIds": [
+        "finance-8"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-09",
+      "tacticId": "2027-fin-tactic-09",
+      "sourceRow": "fin-source-09",
+      "sourceLabel": "Increase Excess Cash to Parent",
+      "annualGoalText": "Implement Asset Management Software ",
+      "existingMetricIds": [
+        "finance-5"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-10",
+      "tacticId": "2027-fin-tactic-10",
+      "sourceRow": "fin-source-10",
+      "sourceLabel": "Properties meeting budgeted NOI",
+      "annualGoalText": "100%",
+      "existingMetricIds": [
+        "finance-10"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-11",
+      "tacticId": "2027-fin-tactic-11",
+      "sourceRow": "fin-source-11",
+      "sourceLabel": "Net Profit from PM Fee",
+      "annualGoalText": " Increase Property Management profitability by 3%  or _____ ",
+      "existingMetricIds": [
+        "finance-pm-profit-growth"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-12",
+      "tacticId": "2027-fin-tactic-12",
+      "sourceRow": "fin-source-12",
+      "sourceLabel": "% of properties close by 15th of the month",
+      "annualGoalText": "100%",
+      "existingMetricIds": [
+        "finance-13"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-fin-kpi-link-13",
+      "tacticId": "2027-fin-tactic-13",
+      "sourceRow": "fin-source-13",
+      "sourceLabel": "Monthly Department Financials by 10th of month",
+      "annualGoalText": "100%",
+      "existingMetricIds": [
+        "finance-financials-on-time"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    }
+  ],
+  "sourceRows": [
+    {
+      "id": "fin-source-01",
+      "rowNumber": 1,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-01",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Determine list of properties who have historically generated cash to parent as well as properties that have been on the cusp of generating cash to parent and implement a proactive portfolio strategy to analyze past, current and future performance in order to drive cash to parent which will be reflected in 2028.",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "Property Management\nResident Services",
+        "KPI": "Increase Excess Cash to Parent",
+        "Annual Goal": "$228,295 ",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Define the properties that have historically generated cash to parent and develop property-specific action plans to continue to bolster or improve cash flow. \n*Identify a secondary list of properties that are not historical drivers of excess cash but are on the cusp of driving cash to produce a secondary plan for cash flow\n",
+        "Q2 Milestone": "*Implement plans\n* Track early performance indicators against goals\n* Adjust as needed",
+        "Q3 Milestone": "*Evaluate performance against action plans and monitor forecasted cash to parent results\n*Refine strategies based on results \n* Add/remove properties from watchlist based on improvements or emerging risks\n",
+        "Q4 Milestone": "* Assess performance against goal. Measure total performance against the 10% goal.\n* Document successful strategies, continue to refine other strategies\n* Develop recommendation/goals for next year \n* Prepare plan for 2029 cash to parent strategy"
+      }
+    },
+    {
+      "id": "fin-source-02",
+      "rowNumber": 2,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-02",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Identify properties with outstanding deferred developer fee balances and leverage KPIs to develop and implement property-level action plans that improve operating performance and support developer fee repayment which will be reflected in 2028.",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "Property Management",
+        "KPI": "Payment of deferred developer fee",
+        "Annual Goal": "$110,000 ",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Identify properties with outstanding deferred developer fee\n* Develop action plan to address lagging performance or to bolster current performance. \n* Hold training session and discussion with critical stakeholders including community managers, regional managers, and accounting to educate the connection between financial performance and the collection of deferred developer fee. \n\n\n ",
+        "Q2 Milestone": "*Implement plan \n*Track early performance indicators",
+        "Q3 Milestone": "*Continue to track performance indicators and adjust as needed\n*Refine strategy based on results",
+        "Q4 Milestone": "* Assess performance against goal. Measure total performance against the $110,000 goal\n* Document successful strategies, continue to refine other strategies\n* Develop recommendation/goals for next year "
+      }
+    },
+    {
+      "id": "fin-source-03",
+      "rowNumber": 3,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-03",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Identify properties who are currently and have historically been contributors to aged receivables to HDC and formulate a plan to improve operations in order to reduce ongoing balances and prevent past due payments in the future. This work will include analyzing property performance, identify arenas for improvement and work with the relevant stakeholders to execute performance plans. ",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "Property Management",
+        "KPI": "Reduction of troubled properties & Accounts Receivable",
+        "Annual Goal": "Reduce AR to HDC by 10% ($228,000)",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Identify list of properties that have been driving AR to HDC. \n• By analyzing KPIs identify a strategy for each property to drive revenue and/or decrease expenses in order to either help pay past due HDC balances or prevent the accumulation of AR. \n• We recognize that some of these assets, especially NEPA, have their own set of challenges which may not be fully resolved with this strategy but  the strategy seeks to incrementally improve performance ",
+        "Q2 Milestone": "*Implement plan \n*Track early performance indicators including the rate in which AR is changing. ",
+        "Q3 Milestone": "*Continue to track performance indicators and adjust as needed\n*Refine strategy based on results",
+        "Q4 Milestone": "*Assess performance and determine if metrics have improved to remove at least 3 properties from the watch list"
+      }
+    },
+    {
+      "id": "fin-source-04",
+      "rowNumber": 4,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-04",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Increase — Days Cash on Hand to 150 days",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Develop and implement strategies to improve cash flow, accelerate collections, and preserve liquidity in order to increase cash distributions to HDC and facilitate repayment of deferred developer fees. Key tactics include improving rent collection timeliness, reducing vacancies through proactive occupancy management, controlling operating expenses (as further outlined in the expense reduction goals), and accelerating the collection of accounts receivable owed to HDC.",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "Property Management",
+        "KPI": "Days Cash",
+        "Annual Goal": "110 Days",
+        "Start": "",
+        "End": "",
+        "Status": "",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Assess current cash flow position by reviewing current days cash on hand, total outstanding AR, HDC receivables, and vacancy trends.\n• Identify properties as candidates for liquidity improvement.\n• Develop property-specific action plans focused on collections, driving revenue, and expense management. These action plans will likely overlap with other initiatives within this workplan.\n",
+        "Q2 Milestone": "•Begin execution of initiatives through partnership with other stakeholders including property management to address rent collections and vacancy. \n• Review overall operating expenses through regular financial reviews to determine performance against target.",
+        "Q3 Milestone": "• Continue to evaluate progress in accordance with the work plan.\n• Refine strategies and/or work to find additional opportunities to increase cash ",
+        "Q4 Milestone": "• Measure overall progress of plans. Document successful initiatives and recommendations for next year's work plan."
+      }
+    },
+    {
+      "id": "fin-source-05",
+      "rowNumber": 5,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-05",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Increase — Days Cash on Hand to 150 days",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Develop strategy to achieve and maintain a ratio of 1.5 through analyzing current cash management and developing a plan to improve cash management, work on consistent payment of aged receivables, address any occupancy troubles, manage expense control though other goals in this work plan, and understand and manage liabilities",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "",
+        "KPI": "Current Ratio",
+        "Annual Goal": "Achieve Current Ratio of 1.5",
+        "Start": "",
+        "End": "",
+        "Status": "",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Understand overall baseline ratio and historical ratio trends.\n• Identify properties that are both driving the current ratio positively and negatively.\n• Develop a plan to improve performance through both types of assets",
+        "Q2 Milestone": "•By using strategies outlined in this work plan, begin execution of initiatives to improve financial performance of identified assets.\n• Review status and progress against goal.",
+        "Q3 Milestone": "• Continue to evaluate progress in accordance with the work plan.\n• Refine strategies and/or work to find additional opportunities to improve assets and reduce liabilities",
+        "Q4 Milestone": "• Measure overall progress of plans in comparison to the goal.\n• Adjust as necessary\n• Document successful initiatives and recommendations for next year's work plan."
+      }
+    },
+    {
+      "id": "fin-source-06",
+      "rowNumber": 6,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-06",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Build consistency and uniformity through service contracts, vendor performance, and R&M spending to  identify cost-saving opportunities, implement enterprise contracts, vendor optimization, and strategic utilization of in-house versus third-party service providers.",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "",
+        "KPI": "Reduce avg maintenance exp",
+        "Annual Goal": "Reduce controllable costs by 5% of average PUPY or $5,412 (to be determined after finalizing the 2027 budget)",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Analyze existing service agreements  and repair expenditures.\n* Identify and evaluate at least five contracts for potential cost savings\n*Develop recommendations and prioritize opportunities based on projected financial impact and operational improvement.",
+        "Q2 Milestone": "*Partner with Operations to obtain bids  for at least 2 services.\n* Evaluate vendor proposals, service levels, and expected savings.\n*Develop implementation plans and obtain stakeholder alignment on vendor selection recommendations",
+        "Q3 Milestone": "*Finalize vendor selection and execute updated contracts \n* Implement pricing, service, and process improvements designed to reduce R&M costs \n* Begin tracking realized savings against projected targets.",
+        "Q4 Milestone": "* Partner with Operations to obtain bids for at least three additional contracts.\n*Measure performance and savings achieved \n*Document successful contract management strategies for future application \n*Identify additional opportunities to sustain or exceed the 5% R&M expense reduction target."
+      }
+    },
+    {
+      "id": "fin-source-07",
+      "rowNumber": 7,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-07",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Improve tracking of portfolio-wide analyses of utility expenses, real estate tax assessments, and other non-controllable expenses  to identify cost-saving opportunities and implement targeted action plans that reduce utility costs, strategically appeal tax expenses, and address other non-controllable expenses.",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "Property Management",
+        "KPI": "reduce total operating expense",
+        "Annual Goal": "Reduce total operating expenses by 5% of average PUPY or $8,693 (to be determined after finalizing the 2027 budget)",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Conduct portfolio-wide analysis of utility expenses and consumption trends to identify properties with excessive usage or costs.\n*Review tax assessments and identify properties that may qualify for appeal or reassessment.\n*Prioritize opportunities based on potential savings and develop property-specific action plans.",
+        "Q2 Milestone": "*Implement utility cost-reduction strategies, including  energy-efficiency measures, and other conservation measures\n*Implement tax reassessment efforts for identified properties.\n*Establish tracking mechanisms to monitor projected and realized savings.",
+        "Q3 Milestone": "*Continue implementation of utility reduction and tax appeal strategies.\n*Monitor property performance against established savings targets.\n*Adjust action plans as needed",
+        "Q4 Milestone": "*Measure portfolio performance against the goal\n*Document successful utility management and tax reduction strategies.\n*Identify opportunities to replicate best practices across additional properties."
+      }
+    },
+    {
+      "id": "fin-source-08",
+      "rowNumber": 8,
+      "objectiveId": "2027-fin-objective-01",
+      "tacticId": "2027-fin-tactic-08",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen Asset Management Strategies",
+        "Objective Description": "Strengthen asset management strategies to consistently improve financial performance, improve resident satisfaction, and achieve significant cost savings and efficiencies across the portfolio.",
+        "Tactics": "Through collaboration with Finance and Property Management, establish protocols for the timely receipt, approval, and processing of invoices to support payment within 30 days of receipt whenever operationally feasible. For assets experiencing cash flow constraints, implement proactive communication and escalation procedures to ensure vendors are informed of payment status and expected timelines. This approach will strengthen vendor relationships, improve interdepartmental coordination, and protect the organization's reputation.",
+        "Owner": "Corporate Accounting Manager",
+        "Collaborator": "Property Management",
+        "KPI": "% of all invoices (vendors & HDC) paid in 30 days",
+        "Annual Goal": "90% of all invoices paid in 30 days",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Finance and Property Management to align on protocols for the timely processing of invoices. This includes establishing and following processes for approving POs, regular communications with vendors and completion of monthly reviews to ensure invoices are received timely and processed within the 30 day time frame. Protocol should also address next steps for any invoice that exceeds 31 days.\n• For assets that are experiencing cash flow issues, communication should be proactive between finance and Property Management in order to create transparency amongst departments as well as support efforts to maintain good relationships with vendors.\n \n",
+        "Q2 Milestone": "• Monitor the performance of the invoice processing to determine if invoices are being received timely, if invoices are being approved and paid within 30 days. \n• Monitor communication between vendors and property management for timeliness of payments in an effort to preserve HDC's reputation",
+        "Q3 Milestone": "• Continue to monitor progress, are invoices being received timely, are they being paid timely, is communication amongst finance, PM, and vendors proactive? Monitor vendor satisfaction\n• Make adjustments as necessary",
+        "Q4 Milestone": "•Continue to monitor progress and identify if goal has been met. \n• Document both successes and areas for improvement and make adjustments as necessary\n• Set goal for following year "
+      }
+    },
+    {
+      "id": "fin-source-09",
+      "rowNumber": 9,
+      "objectiveId": "2027-fin-objective-02",
+      "tacticId": "2027-fin-tactic-09",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "5 — New technologies adopted that lead to measurable time and cost savings",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Deploy technology solutions (including AI) that enhance both efficiency and accessibility.",
+        "Objective Description": "Deploy technology solutions that enhance both efficiency and accessibility.",
+        "Tactics": "Identify and implement an asset management software platform that enhances visibility into KPIs, supports monitoring of leading indicators, and serves as a centralized repository for critical property information. The platform will improve forecasting capabilities, facilitate cross-departmental collaboration, and provide the data infrastructure necessary for the efficient development and maintenance of  deal books.",
+        "Owner": "Erin Schroettinger",
+        "Collaborator": "Operations",
+        "KPI": "Increase Excess Cash to Parent",
+        "Annual Goal": "Implement Asset Management Software ",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "*Define business requirements to inform software selection\n* Evaluate software solutions and assess them with organizational needs\n* Select software and obtain stakeholder buy-in\n* Develop implementation road-map",
+        "Q2 Milestone": "*Initiate software implementation\n* Establish dashboards and reports to support performance monitoring\n*Define key leading indicators and benchmarking to be included in the software\n*Conduct initial testing of software",
+        "Q3 Milestone": "*Finalize deployment and ensure software is operational\n*Lead user training to encourage adoption across organization\n* Launch benchmarking and scenario modeling tools to support strategy and decision-making\n",
+        "Q4 Milestone": "*Utilize software to monitor leading indicators, benchmarking, performance, and trends\n* Leverage software to support decision making\n• Leverage software in the completion of deal books\n*Assess adoption rate and overall business impact."
+      }
+    },
+    {
+      "id": "fin-source-10",
+      "rowNumber": 10,
+      "objectiveId": "2027-fin-objective-03",
+      "tacticId": "2027-fin-tactic-10",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Increase — Days Cash on Hand to 150 days",
+        "Strategy": "SUSTAIN Integrated Operations",
+        "Objective": "Strengthen collaborative model of operations and inter-departmental synergy across departments",
+        "Objective Description": "Continue to foster a collaborative model of operations and strengthen inter-departmental synergy across real estate development, property management, and resident services.",
+        "Tactics": "Conduct monthly financial performance reviews to proactively identify budget variances, monitor key operating trends, and implement corrective actions, including timely rent collection efforts, to ensure properties operate within  budget.",
+        "Owner": "Sharlene Woodruff",
+        "Collaborator": "Propeety Management",
+        "KPI": "Properties meeting budgeted NOI",
+        "Annual Goal": "100%",
+        "Start": "4/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Finance and Property Management to meet monthly to review financials of properties that are not meeting NOI. Purpose is to identify any budget variances and establish proactive action plans that are tracking variances from budgeted NOI\n• Identify any properties that are at risk of missing the budgeted NOI to be rolled up in the above-referenced action plans to ensure positive performance to budget for the remainder of the year",
+        "Q2 Milestone": "• Finance and Property Management to continue to meet monthly and discuss financial performance. Identify any properties deviating from budgeted NOI.\n• Reduce number of properties to miss budgeted NOI by 25% from the Q1 baseline",
+        "Q3 Milestone": "• Continue monthly variance reviews and monitor effectiveness of corrective actions.\n• Achieve budgeted or better year-to-date NOI performance for at least 75% of properties and develop targeted recovery plans for remaining assets that are off budget.",
+        "Q4 Milestone": "• Complete year-end financial performance review for all properties.\n• Achieve 100% of properties meeting budgeted NOI or document and communicate unavoidable variances with mitigation strategies in place for the following fiscal year.\n• Summarize best practices to support 2028 budgeting"
+      }
+    },
+    {
+      "id": "fin-source-11",
+      "rowNumber": 11,
+      "objectiveId": "2027-fin-objective-04",
+      "tacticId": "2027-fin-tactic-11",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Sustainable Growth",
+        "Strategic Goals": "Balanced diversification of revenue streams - 33/33/33",
+        "Strategy": "SHIFT Business Model Elements",
+        "Objective": "Assess the profitability and mission-related return on investment of key business lines",
+        "Objective Description": "Assess the profitability and mission-related return on investment of key business lines (real estate development, property management, resident services) and implement measures to increase net revenue generation and impact.",
+        "Tactics": "Implement program to increase Property Management line of business profitability by analyzing revenue and expense drivers, optimizing management fee structures and staffing models, and executing targeted property-level strategies to increase recurring revenue and improve Property Management profitability.",
+        "Owner": "Sam Jordan",
+        "Collaborator": "Property Management",
+        "KPI": "Net Profit from PM Fee",
+        "Annual Goal": " Increase Property Management profitability by 3%  or _____ ",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Conduct a portfolio-wide profitability analysis measuring management fee revenue, ancillary revenue, payroll expenses, and operating overhead by property and portfolio.\n• Establish profitability benchmarks and identify key drivers impacting Property Management performance.\n• Prioritize target properties for profitability improvements, including management fee structure reviews, revenue enhancement opportunities, staffing optimization, and overhead reduction initiatives.",
+        "Q2 Milestone": "• Partner with Property Management leadership to develop property-specific profitability improvement plans for identified assets.\n• Establish measurable targets for revenue growth, management fee optimization, staffing efficiency, and expense management.\n• Begin implementation of approved strategies and operational improvements.",
+        "Q3 Milestone": "• Track progress against established profitability targets and analyze performance trends.\n• Evaluate the effectiveness of revenue enhancement and staffing optimization initiatives.\n• Refine property-specific action plans based on performance results and emerging opportunities.",
+        "Q4 Milestone": "• Measure annual profitability improvements against baseline performance.\n• Develop ongoing monitoring and reporting processes to support continued growth in Property Management profitability and recurring revenue."
+      }
+    },
+    {
+      "id": "fin-source-12",
+      "rowNumber": 12,
+      "objectiveId": "2027-fin-objective-05",
+      "tacticId": "2027-fin-tactic-12",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Strengthen Operational Efficiency",
+        "Objective Description": "Implement strategic efficiency integrations leveraging technology to streamline operations across all departments (property management, asset management, resident services, finance, human resources, community relations, real estate development).",
+        "Tactics": "Evaluate and refine process and/or system to enable all properties to close by the 15th of each month.",
+        "Owner": "Sharlene Woodruff",
+        "Collaborator": "Property Management",
+        "KPI": "% of properties close by 15th of the month",
+        "Annual Goal": "100%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Communicate expectations around close deadline\n• Monitor historic performance of staff reaching that goal and providing additional support to newer staff members who may be falling short of the goal. \n• Track whether goal is being reached",
+        "Q2 Milestone": "• Continue to track progress of goal by monitoring which staff members/properties are consistently reaching the 15th of the month close goal\n• Continue to provide support to staff not meeting the goal by revaluating work load or providing additional training",
+        "Q3 Milestone": "• Continue to monitor progress, make adjustments as necessary",
+        "Q4 Milestone": "• Evaluate progress against established goals, document successes, identify areas for improvement, and implement adjustments as needed.\n• Gather feedback from staff to identify process improvements and opportunities to enhance efficiency for future closing cycles"
+      }
+    },
+    {
+      "id": "fin-source-13",
+      "rowNumber": 13,
+      "objectiveId": "2027-fin-objective-05",
+      "tacticId": "2027-fin-tactic-13",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "90% — Employee satisfaction rate",
+        "Strategy": "SUSTAIN Supportive and Collaborative Culture",
+        "Objective": "Strengthen Operational Efficiency",
+        "Objective Description": "Implement strategic efficiency integrations leveraging technology to streamline operations across all departments (property management, asset management, resident services, finance, human resources, community relations, real estate development).",
+        "Tactics": "Establish and maintain standardized reporting timelines, accountability measures, and financial review procedures to ensure accurate departmental financial statements are completed, reviewed, and distributed by the 10th of each month.",
+        "Owner": "Corporate Accounting Manager",
+        "Collaborator": "",
+        "KPI": "Monthly Department Financials by 10th of month",
+        "Annual Goal": "100%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Refine month-end close and reporting process, ensure that all team members are trained and expectations are clearly communicated.\n• Establish a reporting calendar with interim deadlines to ensure financials are prepared and distributed by the 15th of the month\n• Develop baseline metrics for reporting timeliness and accuracy",
+        "Q2 Milestone": "• Execute month-end process\n• Monitor adherence to timelines and identify and challenges\n• Refine workflows as necessary to improve efficiency\n• Measure if financials are being distributed by the 10th of the month",
+        "Q3 Milestone": "• Continue to review reporting performance and continue to identify any challenges or delays. \n• Gather feedback from all parties including recipients to determine the usefulness of the data and seek feedback for improvements\n• Continue to track if distributions are meeting target",
+        "Q4 Milestone": "• Evaluate progress against the goal. \n• Document any process improvements and timelines as necessary\n• Establish goals for the following year"
+      }
+    }
+  ],
+  "weeklyTracking": {
+    "path": [
+      "defined objective / initiative",
+      "supplied tactic",
+      "optional project plan and relevant supplied quarterly milestone",
+      "weekly priority",
+      "assigned action items"
+    ],
+    "tacticReference": "tactic.id",
+    "objectiveReference": "tactic.objectiveId",
+    "kpiReferences": "kpiLinks[].existingMetricIds",
+    "weeklyFields": [
+      "week",
+      "reporting person",
+      "weekly priority",
+      "desired result",
+      "due date",
+      "status",
+      "support needed",
+      "affected KPIs when supplied"
+    ],
+    "actionFields": [
+      "action item",
+      "responsible position",
+      "due date",
+      "status",
+      "progress or decision note"
+    ],
+    "quarterlyMilestones": "Reference original milestone text. Do not rewrite into invented commitments.",
+    "noKpiTactics": "Retain milestone and weekly tracking without creating a substitute KPI."
+  }
+}

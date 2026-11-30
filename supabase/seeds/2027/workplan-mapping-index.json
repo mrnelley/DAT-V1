@@ -1,0 +1,54 @@
+{
+  "year": 2027,
+  "status": "mapped locally; not imported or deployed",
+  "departments": [
+    {
+      "department": "Resident Services",
+      "file": "rs-workplan-mapping.json",
+      "sourceRows": 8,
+      "objectives": 6,
+      "tactics": 7,
+      "kpiRows": 8
+    },
+    {
+      "department": "Real Estate Development",
+      "file": "red-workplan-mapping.json",
+      "sourceRows": 10,
+      "objectives": 6,
+      "tactics": 10,
+      "kpiRows": 9
+    },
+    {
+      "department": "Human Resources",
+      "file": "hr-workplan-mapping.json",
+      "sourceRows": 6,
+      "objectives": 3,
+      "tactics": 6,
+      "kpiRows": 5
+    },
+    {
+      "department": "Community Relations",
+      "file": "cr-workplan-mapping.json",
+      "sourceRows": 8,
+      "objectives": 6,
+      "tactics": 8,
+      "kpiRows": 8
+    },
+    {
+      "department": "Finance",
+      "file": "fin-workplan-mapping.json",
+      "sourceRows": 13,
+      "objectives": 5,
+      "tactics": 13,
+      "kpiRows": 13
+    },
+    {
+      "department": "Property Management",
+      "file": "pm-workplan-mapping.json",
+      "sourceRows": 13,
+      "objectives": 8,
+      "tactics": 13,
+      "kpiRows": 13
+    }
+  ]
+}

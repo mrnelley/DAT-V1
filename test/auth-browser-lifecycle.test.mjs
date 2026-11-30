@@ -22,6 +22,7 @@ function browser(url,stored={}){
   }
   if(path==='/auth/v1/user')return response(user);
   if(path==='/rest/v1/rpc/compass_access_context')return response({positionTitle:'Manager, Enterprise Initiatives',admin:true,metrics:true,weekly:true});
+  if(path==='/rest/v1/rpc/compass_scorecard_range')return response({metrics:[],objectives:[],contributions:[],observations:[],workContributions:[]});
   if(path==='/rest/v1/rpc/compass_scorecard_data')return response({metrics:[],objectives:[],contributions:[],week:'2026-09-14'});
   if(path==='/rest/v1/rpc/compass_scorecard_targets')return response([]);
   if(path==='/rest/v1/rpc/compass_metric_context')return response({positionTitle:'Manager, Enterprise Initiatives',departments:['Finance'],writableDepartments:['Finance'],metricDefinitions:[{id:'finance-5',name:'Excess cash to parent',department:'Finance'}],contributionCategories:[]});

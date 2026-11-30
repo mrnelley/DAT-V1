@@ -1,0 +1,735 @@
+{
+  "formatVersion": 1,
+  "status": "mapped locally; not imported or deployed",
+  "year": 2027,
+  "department": "Resident Services",
+  "source": {
+    "kind": "pasted_tsv",
+    "attachmentId": "d0dd0cb5-7f23-4910-b79b-31890fbe7a02",
+    "filename": "Pasted text.txt",
+    "sha256": "c6b0b271484ca35ba3304bf4de9f696812315195d23218be579a75029e92e528",
+    "preservation": "All parsed source cells retained unchanged, including whitespace, blanks and source spellings."
+  },
+  "rules": [
+    "Objective is the initiative. Preserve the supplied title.",
+    "Tactics, quarterly milestones, owner, collaborators, dates, statuses, notes and annual goals remain supplied plan content.",
+    "Shared KPI links do not create duplicate results or additive targets.",
+    "Blank fields remain blank; source placeholder tactics remain placeholders.",
+    "Weekly priorities and action items are entered by users/admin, not generated as preexisting commitments.",
+    "Mapping IDs are local identifiers, not database IDs."
+  ],
+  "fieldMap": {
+    "Strategic Pillar": "objective.sourceAlignments[].pillar",
+    "Strategic Goals": "objective.sourceAlignments[].strategicGoal",
+    "Strategy": "objective.sourceAlignments[].strategy",
+    "Objective": "objective.title (initiative; supplied wording)",
+    "Objective Description": "objective.sourceDescriptions[]",
+    "Tactics": "tactic.text",
+    "Owner": "tactic.ownerText; source row retains its own supplied owner",
+    "Collaborator": "tactic.collaboratorText; source row retains its own supplied collaborators",
+    "KPI": "kpiLink.sourceLabel + existingMetricIds",
+    "Annual Goal": "kpiLink.annualGoalText (or tactic.annualGoalText when no KPI)",
+    "Start": "tactic.startText",
+    "End": "tactic.endText",
+    "Status": "tactic.statusText",
+    "Explanation for at risk (yellow red)": "tactic.riskExplanation",
+    "Date of last update": "tactic.lastUpdatedText",
+    "Q1 Milestone": "tactic.milestones.Q1",
+    "Q2 Milestone": "tactic.milestones.Q2",
+    "Q3 Milestone": "tactic.milestones.Q3",
+    "Q4 Milestone": "tactic.milestones.Q4"
+  },
+  "objectives": [
+    {
+      "id": "2027-rs-objective-01",
+      "title": "Improve the Resident Experience",
+      "sourceDescriptions": [
+        "Continue to prioritize a resident-centered approach as a key organizational differentiator and foundational value."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Care & Connection",
+          "strategicGoal": ">85% — Resident Satisfaction Rate",
+          "strategy": "SUSTAIN Resident-Centered Culture & Services"
+        }
+      ],
+      "sourceRows": [
+        "rs-source-01"
+      ],
+      "tacticIds": [
+        "2027-rs-tactic-01"
+      ]
+    },
+    {
+      "id": "2027-rs-objective-02",
+      "title": "Improve collaboration and align shared goals between property management and resident services teams to ensure seamless support.",
+      "sourceDescriptions": [
+        "Improve collaboration and align shared goals between property management and resident services teams to ensure seamless support."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Care & Connection",
+          "strategicGoal": ">60% — Resident Experience Score",
+          "strategy": "GROW Resident Communication & Engagement"
+        }
+      ],
+      "sourceRows": [
+        "rs-source-02"
+      ],
+      "tacticIds": [
+        "2027-rs-tactic-02"
+      ]
+    },
+    {
+      "id": "2027-rs-objective-03",
+      "title": "Develop an enterprise-level communication and engagement strategy for residents",
+      "sourceDescriptions": [
+        "Develop a comprehensive, enterprise-level communication and engagement strategy for residents, ensuring accessible channels and opportunities for direct engagement with Executive Leadership."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Care & Connection",
+          "strategicGoal": ">25% — Wage Growth for working families (2026–2030)",
+          "strategy": "GROW Resident Communication & Engagement"
+        }
+      ],
+      "sourceRows": [
+        "rs-source-03",
+        "rs-source-04"
+      ],
+      "tacticIds": [
+        "2027-rs-tactic-03",
+        "2027-rs-tactic-04"
+      ]
+    },
+    {
+      "id": "2027-rs-objective-04",
+      "title": "Embrace a technology solution for transparent tracking, efficient resolution, and proactive communication regarding resident concerns and maintenance requests.",
+      "sourceDescriptions": [
+        "Embrace a technology solution for transparent tracking, efficient resolution, and proactive communication regarding resident concerns and maintenance requests."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": "5 — New technologies adopted that lead to measurable time and cost savings",
+          "strategy": "SHIFT to Future-Ready Operations"
+        }
+      ],
+      "sourceRows": [
+        "rs-source-05",
+        "rs-source-06"
+      ],
+      "tacticIds": [
+        "2027-rs-tactic-05"
+      ]
+    },
+    {
+      "id": "2027-rs-objective-05",
+      "title": "Expand cross-training and leadership development programs",
+      "sourceDescriptions": [
+        "Redesign comprehensive cross-training programs to increase operational flexibility, enhance employee agility, and deepen understanding of HDC's integrated functions."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Agility & Capability",
+          "strategicGoal": ">50% — Employee engagement rate (TBD blended: leadership development, survey participation, employee-group involvement)",
+          "strategy": "GROW Leadership"
+        }
+      ],
+      "sourceRows": [
+        "rs-source-07"
+      ],
+      "tacticIds": [
+        "2027-rs-tactic-06"
+      ]
+    },
+    {
+      "id": "2027-rs-objective-06",
+      "title": "Increase connection between the Resident Advisory Council and the Board of Directors",
+      "sourceDescriptions": [
+        "Increase connection between the Resident Advisory Council and the Board of Directors to strengthen governance-resident connections and inform strategic oversight."
+      ],
+      "sourceAlignments": [
+        {
+          "pillar": "Care & Connection",
+          "strategicGoal": ">60% — Resident Experience Score",
+          "strategy": "GROW Resident Communication & Engagement"
+        }
+      ],
+      "sourceRows": [
+        "rs-source-08"
+      ],
+      "tacticIds": [
+        "2027-rs-tactic-07"
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "id": "2027-rs-tactic-01",
+      "objectiveId": "2027-rs-objective-01",
+      "navigationCaption": "Resident Services model and engagement",
+      "text": "Strengthen consistent, proactive, and resident-centered Resident Services model that uses assessment, resource connection, communication, and resident feedback to improve the resident experience, promote housing stability, and ensure services evolve with the needs of HDC residents.",
+      "ownerText": "Kelly Cook",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Create resident journey map from move-in to move-out. Finalize intake resouce assessment, reassessment material. Create a branded RSC bulletin board to include programming and calendar of events. Develop programming to address overarching needs of residents. Develop RS plan for move in communication with residents.",
+        "Q2": "RSC to meet with new move ins and utilize the initial assessment.  Utilize the initial assessment information to inform future programming for the community.",
+        "Q3": "By implementing the initial assessment. RS Develop programming to address the needs of the community.  RSC to continue to meet with new residents to establish proactive relationships.",
+        "Q4": "A data-informed Resident Services  plan that uses resident feedback, service data and outcomes to strengthen the resident experience in the following year. Increase number of residents who are connecting with RSCs."
+      },
+      "annualGoalText": "70% Engagement rate-Senior Properties; 40% General Occupancy Engagement rate",
+      "sourceRows": [
+        "rs-source-01"
+      ],
+      "kpiLinkIds": [
+        "2027-rs-kpi-link-01"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-rs-tactic-02",
+      "objectiveId": "2027-rs-objective-02",
+      "navigationCaption": "PM/RS collaboration",
+      "text": "Property Management and Resident Services to establish clear goals and ownership that increases engagement, improves resolution of resident concerns, and supports positive housing outcomes.",
+      "ownerText": "Kelly Cook",
+      "collaboratorText": "Property Management",
+      "startText": "2/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Establish shared PM/RS expectations, roles, communication protocols, and escalation pathways. Review and update RS/PM agenda. Establish baseline data for resident concerns and engagement at the property level. Update SOP for referrals to include all lease violations. PM to add RSC to communications with residents, including recertifications.",
+        "Q2": "Implement consistent PM/RS case coordination and referral practices. Reformat the CM/RS meetings to include clear delineation of responsibilities and follow up as well as upcoming recerts ",
+        "Q3": "Use resident data and trends for complaints to develop joint interventions. Coordinate resident engagement activities, communication, and housing stability strategies. Identify recurring concerns and opportunities for proactive solutions.",
+        "Q4": "Evaluate collaboration effectiveness, resident concern resolution, engagement and positive move-out trends. Identify successful practices and gaps; establish next-year PM/RS priorities."
+      },
+      "annualGoalText": "90%",
+      "sourceRows": [
+        "rs-source-02"
+      ],
+      "kpiLinkIds": [
+        "2027-rs-kpi-link-02"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-rs-tactic-03",
+      "objectiveId": "2027-rs-objective-03",
+      "navigationCaption": "Financial mobility and homeownership pathways",
+      "text": "Develop a resident communication and engagement strategy that connects residents to opportunities and resources to advance financial mobility and pathways to homeownership. (Establish baseline wage growth data through Yardi for 2027) Explore feasibility of creating a Resident Homeownership Connect Program  Intersection for Community Relations. ",
+      "ownerText": "Kelly Cook",
+      "collaboratorText": "Community Relations\nProperty Management",
+      "startText": "4/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "A financial/homeownership education plan will be planned.  However, concerned about the stated goal of 25% + wage growth due to factors such as national wage growth numbers, and not having baseline wage information for many, if not most residents.",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Strategy to increase homeownership developed with Resident Experience Comittee. Begin connecting with partners with homebuyer education classes.",
+        "Q2": "Increase resident enrollment in homebuyer education and financial readiness activities.",
+        "Q3": "Increase the number of residents completing homebuyer education and progressing toward mortgage readiness.",
+        "Q4": "Increase the number of residents moving from education into active homeownership pathways and document homeownership outcomes."
+      },
+      "annualGoalText": "10",
+      "sourceRows": [
+        "rs-source-03"
+      ],
+      "kpiLinkIds": [
+        "2027-rs-kpi-link-03"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-rs-tactic-04",
+      "objectiveId": "2027-rs-objective-03",
+      "navigationCaption": "Larkspur financial roadmaps",
+      "text": "Develop a Larkspur Path to Homeownership Financial Roadmap for each participant. It should show their estimated purchase costs, current savings, savings target, outstanding readiness milestones, potential assistance, and next appointment. With planned steps for each",
+      "ownerText": "Kelly Cook",
+      "collaboratorText": "Property Management\nFinance\n",
+      "startText": "",
+      "endText": "",
+      "statusText": "",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "",
+        "Q2": "",
+        "Q3": "",
+        "Q4": ""
+      },
+      "annualGoalText": "16",
+      "sourceRows": [
+        "rs-source-04"
+      ],
+      "kpiLinkIds": [
+        "2027-rs-kpi-link-04"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-rs-tactic-05",
+      "objectiveId": "2027-rs-objective-04",
+      "navigationCaption": "Provider network and coordinated service delivery",
+      "text": "Move Resident Services from reactive resource provision to a data-informed, coordinated, and proactive service model that gives every RSC access to the same high-quality provider network while leveraging resident needs and service utilization to strengthen partnerships, donations, and corporate sponsorship.",
+      "ownerText": "Kelly Cook",
+      "collaboratorText": "",
+      "startText": "1/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Establish the foundation for consistent tracking and provider engagement across Resident Services. Develop a Master Provider & Community Partner List accessible to all RSCs • Establish standard provider information fields, including services, geographic coverage, eligibility, contact information, referral process, and partnership history • Identify high-use/high-value providers and corporate/community partners • Establish baseline data for response time, resolution, referrals, and provider utilization",
+        "Q2": "Launch the Master Provider List and establish protocols for adding/updating providers • Identify gaps in available resources by property, geography, and resident need • Begin formalizing relationships with high-use providers at the enterprise level• Develop an initial Partner Engagement/Support Pipeline for donations, in-kind contributions, volunteer support, and corporate sponsorship with CR",
+        "Q3": "Use technology and provider data to identify trends, improve response, and strengthen strategic partnerships.  Analyze resident concerns and resource requests for recurring trends and unmet needs • Monitor response and resolution times and identify opportunities for improvement • Track provider referrals, utilization, successful connections, and resident outcomes • Prioritize high-performing/high-use providers for deeper collaboration • Develop sponsorship and donation opportunities aligned with demonstrated resident needs • Share resource trends with Property Management, Impact & Advancement, and other relevant departments to support coordinated interventions",
+        "Q4": "Demonstrate measurable improvements in resident service delivery and establish a sustainable partnership strategy.  Complete an annual review and update of the Master Provider List • Identify top providers/partners based on utilization, responsiveness, resident outcomes, and organizational value • Establish or renew strategic partnerships with priority providers • Document donations, in-kind contributions, sponsorships, and other partner-supported resources • Use annual data to establish technology, resource-network, and partnership priorities for the following year"
+      },
+      "annualGoalText": "75%",
+      "sourceRows": [
+        "rs-source-05",
+        "rs-source-06"
+      ],
+      "kpiLinkIds": [
+        "2027-rs-kpi-link-05",
+        "2027-rs-kpi-link-06"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-rs-tactic-06",
+      "objectiveId": "2027-rs-objective-05",
+      "navigationCaption": "Annual training and supervision",
+      "text": "Establish a Resident Services annual training program that builds employee capability, promotes consistent service delivery, and equips staff with the technical, interpersonal, and role-specific skills necessary to support efficient, adaptable, and future-ready operations. Hire a second Resident Services Manager to provide consisten support and training to RSC, reduce strain on current supervision structure.",
+      "ownerText": "Kelly Cook",
+      "collaboratorText": "",
+      "startText": "4/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "Establish the Resident Services training framework and identify core competencies required for RSC.  Develop an annual learning calendar • Identify technical, interpersonal, compliance, leadership, and role-specific training needs • Establish baseline participation and training completion measures Review and Update 1:1 supervision forms to include core competencies review.",
+        "Q2": " Incorporate Trauma-Informed Care, mediation, and de-escalation into coaching and supervision via updated 1:1 form \n• Conduct refresher/advanced learning based on identified needs \n•  Evaluate how training is being applied in day-to-day operations \n• Identify skill gaps requiring targeted intervention",
+        "Q3": "Evaluate training participation feedback through short survey after training \n•  Review and update the annual learning curriculum based on emerging needs • ",
+        "Q4": "Establish the following year's learning priorities \n• Develop a sustainable approach to onboarding, ongoing professional development, refresher training, and advanced skill development"
+      },
+      "annualGoalText": "90%",
+      "sourceRows": [
+        "rs-source-07"
+      ],
+      "kpiLinkIds": [
+        "2027-rs-kpi-link-07"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    },
+    {
+      "id": "2027-rs-tactic-07",
+      "objectiveId": "2027-rs-objective-06",
+      "navigationCaption": "Resident leadership and advocacy",
+      "text": "Build a structured resident leadership and advocacy model that develops resident ambassadors, strengthens resident advisory structures, and creates meaningful opportunities for residents and HDC stakeholders to influence organizational priorities, community conditions, and policies that affect affordable housing and resident well-being. (work with Community Relations on Advocacy)",
+      "ownerText": "Kelly Cook",
+      "collaboratorText": "Community Relations",
+      "startText": "6/1/2027",
+      "endText": "12/1/2027",
+      "statusText": "Not Started",
+      "riskExplanation": "",
+      "lastUpdatedText": "",
+      "milestones": {
+        "Q1": "• Develop a Resident Ambassador role description and recruitment framework.\n• Identify potential resident leaders at each community.\n• Establish a baseline for RAC attendance and current Resident Ambassador representation. RAC to review first initiative by RS and provide feedback and recommendations,",
+        "Q2": "• Recruit and onboard Resident Ambassadors in priority communities.\n• Conduct targeted outreach to increase RAC participation and reduce barriers to attendance.\n• Achieve 40% of communities with identified Resident Ambassadors.2 nd initiative reviewed and recommendations provided and incorporated to RS",
+        "Q3": "• Expand Resident Ambassador recruitment to additional communities.\n• Provide orientation/training for Resident Ambassadors on their role, communication, and resident engagement. 3rd initiative to be reviewed by RAC and feedback provided and incorporated by RS",
+        "Q4": "• Achieve 60% of communities with identified Resident Ambassadors.\n• Develop a 2028 resident leadership engagement plan based on lessons learned and participation data. •4th initiative to be reviewed by RAC and have feedback and recommendations incorporated "
+      },
+      "annualGoalText": "10.00",
+      "sourceRows": [
+        "rs-source-08"
+      ],
+      "kpiLinkIds": [
+        "2027-rs-kpi-link-08"
+      ],
+      "projectContext": null,
+      "sourcePlaceholder": false
+    }
+  ],
+  "kpiLinks": [
+    {
+      "id": "2027-rs-kpi-link-01",
+      "tacticId": "2027-rs-tactic-01",
+      "sourceRow": "rs-source-01",
+      "sourceLabel": "Services Engagement Rate",
+      "annualGoalText": "70% Engagement rate-Senior Properties; 40% General Occupancy Engagement rate",
+      "existingMetricIds": [
+        "rs-engagement-senior",
+        "rs-engagement-family"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null,
+      "sourceComponents": [
+        {
+          "label": "Senior Properties",
+          "targetText": "70%",
+          "existingMetricId": "rs-engagement-senior"
+        },
+        {
+          "label": "General Occupancy",
+          "targetText": "40%",
+          "existingMetricId": "rs-engagement-family"
+        }
+      ]
+    },
+    {
+      "id": "2027-rs-kpi-link-02",
+      "tacticId": "2027-rs-tactic-02",
+      "sourceRow": "rs-source-02",
+      "sourceLabel": "Resident Experience Score",
+      "annualGoalText": "90%",
+      "existingMetricIds": [
+        "resident-services-2"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-rs-kpi-link-03",
+      "tacticId": "2027-rs-tactic-03",
+      "sourceRow": "rs-source-03",
+      "sourceLabel": "Positive move-outs who became homeowners (increase over past 3 years)",
+      "annualGoalText": "10",
+      "existingMetricIds": [
+        "resident-services-13"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-rs-kpi-link-04",
+      "tacticId": "2027-rs-tactic-04",
+      "sourceRow": "rs-source-04",
+      "sourceLabel": "Larkspur Homeownership",
+      "annualGoalText": "16",
+      "existingMetricIds": [
+        "rs-larkspur-homeowners"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-rs-kpi-link-05",
+      "tacticId": "2027-rs-tactic-05",
+      "sourceRow": "rs-source-05",
+      "sourceLabel": "Service Delivery Connection Rate",
+      "annualGoalText": "75%",
+      "existingMetricIds": [
+        "resident-services-7"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-rs-kpi-link-06",
+      "tacticId": "2027-rs-tactic-05",
+      "sourceRow": "rs-source-06",
+      "sourceLabel": "Benefits leveraged in $ for residents",
+      "annualGoalText": "$700,000 ",
+      "existingMetricIds": [
+        "resident-services-8"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-rs-kpi-link-07",
+      "tacticId": "2027-rs-tactic-06",
+      "sourceRow": "rs-source-07",
+      "sourceLabel": "Employee Satisfaction",
+      "annualGoalText": "90%",
+      "existingMetricIds": [
+        "hr-employee-satisfaction"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    },
+    {
+      "id": "2027-rs-kpi-link-08",
+      "tacticId": "2027-rs-tactic-07",
+      "sourceRow": "rs-source-08",
+      "sourceLabel": "# Residents/HDC Stakeholders Engaged in Advocacy",
+      "annualGoalText": "10.00",
+      "existingMetricIds": [
+        "resident-advocacy-participants"
+      ],
+      "binding": "existing KPI identity; preserve the supplied workplan target text",
+      "projectContext": null
+    }
+  ],
+  "sourceRows": [
+    {
+      "id": "rs-source-01",
+      "rowNumber": 1,
+      "objectiveId": "2027-rs-objective-01",
+      "tacticId": "2027-rs-tactic-01",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Care & Connection",
+        "Strategic Goals": ">85% — Resident Satisfaction Rate",
+        "Strategy": "SUSTAIN Resident-Centered Culture & Services",
+        "Objective": "Improve the Resident Experience",
+        "Objective Description": "Continue to prioritize a resident-centered approach as a key organizational differentiator and foundational value.",
+        "Tactics": "Strengthen consistent, proactive, and resident-centered Resident Services model that uses assessment, resource connection, communication, and resident feedback to improve the resident experience, promote housing stability, and ensure services evolve with the needs of HDC residents.",
+        "Owner": "Kelly Cook",
+        "Collaborator": "",
+        "KPI": "Services Engagement Rate",
+        "Annual Goal": "70% Engagement rate-Senior Properties; 40% General Occupancy Engagement rate",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Create resident journey map from move-in to move-out. Finalize intake resouce assessment, reassessment material. Create a branded RSC bulletin board to include programming and calendar of events. Develop programming to address overarching needs of residents. Develop RS plan for move in communication with residents.",
+        "Q2 Milestone": "RSC to meet with new move ins and utilize the initial assessment.  Utilize the initial assessment information to inform future programming for the community.",
+        "Q3 Milestone": "By implementing the initial assessment. RS Develop programming to address the needs of the community.  RSC to continue to meet with new residents to establish proactive relationships.",
+        "Q4 Milestone": "A data-informed Resident Services  plan that uses resident feedback, service data and outcomes to strengthen the resident experience in the following year. Increase number of residents who are connecting with RSCs."
+      }
+    },
+    {
+      "id": "rs-source-02",
+      "rowNumber": 2,
+      "objectiveId": "2027-rs-objective-02",
+      "tacticId": "2027-rs-tactic-02",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Care & Connection",
+        "Strategic Goals": ">60% — Resident Experience Score",
+        "Strategy": "GROW Resident Communication & Engagement",
+        "Objective": "Improve collaboration and align shared goals between property management and resident services teams to ensure seamless support.",
+        "Objective Description": "Improve collaboration and align shared goals between property management and resident services teams to ensure seamless support.",
+        "Tactics": "Property Management and Resident Services to establish clear goals and ownership that increases engagement, improves resolution of resident concerns, and supports positive housing outcomes.",
+        "Owner": "Kelly Cook",
+        "Collaborator": "Property Management",
+        "KPI": "Resident Experience Score",
+        "Annual Goal": "90%",
+        "Start": "2/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Establish shared PM/RS expectations, roles, communication protocols, and escalation pathways. Review and update RS/PM agenda. Establish baseline data for resident concerns and engagement at the property level. Update SOP for referrals to include all lease violations. PM to add RSC to communications with residents, including recertifications.",
+        "Q2 Milestone": "Implement consistent PM/RS case coordination and referral practices. Reformat the CM/RS meetings to include clear delineation of responsibilities and follow up as well as upcoming recerts ",
+        "Q3 Milestone": "Use resident data and trends for complaints to develop joint interventions. Coordinate resident engagement activities, communication, and housing stability strategies. Identify recurring concerns and opportunities for proactive solutions.",
+        "Q4 Milestone": "Evaluate collaboration effectiveness, resident concern resolution, engagement and positive move-out trends. Identify successful practices and gaps; establish next-year PM/RS priorities."
+      }
+    },
+    {
+      "id": "rs-source-03",
+      "rowNumber": 3,
+      "objectiveId": "2027-rs-objective-03",
+      "tacticId": "2027-rs-tactic-03",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Care & Connection",
+        "Strategic Goals": ">25% — Wage Growth for working families (2026–2030)",
+        "Strategy": "GROW Resident Communication & Engagement",
+        "Objective": "Develop an enterprise-level communication and engagement strategy for residents",
+        "Objective Description": "Develop a comprehensive, enterprise-level communication and engagement strategy for residents, ensuring accessible channels and opportunities for direct engagement with Executive Leadership.",
+        "Tactics": "Develop a resident communication and engagement strategy that connects residents to opportunities and resources to advance financial mobility and pathways to homeownership. (Establish baseline wage growth data through Yardi for 2027) Explore feasibility of creating a Resident Homeownership Connect Program  Intersection for Community Relations. ",
+        "Owner": "Kelly Cook",
+        "Collaborator": "Community Relations\nProperty Management",
+        "KPI": "Positive move-outs who became homeowners (increase over past 3 years)",
+        "Annual Goal": "10",
+        "Start": "4/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "A financial/homeownership education plan will be planned.  However, concerned about the stated goal of 25% + wage growth due to factors such as national wage growth numbers, and not having baseline wage information for many, if not most residents.",
+        "Date of last update": "",
+        "Q1 Milestone": "Strategy to increase homeownership developed with Resident Experience Comittee. Begin connecting with partners with homebuyer education classes.",
+        "Q2 Milestone": "Increase resident enrollment in homebuyer education and financial readiness activities.",
+        "Q3 Milestone": "Increase the number of residents completing homebuyer education and progressing toward mortgage readiness.",
+        "Q4 Milestone": "Increase the number of residents moving from education into active homeownership pathways and document homeownership outcomes."
+      }
+    },
+    {
+      "id": "rs-source-04",
+      "rowNumber": 4,
+      "objectiveId": "2027-rs-objective-03",
+      "tacticId": "2027-rs-tactic-04",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Care & Connection",
+        "Strategic Goals": ">25% — Wage Growth for working families (2026–2030)",
+        "Strategy": "GROW Resident Communication & Engagement",
+        "Objective": "Develop an enterprise-level communication and engagement strategy for residents",
+        "Objective Description": "Develop a comprehensive, enterprise-level communication and engagement strategy for residents, ensuring accessible channels and opportunities for direct engagement with Executive Leadership.",
+        "Tactics": "Develop a Larkspur Path to Homeownership Financial Roadmap for each participant. It should show their estimated purchase costs, current savings, savings target, outstanding readiness milestones, potential assistance, and next appointment. With planned steps for each",
+        "Owner": "Kelly Cook",
+        "Collaborator": "Property Management\nFinance\n",
+        "KPI": "Larkspur Homeownership",
+        "Annual Goal": "16",
+        "Start": "",
+        "End": "",
+        "Status": "",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "",
+        "Q2 Milestone": "",
+        "Q3 Milestone": "",
+        "Q4 Milestone": ""
+      }
+    },
+    {
+      "id": "rs-source-05",
+      "rowNumber": 5,
+      "objectiveId": "2027-rs-objective-04",
+      "tacticId": "2027-rs-tactic-05",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": "5 — New technologies adopted that lead to measurable time and cost savings",
+        "Strategy": "SHIFT to Future-Ready Operations",
+        "Objective": "Embrace a technology solution for transparent tracking, efficient resolution, and proactive communication regarding resident concerns and maintenance requests.",
+        "Objective Description": "Embrace a technology solution for transparent tracking, efficient resolution, and proactive communication regarding resident concerns and maintenance requests.",
+        "Tactics": "Move Resident Services from reactive resource provision to a data-informed, coordinated, and proactive service model that gives every RSC access to the same high-quality provider network while leveraging resident needs and service utilization to strengthen partnerships, donations, and corporate sponsorship.",
+        "Owner": "Kelly Cook",
+        "Collaborator": "",
+        "KPI": "Service Delivery Connection Rate",
+        "Annual Goal": "75%",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Establish the foundation for consistent tracking and provider engagement across Resident Services. Develop a Master Provider & Community Partner List accessible to all RSCs • Establish standard provider information fields, including services, geographic coverage, eligibility, contact information, referral process, and partnership history • Identify high-use/high-value providers and corporate/community partners • Establish baseline data for response time, resolution, referrals, and provider utilization",
+        "Q2 Milestone": "Launch the Master Provider List and establish protocols for adding/updating providers • Identify gaps in available resources by property, geography, and resident need • Begin formalizing relationships with high-use providers at the enterprise level• Develop an initial Partner Engagement/Support Pipeline for donations, in-kind contributions, volunteer support, and corporate sponsorship with CR",
+        "Q3 Milestone": "Use technology and provider data to identify trends, improve response, and strengthen strategic partnerships.  Analyze resident concerns and resource requests for recurring trends and unmet needs • Monitor response and resolution times and identify opportunities for improvement • Track provider referrals, utilization, successful connections, and resident outcomes • Prioritize high-performing/high-use providers for deeper collaboration • Develop sponsorship and donation opportunities aligned with demonstrated resident needs • Share resource trends with Property Management, Impact & Advancement, and other relevant departments to support coordinated interventions",
+        "Q4 Milestone": "Demonstrate measurable improvements in resident service delivery and establish a sustainable partnership strategy.  Complete an annual review and update of the Master Provider List • Identify top providers/partners based on utilization, responsiveness, resident outcomes, and organizational value • Establish or renew strategic partnerships with priority providers • Document donations, in-kind contributions, sponsorships, and other partner-supported resources • Use annual data to establish technology, resource-network, and partnership priorities for the following year"
+      }
+    },
+    {
+      "id": "rs-source-06",
+      "rowNumber": 6,
+      "objectiveId": "2027-rs-objective-04",
+      "tacticId": "2027-rs-tactic-05",
+      "sameAsSourceRow": "rs-source-05",
+      "source": {
+        "Strategic Pillar": "",
+        "Strategic Goals": "",
+        "Strategy": "",
+        "Objective": "",
+        "Objective Description": "",
+        "Tactics": "same as above",
+        "Owner": "Kelly Cook",
+        "Collaborator": "",
+        "KPI": "Benefits leveraged in $ for residents",
+        "Annual Goal": "$700,000 ",
+        "Start": "1/1/2027",
+        "End": "12/1/2027",
+        "Status": "",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "same as above",
+        "Q2 Milestone": "same as above",
+        "Q3 Milestone": "same as above",
+        "Q4 Milestone": "same as above"
+      }
+    },
+    {
+      "id": "rs-source-07",
+      "rowNumber": 7,
+      "objectiveId": "2027-rs-objective-05",
+      "tacticId": "2027-rs-tactic-06",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Agility & Capability",
+        "Strategic Goals": ">50% — Employee engagement rate (TBD blended: leadership development, survey participation, employee-group involvement)",
+        "Strategy": "GROW Leadership",
+        "Objective": "Expand cross-training and leadership development programs",
+        "Objective Description": "Redesign comprehensive cross-training programs to increase operational flexibility, enhance employee agility, and deepen understanding of HDC's integrated functions.",
+        "Tactics": "Establish a Resident Services annual training program that builds employee capability, promotes consistent service delivery, and equips staff with the technical, interpersonal, and role-specific skills necessary to support efficient, adaptable, and future-ready operations. Hire a second Resident Services Manager to provide consisten support and training to RSC, reduce strain on current supervision structure.",
+        "Owner": "Kelly Cook",
+        "Collaborator": "",
+        "KPI": "Employee Satisfaction",
+        "Annual Goal": "90%",
+        "Start": "4/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "Establish the Resident Services training framework and identify core competencies required for RSC.  Develop an annual learning calendar • Identify technical, interpersonal, compliance, leadership, and role-specific training needs • Establish baseline participation and training completion measures Review and Update 1:1 supervision forms to include core competencies review.",
+        "Q2 Milestone": " Incorporate Trauma-Informed Care, mediation, and de-escalation into coaching and supervision via updated 1:1 form \n• Conduct refresher/advanced learning based on identified needs \n•  Evaluate how training is being applied in day-to-day operations \n• Identify skill gaps requiring targeted intervention",
+        "Q3 Milestone": "Evaluate training participation feedback through short survey after training \n•  Review and update the annual learning curriculum based on emerging needs • ",
+        "Q4 Milestone": "Establish the following year's learning priorities \n• Develop a sustainable approach to onboarding, ongoing professional development, refresher training, and advanced skill development"
+      }
+    },
+    {
+      "id": "rs-source-08",
+      "rowNumber": 8,
+      "objectiveId": "2027-rs-objective-06",
+      "tacticId": "2027-rs-tactic-07",
+      "sameAsSourceRow": null,
+      "source": {
+        "Strategic Pillar": "Care & Connection",
+        "Strategic Goals": ">60% — Resident Experience Score",
+        "Strategy": "GROW Resident Communication & Engagement",
+        "Objective": "Increase connection between the Resident Advisory Council and the Board of Directors",
+        "Objective Description": "Increase connection between the Resident Advisory Council and the Board of Directors to strengthen governance-resident connections and inform strategic oversight.",
+        "Tactics": "Build a structured resident leadership and advocacy model that develops resident ambassadors, strengthens resident advisory structures, and creates meaningful opportunities for residents and HDC stakeholders to influence organizational priorities, community conditions, and policies that affect affordable housing and resident well-being. (work with Community Relations on Advocacy)",
+        "Owner": "Kelly Cook",
+        "Collaborator": "Community Relations",
+        "KPI": "# Residents/HDC Stakeholders Engaged in Advocacy",
+        "Annual Goal": "10.00",
+        "Start": "6/1/2027",
+        "End": "12/1/2027",
+        "Status": "Not Started",
+        "Explanation for at risk (yellow red)": "",
+        "Date of last update": "",
+        "Q1 Milestone": "• Develop a Resident Ambassador role description and recruitment framework.\n• Identify potential resident leaders at each community.\n• Establish a baseline for RAC attendance and current Resident Ambassador representation. RAC to review first initiative by RS and provide feedback and recommendations,",
+        "Q2 Milestone": "• Recruit and onboard Resident Ambassadors in priority communities.\n• Conduct targeted outreach to increase RAC participation and reduce barriers to attendance.\n• Achieve 40% of communities with identified Resident Ambassadors.2 nd initiative reviewed and recommendations provided and incorporated to RS",
+        "Q3 Milestone": "• Expand Resident Ambassador recruitment to additional communities.\n• Provide orientation/training for Resident Ambassadors on their role, communication, and resident engagement. 3rd initiative to be reviewed by RAC and feedback provided and incorporated by RS",
+        "Q4 Milestone": "• Achieve 60% of communities with identified Resident Ambassadors.\n• Develop a 2028 resident leadership engagement plan based on lessons learned and participation data. •4th initiative to be reviewed by RAC and have feedback and recommendations incorporated "
+      }
+    }
+  ],
+  "weeklyTracking": {
+    "path": [
+      "defined objective / initiative",
+      "supplied tactic",
+      "optional project plan and relevant supplied quarterly milestone",
+      "weekly priority",
+      "assigned action items"
+    ],
+    "tacticReference": "tactic.id",
+    "objectiveReference": "tactic.objectiveId",
+    "kpiReferences": "kpiLinks[].existingMetricIds",
+    "weeklyFields": [
+      "week",
+      "reporting person",
+      "weekly priority",
+      "desired result",
+      "due date",
+      "status",
+      "support needed",
+      "affected KPIs when supplied"
+    ],
+    "actionFields": [
+      "action item",
+      "responsible position",
+      "due date",
+      "status",
+      "progress or decision note"
+    ],
+    "quarterlyMilestones": "Reference original milestone text. Do not rewrite into invented commitments.",
+    "noKpiTactics": "Retain milestone and weekly tracking without creating a substitute KPI."
+  }
+}
