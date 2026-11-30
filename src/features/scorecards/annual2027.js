@@ -23,9 +23,11 @@ export const annual2027Objectives = {
   security: ['Strengthen cybersecurity', '4.3.3', 'strategic-metric-8'],
 };
 
+import { canonicalKpiId } from './kpiIdentity.js';
 const roster = [];
 const target = (value, operator = 'gte') => value == null ? null : { value, operator };
 function add(department, scope, id, name, domain, objective, unit, value, options = {}) {
+  id = canonicalKpiId(id);
   const existing = roster.find(metric => metric.id === id);
   if (existing) {
     existing.ownerDepartments.push(department);
@@ -83,7 +85,7 @@ departmental(PM, 'property-management-15', 'Average re-rental time', 'Portfolio 
 departmental(PM, 'property-management-16', 'Google Review rating', 'Brand Visibility', 'brand', 'score', 4.5);
 departmental(PM, 'finance-11', 'Economic occupancy rate', 'Portfolio Performance', 'liquidity', 'percent', 98, { sourceNote: 'Enter the reported economic occupancy percentage from your source.' });
 
-enterprise(HR, 'hr-employee-satisfaction', 'Employee satisfaction', 'Talent Management', 'people', 'percent', 90, { replacesMetricId: 'human-resources-1' });
+enterprise(HR, 'human-resources-1', 'Employee satisfaction', 'Talent Management', 'people', 'percent', 90);
 enterprise(HR, 'hr-retention-12-month', 'Employee retention', 'Talent Management', 'people', 'percent', 75, { definition: 'Reported employee retention percentage across the organization.' });
 enterprise(HR, 'hr-leadership-development-rate', 'Leadership development plans', 'Talent Management', 'leadership', 'percent', 50, { operator: 'gt' });
 enterprise(HR, 'human-resources-4', 'Open positions', 'Talent Management', 'people', 'count', 5, { operator: 'lt' });
@@ -115,7 +117,7 @@ enterprise(RS, 'resident-services-13', 'Positive move-outs to homeownership', 'R
 enterprise(RS, 'rs-engagement-senior', 'Household engagement — senior properties', 'Resident Impact', 'services', 'percent', 70, { definition: 'Reported household participation percentage at senior properties.' });
 enterprise(RS, 'rs-engagement-family', 'Household engagement — family properties', 'Resident Impact', 'services', 'percent', 40, { definition: 'Reported household participation percentage at family properties.' });
 enterprise(RS, 'resident-services-7', 'Service delivery connection rate', 'Resident Impact', 'services', 'percent', 75, { sourceNote: 'Enter the reported service delivery connection percentage.' });
-enterprise(RS, 'hr-employee-satisfaction');
+enterprise(RS, 'human-resources-1');
 departmental(RS, 'resident-services-4', 'Resident Services utilization rate', 'Resident Impact', 'services', 'percent', 60);
 departmental(RS, 'resident-services-5', 'Evictions prevented', 'Resident Impact', 'resident', 'count', 50);
 departmental(RS, 'resident-services-9', 'Resident survey response rate', 'Resident Impact', 'satisfaction', 'percent', 30);

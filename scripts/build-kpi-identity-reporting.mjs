@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import { kpiAliases, canonicalKpiId } from '../src/features/scorecards/kpiIdentity.js';
+import { approvedAnnualDomains } from '../src/features/scorecards/annual2026.js';
+const alignments={'Resident Impact':['2.1.1','strategic-metric-18'],'Financial Health':['5.1.2','strategic-metric-10'],'Talent Management':['4.1.1','strategic-metric-5'],'Pipeline':['1.1.3','strategic-metric-2'],'Portfolio Performance':['5.1.2','strategic-metric-10'],'Brand Visibility':['5.2.1','strategic-metric-12'],'Revenue':['5.3.2','strategic-metric-9'],'Advocacy':['3.2.2','strategic-metric-15'],'Operational Efficiency':['4.3.1','strategic-metric-8']};
+const roster=approvedAnnualDomains.flatMap(d=>d.metrics.map(m=>({...m,id:canonicalKpiId(m.id),department:m.department || 'Operations',domain:d.name,objective:alignments[d.name]?.[0],measure:alignments[d.name]?.[1]})));
+for(const m of [{id:'resident-services-9',name:'Resident survey response rate',unit:'percent',department:'Resident Services',domain:'Resident Impact'},{id:'operations-2',name:'Technologies adopted',unit:'count',department:'Operations',domain:'Operational Efficiency'}])roster.push({...m,objective:alignments[m.domain][0],measure:alignments[m.domain][1]});
+let sql=fs.readFileSync('supabase/templates/kpi-identity-reporting.sql','utf8').replace(/^\uFEFF/,'');
+sql=sql.replace('__ALIASES__',Object.entries(kpiAliases).map(([a,c])=>`('${a}','${c}')`).join(',\n')).replace('__ROSTER__',JSON.stringify(roster)).replace('__FUNCTIONS__',()=>fs.readFileSync('supabase/templates/kpi-year-editing.sql','utf8'));
+fs.writeFileSync('supabase/releases/20261130_kpi_identity_reporting.sql',sql);
+console.log(`Prepared ${Object.keys(kpiAliases).length} aliases and ${roster.length} current-year reporting definitions.`);

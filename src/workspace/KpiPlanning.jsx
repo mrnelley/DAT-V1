@@ -4,7 +4,7 @@ import { Action, Choices, Field, Help, Notice, Panel, ResourceState } from './ui
 import KpiMethodPlanner from './KpiMethodPlanner.jsx';
 
 export default function KpiPlanning() {
-  const { store, canNavigate } = useWorkspace(), [year, setYear] = useState(Math.max(2027,Number(monthNow().slice(0, 4)))), [tab, setTab] = useState('kpis');
+  const { store, canNavigate } = useWorkspace(), [year, setYear] = useState(Number(monthNow().slice(0, 4))), [tab, setTab] = useState('kpis');
   const resource = useResource(() => store.kpiCatalog(year), [store, year]);
   return <><h3>KPI planning</h3><p>Connect annual objectives to the 2030 plan. Define ownership, calculations and how each KPI appears.</p>
     <Field name="planningYear" label="Planning year" type="number" value={year} inputProps={{ min: 2026, max: 2100 }} onChange={e => { const y = Number(e.target.value); if (y >= 2026 && y <= 2100 && canNavigate()) setYear(y); }} />

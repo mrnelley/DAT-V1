@@ -169,12 +169,17 @@ test('a region can be saved without inventing regional or director positions',as
 test('admin can unlock a published KPI immediately, edit its unit, and publish it locked again',async()=>{
  const data=catalog();const cfg={name:'Employee satisfaction',definition:'Employee survey percentage',sourceNote:'Survey results',unit:'count',scope:'department',relatedDepartment:'Finance',ownerDepartments:['Finance'],annualObjectiveId:'annual',year:2026,startsOn:'2026-08-01',effectiveFrom:'2026-08-01',formula:'reported',aggregation:'latest',reportingMode:'snapshot',visualization:'line',inputLabels:{value:'Reported percentage'},target:null};
  const prior={id:'published',metric_id:'satisfaction',state:'published',version:1,revision:1,effective_from:'2026-08-01',configuration:cfg};
- data.metrics=[{id:'satisfaction',name:cfg.name,methods:[prior]}];let unlocked, saved;
- const h=await mount('KpiPlanning',{kpiCatalog:async()=>structuredClone(data),kpiEvidence:async()=>({totalEntries:1,observations:[]}),unlockKpi:async p=>{unlocked=p;data.metrics[0].methods.push({id:'draft',metric_id:'satisfaction',state:'draft',version:2,revision:1,effective_from:'2026-12-01',configuration:{...cfg,effectiveFrom:'2026-12-01'},change_reason:p.reason});},saveKpiDraft:async p=>{saved=p;const d=data.metrics[0].methods[1];d.configuration=p.configuration;d.revision++;return structuredClone(d);},publishKpi:async()=>{data.metrics[0].methods[1].state='published';}});
+ data.metrics=[{id:'satisfaction',name:cfg.name,methods:[prior]}];let unlocked, saved, failUnlock=true;
+ const h=await mount('KpiPlanning',{kpiCatalog:async()=>structuredClone(data),kpiEvidence:async()=>({totalEntries:1,observations:[]}),unlockKpi:async p=>{if(failUnlock)throw new Error('Unlock failed. Try again.');unlocked=p;data.metrics[0].methods.push({id:'draft',metric_id:'satisfaction',state:'draft',version:2,revision:1,effective_from:'2026-12-01',configuration:{...cfg,effectiveFrom:'2026-12-01'},change_reason:p.reason});},saveKpiDraft:async p=>{saved=p;const d=data.metrics[0].methods[1];d.configuration=p.configuration;d.revision++;return structuredClone(d);},publishKpi:async()=>{data.metrics[0].methods[1].state='published';}});
  try{
-  await until(()=>h.d.querySelector('[name="planningKpi"]'));change(h.w,h.d.querySelector('[name="planningKpi"]'),'Employee');await until(()=>h.d.querySelector('[role="option"]'));click(h.w,h.d.querySelector('[role="option"]'));
+  await until(()=>h.d.querySelector('[name="planningKpi"]'));change(h.w,h.d.querySelector('[name="planningKpi"]'),'Employee');await until(()=>h.d.querySelector('[role="option"]'));assert.match(h.d.querySelector('[role="option"]').textContent,/Locked/);click(h.w,h.d.querySelector('[role="option"]'));
   await until(()=>button(h.d,'Unlock editing'));assert.equal(h.d.querySelector('#kpi-planning-form fieldset').disabled,true);assert.equal(button(h.d,'Unlock editing').disabled,false);
-  click(h.w,button(h.d,'Unlock editing'));await until(()=>!h.d.querySelector('#kpi-planning-form fieldset').disabled);
+  assert.match(h.d.querySelector('.planning-lock-panel').textContent,/Locked · Read only/);
+  click(h.w,button(h.d,'Unlock editing'));await until(()=>h.d.body.textContent.includes('Unlock failed. Try again.'));
+  assert.equal(h.d.querySelector('#kpi-planning-form fieldset').disabled,true);assert.equal(unlocked,undefined);
+  failUnlock=false;click(h.w,button(h.d,'Unlock editing'));await until(()=>!h.d.querySelector('#kpi-planning-form fieldset').disabled);
+  assert.match(h.d.querySelector('.planning-lock-panel').textContent,/Unlocked · Editable draft/);
+  assert.match(h.d.querySelector('.planning-lock-panel').textContent,/Draft saved · Not published/);
   assert.equal(unlocked.reason,'Admin configuration update');assert.equal(unlocked.publishedVersionId,'published');assert.equal(field(h.d,'Unit').disabled,false);
   change(h.w,field(h.d,'Unit'),'percent');click(h.w,button(h.d,'Publish and lock rules'));
   await until(()=>button(h.d,'Unlock editing'));assert.equal(saved.configuration.unit,'percent');assert.equal(h.d.querySelector('#kpi-planning-form fieldset').disabled,true);assert.equal(prior.configuration.unit,'count');

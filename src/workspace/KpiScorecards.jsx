@@ -52,10 +52,10 @@ function ConnectedWork({metric,relationships,metrics,work,observations,month,lea
 }
 
 export default function KpiScorecards({ kind }) {
-  const { store, access, canNavigate = () => true } = useWorkspace(), [month, setMonth] = useState(() => kind === 'annual' && monthNow() < '2027-01' ? '2027-01' : monthNow()), [department, setDepartment] = useState(''), [region, setRegion] = useState('');
+  const { store, access, canNavigate = () => true } = useWorkspace(), [month, setMonth] = useState(monthNow), [department, setDepartment] = useState(''), [region, setRegion] = useState('');
   const [editor,setEditor] = useState(null), [detail,setDetail] = useState(null);
   const [scope,setScope] = useState('enterprise'), [search,setSearch]=useState(''), [filtersOpen,setFiltersOpen]=useState(false);
-  const [startDate,setStartDate]=useState(()=>month.slice(0,4)+'-01-01'), [endDate,setEndDate]=useState(()=>new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).toISOString().slice(0,10));
+  const [startDate,setStartDate]=useState(()=>month.slice(0,4)+'-01-01'), [endDate,setEndDate]=useState(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
   const ranged=kind==='annual';
   const dateRange=ranged?{start:startDate,end:endDate}:null;
   const resource = useResource(() => ranged && store.scorecardRange ? store.scorecardRange(startDate,endDate) : store.scorecards(month), [store, month, startDate, endDate]);
@@ -128,6 +128,7 @@ export default function KpiScorecards({ kind }) {
       return <>
         <Hero title={title} aside={<div className="hero-meta">
           <div className="report-date-range">{ranged ? <><Field label="From" type="date" value={startDate} onChange={e=>{const date=e.target.value;if(date.length===10)switchView(()=>{setStartDate(date);if(date>endDate){setEndDate(date);setMonth(date.slice(0,7));}});}}/><Field label="Through" type="date" value={endDate} onChange={e=>{const date=e.target.value;if(date.length===10)switchView(()=>{setEndDate(date);setMonth(date.slice(0,7));if(date<startDate)setStartDate(date);});}}/></> : <Field label="Reporting month" id="report-month" type="month" value={month} onChange={event=>{if(event.target.value)switchView(()=>setMonth(event.target.value));}}/>}</div>
+          {ranged && <div className="workspace-actions"><Action onClick={()=>switchView(()=>{const now=monthNow();setMonth(now);setStartDate(now.slice(0,4)+'-'+String(Math.floor((Number(now.slice(5))-1)/3)*3+1).padStart(2,'0')+'-01');setEndDate(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));})}>This quarter</Action><Action onClick={()=>switchView(()=>{const now=monthNow();setMonth(now);setStartDate(now.slice(0,4)+'-01-01');setEndDate(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));})}>This year</Action></div>}
           <nav className="health-signals" aria-label="Scorecard performance signals">{groups.map(group => (
             <IconButton key={group.id} className={'health-signal '+group.status} aria-label={group.name+': '+statusLabels[group.status]}
               title={group.name+': '+statusLabels[group.status]} onClick={() => open(group.id)}><span className="dot" /></IconButton>

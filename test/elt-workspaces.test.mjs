@@ -13,6 +13,8 @@ test('ELT creates titled workspaces, edits in place, copies shared KPIs and reca
   await until(()=>h.d.querySelector('.elt-title-button'));
   const month=h.d.querySelector('input[type="month"]');change(h.w,month,'2026-11');
   await until(()=>h.d.querySelector('.elt-workspace .scorecard-status.good'));
+  assert.equal(h.d.querySelector('.hero [aria-label="Create workspace"]'),null);
+  assert.ok(h.d.querySelector('.elt-workspaces-heading [aria-label="Create workspace"]'));
   click(h.w,h.d.querySelector('[aria-label="Create workspace"]'));
   await until(()=>h.d.querySelector('[role="dialog"] input'));
   change(h.w,h.d.querySelector('[role="dialog"] input'),'Talent focus');submit(h.w,h.d.querySelector('[role="dialog"] form'));

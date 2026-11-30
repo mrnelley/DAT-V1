@@ -149,3 +149,14 @@
 @media(max-width:800px){.kpi-update-layout{grid-template-columns:1fr}.kpi-update-list{max-height:40vh}#quick-kpi-editor{position:static}.kpi-visual-heading{flex-wrap:wrap}.signal-counts{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.kpi-update-filters{grid-template-columns:1fr}.kpi-visual{padding:12px}.kpi-update-row{padding:12px;gap:8px}}
 .react-workspace .kpi-drag-handle{display:inline-flex;justify-content:center;align-items:center;width:40px;height:44px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:24px;touch-action:none;user-select:none}.react-workspace .kpi-drag-handle:hover{background:var(--hdc-sky-tint)}.react-workspace .kpi-drag-handle:focus-visible{outline:3px solid var(--hdc-teal)}.kpi-drag-preview.pointer-preview{top:0;left:0;z-index:2000;pointer-events:none;max-width:min(300px,65vw);white-space:normal}.elt-workspace-heading>.workspace-actions{gap:0;flex-wrap:nowrap}.elt-workspace.drop-target{position:relative}.elt-workspace.drop-target:after{content:'Drop to add KPI';position:absolute;right:12px;bottom:12px;border-radius:8px;background:var(--hdc-indigo);color:white;padding:8px 12px;pointer-events:none;font-size:.85rem}
+
+/* Planning state and section-level workspace creation. */
+.react-workspace .elt-workspaces-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0 12px}
+.react-workspace .elt-workspaces-heading h3{margin:0}
+.planning-status-counts{display:flex;flex-wrap:wrap;gap:12px 24px}
+.planning-option-status{margin-left:auto;padding-left:16px;font-size:.8rem;font-weight:600;flex-shrink:0;color:var(--hdc-indigo)}
+.planning-lock-panel{border-left:4px solid var(--hdc-indigo)!important;background:var(--hdc-sand-tint)!important}
+.planning-lock-panel.is-editable{border-left-color:var(--hdc-grass)!important;background:var(--hdc-sky-tint)!important}
+.planning-lock-heading{display:flex;align-items:center;gap:12px}.planning-lock-heading h3,.planning-lock-heading p{margin:0 0 8px}
+.planning-lock-panel>.MuiFormControl-root{margin:8px 0 16px}
+@media(max-width:600px){.planning-option-status{padding-left:8px;font-size:.75rem}.planning-lock-panel>.MuiButton-root{width:100%}}

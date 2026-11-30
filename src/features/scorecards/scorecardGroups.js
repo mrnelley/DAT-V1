@@ -1,3 +1,4 @@
+import { canonicalKpiId } from './kpiIdentity.js';
 import { approvedAnnualDomains, annualMetricIds } from './annual2026.js';
 import { pillars, strategicMetrics } from '../planning/catalog.js';
 import { historicalMetric, metricForMonth } from './kpiMethods.js';
@@ -27,7 +28,7 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
       id: m.id, title: m.name, target: m.target, pillar_id: m.pillarId,
     }));
     return pillars.map(pillar => wrap(pillar.id, pillar.title, outcomes.filter(o => o.pillar_id === pillar.id).map(outcome => {
-      const sourceId = month.slice(0,4) === '2027' && outcome.id === 'strategic-metric-5' ? 'hr-employee-satisfaction' : outcomeSources[outcome.id] || outcome.id;
+      const sourceId = canonicalKpiId(outcomeSources[outcome.id] || outcome.id);
       const source = metrics.find(m => m.id === sourceId);
       const target = region ? null : outcome.target;
       const metric = { ...source, id: source?.id || outcome.id, name: outcome.title, unit: target?.unit || source?.unit, visualization: source?.visualization || 'line', target };
@@ -43,8 +44,8 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
   }
   return approvedAnnualDomains.map(domain => {
     const items = Number(month.slice(0,4)) >= 2027 ? metrics.filter(m => m.planned && m.domain === domain.name).map(read) : domain.metrics.map(definition => {
-      const metric = metrics.find(m => m.id === definition.id);
-      return read(metric || { ...definition, target: null, planned: false });
+      const metric = metrics.find(m => m.id === canonicalKpiId(definition.id));
+      return read(metric || { ...definition, id:canonicalKpiId(definition.id), target: null, planned: false });
     });
     if (domain.name === 'Enterprise Priorities') {
       const updates = data.workContributions || [];
@@ -62,7 +63,7 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
 }
 
 export function additionalAnnualMeasures(metrics, observations, month) {
-  return metrics.filter(m => m.planned && (Number(month.slice(0,4)) >= 2027 ? !approvedAnnualDomains.some(d=>d.name === m.domain) : !annualMetricIds.has(m.id)))
+  return metrics.filter(m => m.planned && (Number(month.slice(0,4)) >= 2027 ? !approvedAnnualDomains.some(d=>d.name === m.domain) : ![...annualMetricIds].some(id=>canonicalKpiId(id)===m.id)))
     .map(metric => metricReading(metric, observations, month));
 }
 

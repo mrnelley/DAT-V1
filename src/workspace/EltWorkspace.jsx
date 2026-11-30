@@ -31,12 +31,13 @@ export default function EltWorkspace({kind='leadership'}) {
     const metric = allMetrics.find(m=>m.id===selected);
     const quarterStart = month.slice(0,4)+'-'+String(Math.floor((Number(month.slice(5))-1)/3)*3+1).padStart(2,'0');
     return <>
-      <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/>{edit && <IconButton className="elt-add" aria-label="Create workspace" title="Create workspace" onClick={()=>setDialog({type:'workspace'})}>+</IconButton>}</div>}>{personal?'Your priorities, connected to results.':'Our focus, connected to results.'}</Hero>
+      <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/></div>}>{personal?'Your priorities, connected to results.':'Our focus, connected to results.'}</Hero>
       {store.commitments && <MustGetDones month={month} metrics={allMetrics} onOpenMetric={setSelected}/>}
       <section className="elt-theme"><div><p className="eyebrow">Quarterly theme · {data.quarterLabel}</p><h3>{data.theme?.title || 'What matters most right now?'}</h3></div>{edit && <Action onClick={()=>setDialog({type:'theme',title:data.theme?.title || '',revision:data.theme?.revision || 0})}>{data.theme?.title ? 'Edit theme' : 'Set theme'}</Action>}</section>
       <Notice error={op.failed}>{op.message}</Notice>
+      <header className="elt-workspaces-heading"><h3 id="elt-workspaces-title">Workspaces</h3>{edit && <IconButton className="elt-add" aria-label="Create workspace" title="Create workspace" disabled={op.busy} onClick={()=>{if(canNavigate())setDialog({type:'workspace'});}}>+</IconButton>}</header>
       {edit && <Help label="Organize workspaces">Drag a KPI by its grip to include it in another workspace. Its result history stays shared. You can also use Add to workspace.</Help>}
-      <div className="cards annual elt-workspaces">{data.workspaces.map(workspace=>{
+      <div className="cards annual elt-workspaces" aria-labelledby="elt-workspaces-title">{data.workspaces.map(workspace=>{
         const items=workspace.metricIds.map(id=>metrics.find(m=>m.id===id)).filter(Boolean).map(m=>metricReading(m,data.observations || [],month));
         const status=groupStatus(items);
         return <article key={workspace.id} data-workspace-id={workspace.id} className={'card elt-workspace'+(dropTarget===workspace.id?' drop-target':'')}>
@@ -51,7 +52,7 @@ export default function EltWorkspace({kind='leadership'}) {
         })}{!workspace.metricIds.some(id=>metrics.some(m=>m.id===id)) && <p className="elt-empty">{edit ? 'Add a KPI or drop one here.' : 'No KPIs for this period yet.'}</p>}</div>
       </article>;})}</div>
       <Drawer anchor="right" open={!!metric} onClose={()=>setSelected('')} PaperProps={{className:'scorecard-drawer react-workspace',sx:{width:{xs:'100%',sm:660},minHeight:0,maxWidth:'100%',background:'var(--hdc-canvas)',color:'var(--hdc-indigo)'}}}><div className="drawer-body"><IconButton aria-label="Close KPI details" onClick={()=>setSelected('')}>×</IconButton>{metric && <><h2>{metric.name}</h2><KpiDetails metric={metric} observations={data.observations || []} month={month} showOwnership workContributions={data.workContributions || []} relationships={data.relationships || []} allMetrics={allMetrics}/></>}</div></Drawer>
-      {!data.workspaces.length && <p className="elt-empty">No workspaces yet. Use + to create a workspace with a title, then add its KPIs.</p>}
+      {!data.workspaces.length && <p className="elt-empty">{edit ? 'No workspaces yet. Use + beside Workspaces to create one, then add its KPIs.' : 'No workspaces for this period yet.'}</p>}
       {dialog && ['delete','removeMetric'].includes(dialog.type) ? <ConfirmWorkspaceDelete title={dialog.title} summary={dialog.summary} metricOnly={dialog.type==='removeMetric'} onClose={()=>setDialog(null)} onConfirm={()=>save({action:dialog.type,workspaceId:dialog.workspaceId,metricId:dialog.metricId,expectedRevision:dialog.revision})}/> : dialog && <WorkspaceDialog key={dialog.type+(dialog.workspaceId || '')} dialog={dialog} data={data} metrics={metrics} onClose={()=>setDialog(null)} onSave={save}/>}
     </>;
   }}</ResourceState>;

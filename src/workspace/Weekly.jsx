@@ -1,3 +1,4 @@
+import { departmentOrder } from './departmentOrder.js';
 import { focusContent } from './focus.js';
 import { weeklySubmissionProblem } from './weeklyValidation.js';
 import MetricEntry from './MetricEntry.jsx';
@@ -98,16 +99,18 @@ function PriorityEditor({ entry, index, data, position, disabled, onChange, remo
   const text = (key, label, multiline = false, type = 'text') => <Field required={['title','desiredResult','due'].includes(key)} label={label} type={type} multiline={multiline} value={entry[key] || ''} inputProps={{ maxLength: multiline ? 2000 : 250, 'data-entry': index, 'data-field': key }} onChange={e => onChange({ [key]: e.target.value })} />;
   const [initiativeFilter,setInitiativeFilter]=useState('');
   const plannedTactics=data.workplanContext?.tactics || [], planned=plannedTactics.find(t=>t.id===entry.departmentPriorityId);
-  const initiatives=[...new Map(plannedTactics.filter(t=>t.objectiveId).map(t=>[t.objectiveId,{id:t.objectiveId,title:t.objectiveTitle,department:t.department}])).values()];
-  const type = typeOf(entry), rows = (data.departmentalObjectives || []).filter(o => (o.active !== false || o.id === entry.departmentPriorityId) && (!initiativeFilter || plannedTactics.some(t=>t.id===o.id && t.objectiveId===initiativeFilter) || o.id===entry.departmentPriorityId));
-  const departments = [...new Set(rows.map(o => o.department))].sort((a, b) => a === position.department ? -1 : b === position.department ? 1 : a.localeCompare(b));
+  const { isPreferred, compare } = departmentOrder(position);
+  const initiatives=[...new Map(plannedTactics.filter(t=>t.objectiveId).map(t=>[t.objectiveId,{id:t.objectiveId,title:t.objectiveTitle,department:t.department}])).values()].sort((a,b)=>compare(a.department,b.department) || a.title.localeCompare(b.title));
+  const type = typeOf(entry), rows = (data.departmentalObjectives || []).filter(o => (o.year == null || Number(o.year) === Number(data.week.slice(0,4))) && (o.active !== false || o.id === entry.departmentPriorityId) && (!initiativeFilter || plannedTactics.some(t=>t.id===o.id && t.objectiveId===initiativeFilter) || o.id===entry.departmentPriorityId));
+  const departments = [...new Set(rows.map(o => o.department))].sort(compare);
   return <section id={`weekly-priority-${index}`} className="workspace-priority-editor"><div className="entry-heading"><h3>Priority {index + 1}</h3><Action data-remove={index} onClick={remove}>Remove priority</Action></div><div className="workspace-form">
     {text('title', 'Weekly priority')}{text('desiredResult', 'Desired result', true)}<Field label="Priority supports" value={type} inputProps={{ 'data-entry': index, 'data-field': 'commitmentType' }} onChange={e => onChange({ commitmentType: e.target.value, ...(e.target.value === 'department' ? { objectiveId: '' } : { departmentPriorityId: '' }) })}><option value="enterprise">Enterprise priority</option><option value="department">Department workplan priority</option></Field>
-    {type==='department' && initiatives.length>0 && <Field label="Filter by initiative" value={initiativeFilter} onChange={e=>setInitiativeFilter(e.target.value)}><option value="">All initiatives</option>{initiatives.map(o=><option key={o.id} value={o.id}>{o.department} · {o.title}</option>)}</Field>}
+    {type==='department' && initiatives.length>0 && <Field label="Filter by initiative" value={initiativeFilter} onChange={e=>setInitiativeFilter(e.target.value)}><option value="">All initiatives</option>{initiatives.map(o=><option key={o.id} value={o.id}>{o.department}{isPreferred(o.department) ? ' (your department)' : ''} · {o.title}</option>)}</Field>}
     {type === 'enterprise' ? <Field required label="Enterprise objective" value={entry.objectiveId} inputProps={{ 'data-entry': index, 'data-field': 'objectiveId' }} onChange={e => onChange({ objectiveId: e.target.value })}><option value="">Choose an enterprise objective</option>{data.objectives.map(o => <option key={o.id} value={o.id}>{o.title} · {o.period}</option>)}</Field> : <Field
       required label={`${data.week.slice(0, 4)} department workplan priority`}
       value={entry.departmentPriorityId}
       disabled={disabled}
+      helperText={departments.some(isPreferred) ? 'Your department’s priorities are listed first. You can also support another department.' : 'Choose a priority from any department.'}
       inputProps={{ 'data-entry': index, 'data-field': 'departmentPriorityId' }}
       onChange={e => {const tactic=plannedTactics.find(t=>t.id===e.target.value);onChange({ departmentPriorityId: e.target.value, milestoneQuarter:'', ...(tactic?{kpiIds:tactic.metricIds,projectReference:tactic.content.projectContext || ''}:{}) });}}
       SelectProps={{
@@ -127,7 +130,7 @@ function PriorityEditor({ entry, index, data, position, disabled, onChange, remo
     >
       <MenuItem value="">Choose a department workplan priority</MenuItem>
       {departments.flatMap(dep => [
-        <ListSubheader key={`department-${dep}`}>{dep}</ListSubheader>,
+        <ListSubheader key={`department-${dep}`}>{dep || 'Unassigned'}{isPreferred(dep) ? ' · Your department' : ''}</ListSubheader>,
         ...rows.filter(o => o.department === dep).sort((a, b) => a.title.localeCompare(b.title)).map(o => (
           <MenuItem key={o.id} value={o.id}>{o.title}{o.active === false ? ' (retired)' : ''}</MenuItem>
         )),

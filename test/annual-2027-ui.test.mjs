@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mount, until, change, click, submit, button } from './react-workspace-helpers.mjs';
+import { mount, until, change, click, submit, button, reportMonth } from './react-workspace-helpers.mjs';
 import { annual2027Metrics, configuration2027 } from '../src/features/scorecards/annual2027.js';
 import { formulaResult } from '../src/features/scorecards/kpiMethods.js';
 function fixture() {
@@ -16,6 +16,8 @@ test('2027 scorecard retains domains, filters scopes and saves a weighted result
  const f=fixture(),h=await mount('KpiScorecards',f.store,{kind:'annual',access:{admin:true,metrics:true}});
  try {
   await until(()=>h.d.querySelector('[data-measure="resident-services-2"]'));
+  reportMonth(h,'2027-01');
+  await until(()=>h.d.querySelector('[data-measure="ops-priorities-on-track"]'));
   assert.equal(h.d.querySelectorAll('.scorecard-group').length,10);
   assert.equal(h.d.querySelector('[data-measure="human-resources-5"]'),null);
   click(h.w,h.d.querySelector('[aria-label="Filter scorecard"]'));
