@@ -3,7 +3,7 @@ import { formatKpi } from '../features/scorecards/kpiProgress.js';
 import { useOperation, useUnsaved, useWorkspace } from './hooks.js';
 import { Action, Field, Notice, Panel } from './ui.jsx';
 
-export default function AnnualTargetForm({ metric, month, reload, close }) {
+export default function AnnualTargetForm({ metric, month, reload, close, onCancel = close }) {
   const { store } = useWorkspace();
   const operation = useOperation({ target: '#annual-target-form' });
   const [value, setValue] = useState(metric.target?.value ?? '');
@@ -30,7 +30,7 @@ export default function AnnualTargetForm({ metric, month, reload, close }) {
         <option value="gte">At least</option><option value="lte">At most</option><option value="gt">Greater than</option><option value="lt">Less than</option>
       </Field>
       <Field name="annualTarget" label={metric.unit ? `Target value (${metric.unit})` : 'Target value'} type="number" inputProps={{ step: 'any' }} required value={value} onChange={event => setValue(event.target.value)} />
-      <div className="workspace-actions"><Action primary type="submit">Save target</Action><Action onClick={close}>Cancel</Action></div>
+      <div className="workspace-actions"><Action primary type="submit">Save target</Action><Action onClick={onCancel}>Cancel</Action></div>
     </fieldset>
     <Notice error={operation.failed}>{operation.message}</Notice>
     {saved && <Action disabled={operation.busy} onClick={() => operation.run(refresh, 'Scorecard refreshed.', { focus: false })}>Try again</Action>}

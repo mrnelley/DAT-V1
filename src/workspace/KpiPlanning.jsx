@@ -3,13 +3,13 @@ import { useOperation, useResource, useUnsaved, useWorkspace, monthNow } from '.
 import { Action, Choices, Field, Help, Notice, Panel, ResourceState } from './ui.jsx';
 import KpiMethodPlanner from './KpiMethodPlanner.jsx';
 
-export default function KpiPlanning() {
-  const { store, canNavigate } = useWorkspace(), [year, setYear] = useState(Number(monthNow().slice(0, 4))), [tab, setTab] = useState('kpis');
+export default function KpiPlanning({ initialYear, initialMetricId }) {
+  const { store, canNavigate } = useWorkspace(), [year, setYear] = useState(initialYear || Number(monthNow().slice(0, 4))), [tab, setTab] = useState('kpis');
   const resource = useResource(() => store.kpiCatalog(year), [store, year]);
   return <><h3>KPI planning</h3><p>Connect annual objectives to the 2030 plan. Define ownership, calculations and how each KPI appears.</p>
     <Field name="planningYear" label="Planning year" type="number" value={year} inputProps={{ min: 2026, max: 2100 }} onChange={e => { const y = Number(e.target.value); if (y >= 2026 && y <= 2100 && canNavigate()) setYear(y); }} />
     <Choices label="Planning" value={tab} onChange={value => { if (canNavigate()) setTab(value); }} items={[["kpis", "KPIs"], ["objectives", "Annual objectives"]]} />
-    <ResourceState resource={resource}>{data => tab === 'objectives' ? <ObjectivePlanner key={year} data={data} reload={resource.reload} /> : <KpiMethodPlanner key={year} data={data} reload={resource.reload} createObjective={() => { if (canNavigate()) setTab('objectives'); }} />}</ResourceState>
+    <ResourceState resource={resource}>{data => tab === 'objectives' ? <ObjectivePlanner key={year} data={data} reload={resource.reload} /> : <KpiMethodPlanner key={year} initialMetricId={initialMetricId} data={data} reload={resource.reload} createObjective={() => { if (canNavigate()) setTab('objectives'); }} />}</ResourceState>
   </>;
 }
 function ObjectivePlanner({ data, reload }) {

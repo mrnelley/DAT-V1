@@ -4,8 +4,8 @@ import { metricRange, groupRange, metricOnDate } from '../features/scorecards/re
 import { ButtonBase, Dialog, DialogTitle, DialogContent, Drawer, IconButton, SvgIcon } from '@mui/material';
 import { additionalAnnualMeasures, assessmentTarget, goalLabels, scorecardGroups, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 import { focusContent } from './focus.js';
-import { MetricForm } from './MetricEntry.jsx';
-import AnnualTargetForm from './AnnualTargetForm.jsx';
+import KpiRepairActions from './KpiRepairActions.jsx';
+import { assessmentLabel } from '../features/scorecards/kpiAssessment.js';
 import { metricForMonth, methodDescription } from '../features/scorecards/kpiMethods.js';
 import { useState } from 'react';
 import { formatKpi, progressSeries, progressStatus } from '../features/scorecards/kpiProgress.js';
@@ -13,13 +13,13 @@ import { useResource, useWorkspace, monthNow } from './hooks.js';
 import { Action, Field, Hero, Notice, ResourceState, Status, Help, statusLabels } from './ui.jsx';
 const FilterListIcon=()=> <SvgIcon><path d="M3 6h18v2H3zm3 5h12v2H6zm4 5h4v2h-4z"/></SvgIcon>;
 
-export function KpiDetails({ metric, observations, month, leadershipPriorities, leadership = false, relationships = [], allMetrics = [], workContributions = [], actions, showOwnership, goal, strategy, dateRange, actionEvents=[] }) {
+export function KpiDetails({ metric, observations, month, leadershipPriorities, leadership = false, relationships = [], allMetrics = [], workContributions = [], actions, showOwnership, goal, strategy, dateRange, actionEvents=[], reload }) {
   const range = dateRange ? metricRange(metric,observations,dateRange.start,dateRange.end) : null;
   const series = range?.series || progressSeries(metric, observations, month), value = series.at(-1)?.value;
   const entries = observations.filter(e => e.metricId === metric.id && (!dateRange || e.observedOn>=dateRange.start && e.observedOn<=dateRange.end)), elt = entries.filter(e => e.leadershipRoles?.some(r => ['elt', 'executive'].includes(r)));
   const directWork = workContributions.filter(p=>p.priority.kpiIds?.includes(metric.id) && (!leadership || p.roles?.some(r=>['elt','executive'].includes(r))));
   const work = (leadershipPriorities || []).filter(p => p.priority.kpiIds?.includes(metric.id));
-  return <section className="kpi-detail"><Status value={progressStatus(series.at(-1)?.baseline ? null : value, assessmentTarget(metric))} />
+  return <section className="kpi-detail"><Status value={progressStatus(series.at(-1)?.baseline ? null : value, assessmentTarget(metric))} label={progressStatus(series.at(-1)?.baseline ? null : value, assessmentTarget(metric))==='pending' ? assessmentLabel(metric,series.at(-1)) : undefined} />
     {showOwnership && <p>{metric.scope === 'enterprise' ? 'Enterprise KPI' : 'Department KPI'} · Owners: {(metric.ownerDepartments || []).join(', ') || 'Not assigned'}</p>}
     {goal && <p>Annual goal: {goal.title}{strategy && <> · {strategy.title}</>}</p>}
     <strong className="kpi-current">{formatKpi(value, metric.unit)}</strong>
@@ -28,10 +28,10 @@ export function KpiDetails({ metric, observations, month, leadershipPriorities, 
     {metric.target?.value != null && <p>Target: {{gte: 'At least', gt: 'Greater than', lte: 'At most', lt: 'Less than'}[metric.target.operator]} {formatKpi(metric.target.value, metric.unit)}</p>}
     {goalLabels[metric.goalStatus] && <p><strong>{goalLabels[metric.goalStatus]}</strong></p>}
     {metric.goalNote && <p>{metric.goalNote}</p>}
-    {dateRange && <><p>As of {dateRange.end}</p><SignalHistory history={range.history.map(p=>({...p,date:p.period}))} /></>}
-    {actions}
+    {actions || (reload && <KpiRepairActions metric={metric} reading={series.at(-1)} month={month} dateRange={dateRange} reload={reload}/>)}
     {dateRange && actionEvents.filter(event=>directWork.some(w=>w.userId===event.record.user_id && w.week===event.record.week && w.priority.id===event.record.priority_id)).map((event,index)=><article className="detail-section" key={event.date+index}><strong>{event.person}</strong><p>{event.date.slice(0,10)} · {event.record.status.replaceAll('_',' ')}</p><p>{event.record.note}</p></article>)}
     <KpiChart metric={metric} series={series} />
+    {dateRange && <><p>As of {dateRange.end}</p><SignalHistory history={range.history.map(p=>({...p,date:p.period}))} /></>}
     {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p><p>The result above includes all departments.</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
     <details><summary>{leadership ? 'ELT evidence' : 'Results and supporting work'} ({(leadership ? elt : entries).length})</summary>{(leadership ? elt : entries).map(e => <article key={e.id}><p><strong>{e.kind === 'support' ? 'Supporting work' : formatKpi(e.value, metric.unit)}</strong> · {e.observedOn} · {e.department}</p><p>{e.description}</p>{e.inputValues && Object.keys(e.inputValues).length > 0 && <dl>{(metric.methods?.find(v=>v.id===e.methodVersionId)?.configuration.components || metric.components || []).map(c=><div key={c.key}><dt>{c.label} · {c.weight}% weight</dt><dd>{formatKpi(e.inputValues[c.key],"percent")}</dd></div>)}</dl>}<small>{e.contributor}</small></article>)}</details>
     {!!directWork.length && <details><summary>Weekly priorities and action plans ({directWork.length})</summary>{directWork.map((w,i)=><article key={i}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>)}</details>}
@@ -53,14 +53,14 @@ function ConnectedWork({metric,relationships,metrics,work,observations,month,lea
 
 export default function KpiScorecards({ kind }) {
   const { store, access, canNavigate = () => true } = useWorkspace(), [month, setMonth] = useState(monthNow), [department, setDepartment] = useState(''), [region, setRegion] = useState('');
-  const [editor,setEditor] = useState(null), [detail,setDetail] = useState(null);
+  const [detail,setDetail] = useState(null);
   const [scope,setScope] = useState('enterprise'), [search,setSearch]=useState(''), [filtersOpen,setFiltersOpen]=useState(false);
   const [startDate,setStartDate]=useState(()=>month.slice(0,4)+'-01-01'), [endDate,setEndDate]=useState(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
   const ranged=kind==='annual';
   const dateRange=ranged?{start:startDate,end:endDate}:null;
   const resource = useResource(() => ranged && store.scorecardRange ? store.scorecardRange(startDate,endDate) : store.scorecards(month), [store, month, startDate, endDate]);
   const entryAccess = useResource(() => kind !== 'leadership' && access?.metrics && store.context ? store.context() : Promise.resolve({}), [store,kind,access?.metrics]);
-  const switchView = apply => { if (canNavigate()) { setEditor(null); setDetail(null); apply(); } };
+  const switchView = apply => { if (canNavigate()) { setDetail(null); apply(); } };
   const leadership = kind === 'leadership', strategic = kind === 'strategic';
   const title = leadership ? 'ELT' : strategic ? '2030 Plan Scorecard' : 'Annual Scorecard';
   return <ResourceState resource={resource}>{data => {
@@ -78,47 +78,17 @@ export default function KpiScorecards({ kind }) {
       const linked = item?.related?.find(metric => metric.id === detail?.linkedId);
       const open = (groupId, itemId, linkedId) => {
         if (!canNavigate()) return;
-        setEditor(null);
         setDetail({groupId,itemId,linkedId});
         if (detail) focusContent('#scorecard-detail-title');
       };
       const closeDrawer = () => switchView(() => {});
-      const actionPanel = metric => {
-        if (leadership || region || store.workspaceSession?.()?.allowWrites === false) return null;
-        const reportingAccess = entryAccess.data;
-        const writable = reportingAccess?.metricPermissions?.filter(p => p.metricId === metric.id && p.canWrite).map(p => p.department) || [];
-        const canRecord = writable.length > 0;
-        const canSetTarget = access?.admin && store.saveAnnualTarget && month >= monthNow();
-        const buttonId = type => 'scorecard-' + type + '-' + metric.id;
-        const open = type => {
-          if (!canNavigate()) return;
-          setEditor({metricId:metric.id,type});
-          focusContent(type==='progress' ? '#scorecard-progress-form' : '#annual-target-form', { firstField: true });
-        };
-        const close = type => { setEditor(null); focusContent('#'+buttonId(type)); };
-        if (editor?.metricId === metric.id) {
-          if (editor.type === 'target' && canSetTarget) return <AnnualTargetForm key={metric.id+month} metric={metric} month={month} reload={resource.reload} close={()=>close('target')} />;
-          if (editor.type === 'progress' && canRecord) {
-            const lastDate = new Date(Date.UTC(Number(month.slice(0,4)), Number(month.slice(5,7)), 0)).toISOString().slice(0,10);
-            const today = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-            const date = ranged ? endDate : month === monthNow() ? today : month > monthNow() ? month+'-01' : lastDate;
-            const owner = metric.ownerDepartments?.find(department=>writable.includes(department));
-            return <MetricForm key={metric.id+month} access={reportingAccess} allowedMetricIds={[metric.id]} scorecard={{month,date,lastDate,dateRange,department:owner || writable[0],departments:writable}}
-              onCancel={()=>close('progress')} onSaved={async()=>{const refreshed=await resource.reload();if(refreshed)close('progress');return refreshed;}} />;
-          }
-        }
-        return (canRecord || canSetTarget) && <div className="workspace-actions">
-          {canRecord && <Action primary id={buttonId('progress')} onClick={()=>open('progress')}>Record progress</Action>}
-          {canSetTarget && <Action id={buttonId('target')} onClick={()=>open('target')}>{metric.target?'Change target':'Set target'}</Action>}
-        </div>;
-      };
       const metricDetails = metric => {
         const goal = (data.annualObjectives || []).find(goal => goal.id === metric.annualObjectiveId);
         const strategy = (data.strategicObjectives || []).find(objective => objective.id === goal?.strategic_objective_id);
         return <KpiDetails key={metric.id} metric={department ? {...metric,scope:metric.departmentScopes?.[department] || metric.scope} : metric} observations={observations} month={month} dateRange={dateRange} actionEvents={data.actionEvents} goal={goal} strategy={strategy}
           leadership={leadership} leadershipPriorities={data.leadershipPriorities} showOwnership={!strategic}
           relationships={data.relationships} allMetrics={allMetrics} workContributions={data.workContributions}
-          actions={metric.planned ? actionPanel(metric) : null} />;
+          actions={!region && <KpiRepairActions key={metric.id+month} metric={metric} reading={(ranged?metricRange(metric,observations,startDate,endDate).reading:progressSeries(metric,observations,month).at(-1))} month={month} dateRange={dateRange} reload={async()=>{const [result]=await Promise.all([resource.reload(),entryAccess.reload()]);return result;}} reportingAccess={entryAccess.data}/>} />;
       };
       const back = () => {
         if (linked) open(detail.groupId, detail.itemId);
@@ -204,10 +174,11 @@ export function MeasureRow({item,select}) {
   const {metric,reading,status,series} = item;
   const points = series.filter(point => point.value != null);
   const max = Math.max(1, ...points.map(point => Math.abs(point.value)));
+  const missing = status === 'pending' ? assessmentLabel(metric,reading) : '';
   const value = reading?.value == null ? 'Not reported' : formatKpi(reading.value,metric.unit);
   return <ButtonBase className={'metric scorecard-measure '+status} data-measure={item.id || metric.id} onClick={select} aria-haspopup="dialog">
-    <span className="metric-name"><span className="dot" aria-label={statusLabels[status]} role="img" />{metric.name}</span>
-    <span className="metric-value"><strong className="kpi-current">{value}</strong>{reading?.baseline && <small>Opening balance</small>}{goalLabels[metric.goalStatus] && <small>{goalLabels[metric.goalStatus]}</small>}{item.neededAttention && <small>Needed attention in this period</small>}</span>
+    <span className="metric-name"><span className="dot" aria-label={missing || statusLabels[status]} role="img" />{metric.name}</span>
+    <span className="metric-value"><strong className="kpi-current">{value}</strong>{reading?.baseline && <small>Opening balance</small>}{goalLabels[metric.goalStatus] && <small>{goalLabels[metric.goalStatus]}</small>}{missing && <small className="kpi-missing-link">{missing} · View details ›</small>}{item.neededAttention && <small>Needed attention in this period</small>}</span>
     {points.length > 1 && metric.visualization !== 'number' && <span className="scorecard-mini-trend" aria-hidden="true">
       {series.map(point => <span key={point.id || point.period} style={{'--bar-height':point.value == null ? '0%' : Math.max(7,Math.abs(point.value)/max*100)+'%'}} />)}
     </span>}

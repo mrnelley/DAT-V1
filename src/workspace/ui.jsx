@@ -28,9 +28,9 @@ export function ResourceState({ resource, children }) {
   if (!resource.data) return resource.loading ? <div role="status"><LinearProgress /><p>Loading Compass…</p></div> : <><Notice error>{resource.error}</Notice><Action onClick={resource.reload}>Try again</Action></>;
   return <>{resource.loading && <LinearProgress />}<Notice error>{resource.error}</Notice>{resource.error && <Action onClick={resource.reload}>Try again</Action>}{children(resource.data)}</>;
 }
-export const statusLabels = { good: 'On track', watch: 'Watch', risk: 'Off track', pending: 'Awaiting assessment', not_started: 'Not started' };
-export function Status({ value }) {
-  return <Chip className={`badge ${value}`} size="small" label={statusLabels[value] || 'Not assessed'} color={{ good: 'success', watch: 'warning', risk: 'error' }[value] || 'default'} variant="outlined" />;
+export const statusLabels = { good: 'On track', watch: 'Watch', risk: 'Off track', pending: 'Details needed', not_started: 'Not started' };
+export function Status({ value, label }) {
+  return <Chip className={`badge ${value}`} size="small" label={label || statusLabels[value] || 'Details needed'} color={{ good: 'success', watch: 'warning', risk: 'error' }[value] || 'default'} variant="outlined" />;
 }
 export function Choices({ items, value, onChange, label, attribute = 'view' }) {
   return <nav className="workspace-choices" aria-label={label}>{items.map(([key, title]) => <Action key={key} primary={key === value} aria-pressed={key === value} {...{ [`data-${attribute}`]: key }} onClick={() => onChange(key)}>{title}</Action>)}</nav>;

@@ -53,7 +53,7 @@ export default function KpiChart({metric,series=[]}) {
 }
 
 export function SignalOverview({items=[]}) {
- const labels={good:'On track',watch:'Watch',risk:'Off track',pending:'Awaiting assessment'};
+ const labels={good:'On track',watch:'Watch',risk:'Off track',pending:'Details needed'};
  const counts=Object.keys(labels).map(status=>({status,count:items.filter(item=>item.status===status || (status==='pending' && !labels[item.status])).length}));
  if(!items.length)return null;
  return <section className="signal-overview" aria-label="KPI signal summary"><h3>At a glance</h3><div className="signal-distribution" role="img" aria-label={counts.map(c=>c.count+' '+labels[c.status]).join(', ')}>{counts.filter(c=>c.count).map(c=><span key={c.status} className={c.status} style={{flex:c.count}}/>)}</div><div className="signal-counts">{counts.map(c=><span key={c.status}><strong>{c.count}</strong>{labels[c.status]}</span>)}</div></section>;

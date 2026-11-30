@@ -37,6 +37,8 @@
 .react-workspace .hero .MuiFormLabel-root{color:var(--hdc-white)}
 .react-workspace .hero .MuiInputLabel-root{background:var(--hdc-indigo);padding:0 5px;border-radius:3px}
 .react-workspace .hero .health-signal{color:var(--hdc-white)}
+.react-workspace .hero .MuiButton-outlined{color:var(--hdc-white);border-color:var(--hdc-white)}
+.react-workspace .hero .MuiButton-outlined:hover{color:var(--hdc-white);background:rgba(255,255,255,.12);border-color:var(--hdc-white)}
 .react-workspace .card-head{display:flex;width:100%;justify-content:space-between;gap:16px;text-align:left;padding:22px 24px 17px}
 .react-workspace .metric{display:grid;grid-template-columns:minmax(210px,1.5fr) 135px minmax(150px,1fr) 12px;align-items:center;gap:22px;width:100%;text-align:left;padding:15px 8px;border-top:1px solid var(--hdc-line)}
 .react-workspace .annual .metric{grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:10px}
@@ -160,3 +162,13 @@
 .planning-lock-heading{display:flex;align-items:center;gap:12px}.planning-lock-heading h3,.planning-lock-heading p{margin:0 0 8px}
 .planning-lock-panel>.MuiFormControl-root{margin:8px 0 16px}
 @media(max-width:600px){.planning-option-status{padding-left:8px;font-size:.75rem}.planning-lock-panel>.MuiButton-root{width:100%}}
+
+/* Specific missing details stay actionable inside the KPI drawer. */
+.kpi-repair { margin-block: 1rem; scroll-margin-top: 1rem; }
+.kpi-repair-needs { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.kpi-repair-needs li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .65rem; border: 1px solid var(--hdc-line); border-radius: .5rem; }
+.kpi-repair-needs small { flex-basis: 100%; }
+.kpi-missing-link { text-decoration: underline; text-underline-offset: .2em; }
+
+.kpi-detail > .badge { height: auto; max-width: 100%; }
+.kpi-detail > .badge .MuiChip-label { white-space: normal; padding-block: .3rem; }

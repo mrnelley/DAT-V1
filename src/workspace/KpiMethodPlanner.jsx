@@ -5,7 +5,7 @@ import { focusContent } from './focus.js';
 import { definitionReviewReason } from '../features/scorecards/reportingDefaults.js';
 import { KpiChart } from './KpiScorecards.jsx';
 import { progressSeries } from '../features/scorecards/kpiProgress.js';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useOperation, useResource, useUnsaved, useWorkspace } from './hooks.js';
 import { Action, Check, Field, Help, Notice, Panel } from './ui.jsx';
 import { compatibleAggregations, configurationProblem, formulas, formulaResult, inputFields, methodDescription } from '../features/scorecards/kpiMethods.js';
@@ -19,7 +19,7 @@ function defaults(year) {
   const date = year === Number(today().slice(0,4)) ? today() : `${year}-01-01`;
   return { name:'', definition:'', scope:'department', relatedDepartment:'', ownerDepartments:[], annualObjectiveId:'', year, startsOn:date, effectiveFrom:date, sourceNote:'Report the current figure when an update is available.', unit:'count', formula:'reported', aggregation:'latest', reportingMode:'snapshot', visualization:'line', inputLabels:{value:'Reported result',numerator:'Successful count',denominator:'Eligible total'}, allowAbove100:false, target:null };
 }
-export default function KpiMethodPlanner({ data, reload, createObjective }) {
+export default function KpiMethodPlanner({ data, reload, createObjective, initialMetricId }) {
   const { store, canNavigate } = useWorkspace(), op = useOperation({ target:'#kpi-editing-status' });
   const [editorOpen,setEditorOpen] = useState(false);
   const [selected,setSelected] = useState(''), [requestId,setRequestId] = useState(()=>'kpi-'+crypto.randomUUID());
@@ -34,6 +34,7 @@ export default function KpiMethodPlanner({ data, reload, createObjective }) {
     const row=catalog.metrics.find(m=>m.id===id), edit=ordered(row).find(m=>m.state==='draft' && m.configuration.year===catalog.year), live=published(row,catalog.year), cfg=edit?.configuration || live?.configuration;
     setSelected(id);setRequestId(id||'kpi-'+crypto.randomUUID());setConfig({...defaults(catalog.year),...cfg,reportingMode:cfg ? cfg.reportingMode || 'period' : 'snapshot',year:edit ? catalog.year : cfg?.year || catalog.year,...(edit && cfg && cfg.year!==catalog.year ? {annualObjectiveId:'',effectiveFrom:`${catalog.year}-01-01`,target:null} : {})});setDraft(edit||null);setLocked(!!live&&!edit);setDirty(false);setBlocked(false);setReason(edit?.change_reason||'');setExample({value:'',numerator:'',denominator:''});
   };
+  useEffect(()=>{if(initialMetricId)select(initialMetricId);},[initialMetricId]);
   const change=(key,value)=>{setConfig(c=>({...c,[key]:value}));setDirty(true);};
   const refresh=async()=>{const next=await reload();if(!next)throw new Error('Saved, but planning could not refresh. Use Try again before another change.');select(selected||requestId,next);};
   const save=publish=>op.run(async()=>{

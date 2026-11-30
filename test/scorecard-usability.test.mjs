@@ -34,7 +34,7 @@ test('quick baselines preserve results, dates and mode while saving zero and adv
   assert.deepEqual(structuredClone(saved),[{metricId:'cash',date:'2027-02-16',value:0,note:'Starting point',expectedRevision:0}]);
   assert.equal(h.d.querySelector('input[type="date"]').value,'2027-02-16');
   assert.equal(h.d.querySelector('[name="baselineValue"]').value,'');
-  assert.match(h.d.querySelector('.kpi-update-row').textContent,/0 days.*Awaiting assessment/);
+  assert.match(h.d.querySelector('.kpi-update-row').textContent,/0 days.*Only a baseline recorded/);
   assert.equal(data.observations.length,0);
  }finally{h.close();}
 });
@@ -77,4 +77,11 @@ test('admin quick entry shows KPIs before their planned year and corrects record
   await until(()=>saved.length===1 && h.d.querySelector('[data-correct="original"]')?.closest('section')?.textContent.includes('2021-09-30'));
   assert.equal(saved[0].id,'original');assert.equal(saved[0].expectedRevision,3);assert.equal(saved[0].period,'2021-09');assert.equal(saved[0].methodVersionId,'rules');assert.equal(saved[0].value,79);
  }finally{h.close();}
+});
+
+
+test('quick update target repair shows one editor and returns to result entry after saving',async()=>{
+ const metric={...definitions[0],target:null},saved=[];
+ const h=await mount('KpiUpdates',{scorecards:async()=>({metrics:[metric],observations:[]}),context:async()=>({admin:true,departments:['Finance'],metricDefinitions:[metric],writableDepartments:['Finance'],contributionCategories:[]}),list:async()=>[],saveAnnualTarget:async p=>saved.push(p)});
+ try{await until(()=>h.d.querySelector('.kpi-update-row'));change(h.w,h.d.querySelector('input[type="date"]'),'2027-02-16');click(h.w,h.d.querySelector('.kpi-update-row'));await until(()=>button(h.d,'Set target'));click(h.w,button(h.d,'Set target'));await until(()=>h.d.querySelector('#annual-target-form'));await until(()=>!h.d.querySelector('#quick-kpi-form'));change(h.w,h.d.querySelector('[name="annualTarget"]'),'100');submit(h.w,h.d.querySelector('#annual-target-form'));await until(()=>h.d.querySelector('#quick-kpi-form'));assert.equal(saved[0].effectiveMonth,'2027-02-01');assert.equal(saved[0].metricId,'cash');}finally{h.close();}
 });
