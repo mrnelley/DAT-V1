@@ -9,7 +9,7 @@ import { Action, Field, Notice } from './ui.jsx';
 import SignIn from './SignIn.jsx';
 import NeedsAttention from './NeedsAttention.jsx';
 const Scorecards = lazy(() => import('./KpiScorecards.jsx'));
-const EltWorkspace = lazy(() => import('./EltWorkspace.jsx'));
+const Quarterly = lazy(() => import('./Quarterly.jsx'));
 const Workplans = lazy(() => import('./Workplans.jsx'));
 const Weekly = lazy(() => import('./Weekly.jsx'));
 const Learn = lazy(() => import('./Learn.jsx'));
@@ -18,7 +18,7 @@ const Admin = lazy(() => import('./Admin.jsx'));
 const readView = () => {
   if (describeAuthCallback(window.location).active) return 'strategic';
   const requested = window.location.hash.slice(1);
-  const hash = ['metrics', 'record-progress'].includes(requested) ? 'annual' : requested;
+  const hash = ['metrics', 'record-progress'].includes(requested) ? 'annual' : ['olt','leadership'].includes(requested) ? 'quarterly' : requested;
   return [...navigation.map(([key]) => key), 'profile'].includes(hash) ? hash : 'strategic';
 };
 export function ProfileAvatar({ photo, name }) {
@@ -42,6 +42,7 @@ export default function WorkspaceApp({ store }) {
   const registerGuard = useCallback(guard => { guards.current.add(guard); return () => guards.current.delete(guard); }, []);
   const canNavigate = useCallback(() => [...guards.current].every(guard => guard()), []);
   const setRoute = useCallback((next, replace = false) => {
+    if (['olt','leadership'].includes(next)) next = 'quarterly';
     window.history[replace ? 'replaceState' : 'pushState'](null, '', '/#' + next); setView(next);
   }, []);
   const navigate = useCallback(next => { if (next === currentView.current) return true; if (!canNavigate()) return false; setRoute(next); return true; }, [canNavigate, setRoute]);
@@ -110,7 +111,7 @@ export default function WorkspaceApp({ store }) {
   const signOut = () => { if (canNavigate()) operation.run(async () => { await store.signOut(); setRoute('strategic', true); await refreshIdentity(true); }, 'Signed out.'); };
   let screen;
   if (visible(access, view) && !(view === 'profile' && selected)) {
-    screen = ['leadership','olt'].includes(view) ? <EltWorkspace key={view} kind={view}/> : view === 'workplans' ? <Workplans/> : view === 'weekly' ? <Weekly /> : view === 'learn' ? <Learn /> : view === 'profile' ? <Profile /> : view === 'admin' ? <Admin /> : <Scorecards kind={view} />;
+    screen = view === 'quarterly' ? <Quarterly/> : view === 'workplans' ? <Workplans/> : view === 'weekly' ? <Weekly /> : view === 'learn' ? <Learn /> : view === 'profile' ? <Profile /> : view === 'admin' ? <Admin /> : <Scorecards kind={view} />;
   } else screen = <Notice>{view === 'profile' ? 'Your working dashboard has not been enabled yet.' : 'No workspace sections are assigned. Contact your Compass administrator.'}</Notice>;
   return <ThemeProvider theme={theme}><WorkspaceContext.Provider value={{ store, access, navigate, registerGuard, canNavigate, refreshIdentity, notify }}>
     <div className="react-workspace">
@@ -118,15 +119,15 @@ export default function WorkspaceApp({ store }) {
       <header className="topbar"><div className="brand"><img className="brand-logo" src={brandAssets.compassPrimary} alt="" width="44" height="44" /><div><strong>Compass</strong><small>HDC MIDATLANTIC</small></div></div>
         <div className="account"><Button className="profile-link" data-surface="profile" aria-label="Open my profile and working dashboard" disabled={!visible(access, 'profile') || !!selected} onClick={() => navigate('profile')}><div><strong>{name}</strong><small>{access ? access.positionTitle + ' · Connected to Compass' : 'Sign in to Compass'}</small></div><ProfileAvatar name={name} photo={selected ? null : access?.profile?.photo} /></Button>
           {access?.positions?.length > 1 && <Field label="Working position" value={access.positionId || ''} onChange={e => { if (canNavigate()) store.selectPosition(e.target.value); }}>{access.positions.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</Field>}
-          <div className="account-actions">{access && store.attention && <NeedsAttention key={epoch}/>}
+          <div className="account-actions">{visible(access, 'admin') && <Action data-surface="admin" onClick={() => navigate('admin')}>Admin</Action>}{access && store.attention && <NeedsAttention key={epoch}/>}
           {session && <Action className="sign-out" disabled={operation.busy} onClick={signOut}>Sign out</Action>}</div>
         </div>
       </header>
       <main>
         {selected && <aside className="workspace-banner"><div><strong>Viewing as {selected.name || selected.email}</strong><p>{selected.positionTitle} · {selected.allowWrites ? 'Saving enabled — changes affect real records and are attributed to you.' : 'View only — saving is disabled.'}</p></div><Action disabled={operation.busy} onClick={() => { if (canNavigate()) operation.run(() => store.endWorkspace(), 'Returned to Admin.'); }}>Return to my Admin workspace</Action></aside>}
         <Notice error={operation.failed}>{operation.message}</Notice>
-        {!signedOut && <div className="intro"><div><p className="eyebrow">Strategy &amp; performance</p><h1 id="workspace-title" tabIndex={-1}>{({ weekly: 'Weekly accountability', admin: 'Admin', learn: 'Learn', profile: 'My workspace', leadership: 'ELT', olt: 'OLT', workplans: 'Department workplans' })[view] || 'Enterprise scorecards'}</h1></div></div>}
-        {access && <nav className="workspace-choices main-navigation" aria-label="Compass">{navigation.filter(([key]) => visible(access, key)).map(([key, label]) => <Action key={key} data-surface={key} primary={view === key} aria-current={view === key ? 'page' : undefined} aria-pressed={view === key} onClick={() => navigate(key)}>{label}</Action>)}</nav>}
+        {!signedOut && <div className="intro"><div><p className="eyebrow">Strategy &amp; performance</p><h1 id="workspace-title" tabIndex={-1}>{({ weekly: 'Weekly accountability', admin: 'Admin', learn: 'Learn', profile: 'My workspace', quarterly: 'Quarterly dashboard', workplans: 'Workplans' })[view] || 'Enterprise scorecards'}</h1></div></div>}
+        {access && <nav className="workspace-choices main-navigation" aria-label="Compass">{navigation.filter(([key]) => key !== 'admin' && visible(access, key)).map(([key, label]) => <Action key={key} data-surface={key} primary={view === key} aria-current={view === key ? 'page' : undefined} aria-pressed={view === key} onClick={() => navigate(key)}>{label}</Action>)}</nav>}
         <section id="surface" aria-label="Workspace" tabIndex={-1}>
           {auth.loading ? <div role="status"><LinearProgress /><p>Loading Compass…</p></div> : auth.error ? <><h2>{session ? 'Your Microsoft sign-in is complete' : 'Compass could not connect'}</h2><Notice error>{auth.error}</Notice><Action onClick={() => refreshIdentity(true)}>Try again</Action></> : signedOut ? <SignIn store={store} /> : <ScreenBoundary key={`${epoch}:${view}`}><Suspense fallback={<div role="status"><LinearProgress />Loading workspace…</div>}>{screen}</Suspense></ScreenBoundary>}
         </section>

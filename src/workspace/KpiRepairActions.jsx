@@ -15,10 +15,10 @@ export default function KpiRepairActions({metric, reading, month, dateRange, rel
   const permissions = reportingAccess || context.data;
   const writable = permissions?.metricPermissions?.filter(p=>p.metricId===metric.id && p.canWrite).map(p=>p.department) || [];
   const readOnly = store.workspaceSession?.()?.allowWrites === false;
-  const canRecord = !readOnly && metric.planned !== false && writable.length>0;
-  const admin = access?.admin || permissions?.admin;
-  const canPlan = !readOnly && admin && !!store.kpiCatalog;
-  const canTarget = !readOnly && admin && !!store.saveAnnualTarget && metric.planned !== false && month>=monthNow();
+  const manager = (permissions?.managedMetricIds || access?.managedMetricIds || []).includes(metric.id);
+  const canRecord = !readOnly && metric.planned !== false && writable.length>0 && (manager || month===monthNow());
+  const canPlan = !readOnly && manager && !!store.kpiCatalog;
+  const canTarget = !readOnly && manager && !!store.saveAnnualTarget && metric.planned !== false;
   const needs = assessmentNeeds(metric,reading).filter(need=>showProgress || need.type!=='progress');
   const allowed = {progress:canRecord && showProgress,target:canTarget,planning:canPlan};
   const open = type => {if(canNavigate()){setEditor(type);focusContent(type==='progress'?'#scorecard-progress-form':type==='target'?'#annual-target-form':'#kpi-repair-planning',{firstField:type!=='planning'});}};
@@ -29,7 +29,7 @@ export default function KpiRepairActions({metric, reading, month, dateRange, rel
   const lastDate = new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).toISOString().slice(0,10);
   const date = dateRange?.end || (month===monthNow()?today:month>monthNow()?month+'-01':lastDate);
   return <section className="kpi-repair" id={'kpi-repair-'+metric.id} tabIndex={-1} aria-label="Complete KPI details">
-    {!!needs.length && <><h4>Needed for {month.slice(0,4)} reporting</h4><ul className="kpi-repair-needs">{needs.map(need=><li key={need.type}><span>{need.label}</span>{allowed[need.type] ? <Action onClick={()=>open(need.type)}>{need.action}</Action> : <small>{readOnly ? 'Viewing only. Enable saving in Admin to make changes.' : need.type==='progress' ? 'A reporting owner must record this result.' : need.type==='target' && admin && month<monthNow() ? 'Historical targets are preserved. Select the current reporting month to set a target.' : 'An administrator must complete this detail.'}</small>}</li>)}</ul></>}
+    {!!needs.length && <><h4>Needed for {month.slice(0,4)} reporting</h4><ul className="kpi-repair-needs">{needs.map(need=><li key={need.type}><span>{need.label}</span>{allowed[need.type] ? <Action onClick={()=>open(need.type)}>{need.action}</Action> : <small>{readOnly ? 'Viewing only. Enable saving in Admin to make changes.' : need.type==='progress' ? (!manager && month!==monthNow() ? 'The department head must update historical results.' : 'An assigned KPI owner must record this result.') : 'The owning department head must complete this detail.'}</small>}</li>)}</ul></>}
     <Notice error>{context.error}</Notice>
     {context.error && <Action onClick={context.reload}>Retry reporting access</Action>}
     {editor==='progress' && canRecord ? <MetricForm key={metric.id+date} access={permissions} allowedMetricIds={[metric.id]} scorecard={{month,date,lastDate,dateRange,department:metric.ownerDepartments?.find(d=>writable.includes(d)) || writable[0],departments:writable}} onCancel={close} onSaved={async()=>{const result=await refresh();if(result)finish();return result;}}/> : editor==='target' && canTarget ? <AnnualTargetForm key={metric.id+month} metric={metric} month={month} reload={refresh} close={finish} onCancel={close}/> : editor==='planning' && canPlan ? <div id="kpi-repair-planning" tabIndex={-1}><Action onClick={async()=>{if(canNavigate() && await refresh())finish();}}>Return to KPI details</Action><KpiPlanning initialYear={Number(month.slice(0,4))} initialMetricId={metric.id}/></div> : <div className="workspace-actions">

@@ -4,7 +4,7 @@ import { useOperation, useResource, useUnsaved, useWorkspace, monthNow } from '.
 import { Action, Check, Choices, Field, Help, Notice, Panel, ResourceState } from './ui.jsx';
 import { MetricGovernance } from './Positions.jsx';
 import KpiPicker from './KpiPicker.jsx';
-import { actionKey, reminderPages, audienceLabel } from './reminders.js';
+import { actionKey, reminderPages, reminderPage, audienceLabel } from './reminders.js';
 const zones=['America/New_York','America/Chicago','America/Denver','America/Los_Angeles','UTC'];
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export default function ReportingControls({roster}) {
@@ -32,7 +32,7 @@ function TimingEditor({policies,onSaved,onCancel}) {
 }
 function AlertEditor({alert,roster,metrics,onSaved,onCancel}) {
  const {store}=useWorkspace(),op=useOperation();
- const [form,setForm]=useState({title:'',message:'',audience:'people',recipient_ids:[],destination:'note',page_key:'leadership',action_scope:'all',action_refs:[],metric_id:'',starts_on:today(),local_time:'09:00',timezone:'America/New_York',recurrence:'once',reporting_offset:0,active:true,...alert,ends_on:alert.ends_on || ''}),[dirty,setDirty]=useState(false);
+ const [form,setForm]=useState({title:'',message:'',audience:'people',recipient_ids:[],destination:'note',page_key:'quarterly',action_scope:'all',action_refs:[],metric_id:'',starts_on:today(),local_time:'09:00',timezone:'America/New_York',recurrence:'once',reporting_offset:0,active:true,...alert,page_key:reminderPage(alert.page_key || 'quarterly'),ends_on:alert.ends_on || ''}),[dirty,setDirty]=useState(false);
  const canLeave=useUnsaved(dirty,op.busy);
  const change=(key,value)=>{setForm(f=>({...f,[key]:value,...(['audience','recipient_ids'].includes(key)?{action_refs:[]}:{} )}));setDirty(true);};
  const people=roster.members.filter(m=>m.active);
@@ -42,7 +42,7 @@ function AlertEditor({alert,roster,metrics,onSaved,onCancel}) {
  const selectedOptions=form.action_refs.map(ref=>choices.data?.find(item=>actionKey(item)===actionKey(ref)) || {...ref,title:'Previously selected item (no longer available)',priorityTitle:'',unavailable:true});
  const invalidSelection=selectedActions && (choices.loading || !!choices.error || !form.action_refs.length || selectedOptions.some(item=>item.unavailable));
  return <Panel component="form" className="workspace-form" onSubmit={e=>{e.preventDefault();op.run(async()=>{
-  await store.saveReportingControls({...form,kind:'alert',expectedRevision:alert.revision || 0,metric_id:needsMetric?form.metric_id:null,page_key:form.destination==='page'?(form.page_key || 'leadership'):null,action_scope:form.destination==='actions'?form.action_scope:'all',action_refs:selectedActions?form.action_refs:[]});
+  await store.saveReportingControls({...form,kind:'alert',expectedRevision:alert.revision || 0,metric_id:needsMetric?form.metric_id:null,page_key:form.destination==='page'?(form.page_key || 'quarterly'):null,action_scope:form.destination==='actions'?form.action_scope:'all',action_refs:selectedActions?form.action_refs:[]});
   setDirty(false);await onSaved();
  },'Reminder saved.');}}><fieldset className="workspace-fieldset workspace-form" disabled={op.busy}>
  <h4>{alert.revision?'Edit reminder':'New reminder'}</h4>
@@ -51,7 +51,7 @@ function AlertEditor({alert,roster,metrics,onSaved,onCancel}) {
  <Field label="Recipients" value={form.audience} onChange={e=>change('audience',e.target.value)}><option value="people">Choose people</option><option value="elt">ELT</option><option value="olt">OLT</option><option value="everyone">Everyone</option></Field>
  {form.audience==='people' && <Autocomplete disabled={op.busy} multiple options={people} value={people.filter(p=>form.recipient_ids.includes(p.userId))} getOptionLabel={p=>[p.displayName || p.email,p.positionTitle].filter(Boolean).join(' · ')} isOptionEqualToValue={(a,b)=>a.userId===b.userId} onChange={(_,selected)=>change('recipient_ids',selected.map(p=>p.userId))} renderInput={params=><TextField {...params} label="People" required={!form.recipient_ids.length}/>}/>}
  <Field label="Open when clicked" value={form.destination} onChange={e=>change('destination',e.target.value)}><option value="note">Message only</option><option value="page">A Compass screen</option><option value="progress">Record KPI progress</option><option value="baseline">Set a KPI baseline</option><option value="actions">My action items</option></Field>
- {form.destination==='page' && <Field label="Compass screen" value={form.page_key || 'leadership'} onChange={e=>change('page_key',e.target.value)}>{reminderPages.map(([value,label])=><option key={value} value={value}>{label}</option>)}</Field>}
+ {form.destination==='page' && <Field label="Compass screen" value={form.page_key || 'quarterly'} onChange={e=>change('page_key',e.target.value)}>{reminderPages.map(([value,label])=><option key={value} value={value}>{label}</option>)}</Field>}
  {needsMetric && <KpiPicker metrics={metrics} value={form.metric_id} onChange={id=>change('metric_id',id)}/>}
  {form.destination==='actions' && <Field label="Action items to show" value={form.action_scope} onChange={e=>change('action_scope',e.target.value)}><option value="all">Each recipient’s action items</option><option value="selected">Choose specific action items</option></Field>}
  {selectedActions && <ResourceState resource={choices}>{items=><>

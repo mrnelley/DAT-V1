@@ -7,7 +7,7 @@ function fixture() {
  const metrics=annual2027Metrics.map(m=>({...m,department:m.relatedDepartment,planned:true,methods:[{id:m.id+'-v1',metric_id:m.id,state:'published',version:1,revision:1,effective_from:'2027-01-01',configuration:configuration2027(m,'annual')}]}));
  const departments=[...new Set(metrics.flatMap(m=>m.ownerDepartments))];
  const data={year:2027,metrics,departments,annualObjectives:[{id:'annual',title:'Annual objective'}],strategicObjectives:[],observations:[]};
- const context={departments:['Finance'],metricDefinitions:metrics,contributionCategories:[],metricPermissions:metrics.map(m=>({metricId:m.id,department:'Finance',canWrite:true}))};
+ const context={managedMetricIds:metrics.map(m=>m.id),departments:['Finance'],metricDefinitions:metrics,contributionCategories:[],metricPermissions:metrics.map(m=>({metricId:m.id,department:'Finance',canWrite:true}))};
  const saved=[];
  const store={scorecards:async()=>structuredClone(data),context:async()=>context,list:async()=>saved,save:async p=>{saved.push({...p,revision:1,label:metrics.find(m=>m.id===p.metricId).name,input_values:p.inputValues});const m=metrics.find(m=>m.id===p.metricId);data.observations.push({...p,value:formulaResult(m,p.inputValues && m.formula==='weighted_blend'?p.inputValues:{value:p.value}),methodVersionId:m.id+'-v1',kind:'result'});}};
  return {metrics,data,context,saved,store};

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useOperation, useUnsaved, useWorkspace } from './hooks.js';
 import { Action, Check, Field, Notice, Panel } from './ui.jsx';
-export const accountCaption = member => `${member.positionTitle || 'Needs assignment'} · ${member.email}`;
+export const accountCaption = member => `${member.name || 'Name not supplied'} · ${member.positionTitle || 'Needs assignment'}`;
 export default function AdminUsers({ roster, refreshRoster }) {
   const { store, canNavigate } = useWorkspace();
   const [selected, setSelected] = useState(''), [search, setSearch] = useState('');

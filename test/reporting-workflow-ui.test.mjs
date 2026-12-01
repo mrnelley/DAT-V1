@@ -32,14 +32,14 @@ test('admin creates a recurring action reminder without assigning a KPI',async()
  try{click(h.w,button(h.d,'Timing & alerts'));await until(()=>button(h.d,'Create reminder'));click(h.w,button(h.d,'Create reminder'));const form=h.d.querySelector('form');change(h.w,form.querySelector('input'),'Update action items');const selects=form.querySelectorAll('select');change(h.w,selects[0],'everyone');change(h.w,selects[1],'actions');change(h.w,[...form.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='weekly')),'weekly');submit(h.w,form);await until(()=>saved.length);assert.equal(saved[0].destination,'actions');assert.equal(saved[0].metric_id,null);assert.equal(saved[0].recurrence,'weekly');}finally{h.close();}
 });
 
-test('admin saves a message to ELT with an optional link to its existing screen',async()=>{
+test('admin saves a message to ELT with an optional link to Quarterly',async()=>{
  const data={policies:[],alerts:[],scheduler:{active:true}},saved=[];
  const h=await mount('ReportingControls',{reportingControls:async()=>data,kpiCatalog:async()=>({metrics:[metric]}),saveReportingControls:async p=>{saved.push(p);data.alerts=[{...p,revision:1}];}},{roster:rosterFixture()});
  try{click(h.w,button(h.d,'Timing & alerts'));await until(()=>button(h.d,'Create reminder'));click(h.w,button(h.d,'Create reminder'));const form=h.d.querySelector('form');
   change(h.w,form.querySelector('input'),'Set next quarter’s theme');change(h.w,form.querySelector('textarea'),'Please agree the theme at the next ELT meeting.');
   change(h.w,form.querySelectorAll('select')[0],'elt');change(h.w,form.querySelectorAll('select')[1],'page');
   assert.equal(h.d.querySelector('[name="metricId"]'),null);submit(h.w,form);await until(()=>saved.length);
-  assert.equal(saved[0].audience,'elt');assert.equal(saved[0].page_key,'leadership');assert.equal(saved[0].metric_id,null);assert.match(saved[0].message,/next ELT meeting/);
+  assert.equal(saved[0].audience,'elt');assert.equal(saved[0].page_key,'quarterly');assert.equal(saved[0].metric_id,null);assert.match(saved[0].message,/next ELT meeting/);
  }finally{h.close();}
 });
 

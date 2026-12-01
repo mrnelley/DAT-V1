@@ -65,11 +65,11 @@ test('quick baseline controls respect baseline reporting access',async()=>{
 });
 
 
-test('admin quick entry shows KPIs before their planned year and corrects records across years',async()=>{
+test('department head quick entry shows KPIs before their planned year and corrects records across years',async()=>{
  const cfg={name:'Employee satisfaction',unit:'percent',formula:'reported',aggregation:'latest',reportingMode:'snapshot',year:2027,startsOn:'2027-01-01',annualObjectiveId:'annual',ownerDepartments:['Human Resources'],inputLabels:{value:'Reported percentage'}};
  const metrics=[{id:'satisfaction',name:cfg.name,methods:[{id:'rules',state:'published',version:1,effective_from:'2027-01-01',configuration:cfg}]}];
  const entries=[{id:'original',metricId:'satisfaction',method_version_id:'rules',label:cfg.name,department:'Human Resources',period:'2018-02',observedOn:'2018-02-10',value:72,revision:3,description:'Historical survey',contributionKind:'result'}],saved=[];
- const h=await mount('KpiUpdates',{scorecards:async()=>({metrics,observations:[]}),context:async()=>({admin:true,userId:'admin',departments:['Human Resources'],metricDefinitions:metrics,writableDepartments:['Human Resources'],contributionCategories:[]}),list:async()=>structuredClone(entries),save:async p=>{saved.push(p);Object.assign(entries[0],p,{revision:4});}});
+ const h=await mount('KpiUpdates',{scorecards:async()=>({metrics,observations:[]}),context:async()=>({admin:false,managedMetricIds:['satisfaction'],userId:'head',departments:['Human Resources'],metricDefinitions:metrics,writableDepartments:['Human Resources'],contributionCategories:[]}),list:async()=>structuredClone(entries),save:async p=>{saved.push(p);Object.assign(entries[0],p,{revision:4});}});
  try{
   await until(()=>h.d.querySelector('.kpi-update-row'));change(h.w,h.d.querySelector('input[type="date"]'),'2018-02-10');await until(()=>h.d.querySelector('.kpi-update-row'));click(h.w,h.d.querySelector('.kpi-update-row'));
   await until(()=>h.d.querySelector('[data-correct="original"]'));assert.equal(h.d.querySelector('[name="observedOn"]').min,'');assert.equal(h.d.querySelector('[name="observedOn"]').max,'');assert.equal(button(h.d,'Save entry').disabled,false);
@@ -82,6 +82,6 @@ test('admin quick entry shows KPIs before their planned year and corrects record
 
 test('quick update target repair shows one editor and returns to result entry after saving',async()=>{
  const metric={...definitions[0],target:null},saved=[];
- const h=await mount('KpiUpdates',{scorecards:async()=>({metrics:[metric],observations:[]}),context:async()=>({admin:true,departments:['Finance'],metricDefinitions:[metric],writableDepartments:['Finance'],contributionCategories:[]}),list:async()=>[],saveAnnualTarget:async p=>saved.push(p)});
+ const h=await mount('KpiUpdates',{scorecards:async()=>({metrics:[metric],observations:[]}),context:async()=>({admin:false,managedMetricIds:['cash'],departments:['Finance'],metricDefinitions:[metric],writableDepartments:['Finance'],contributionCategories:[]}),list:async()=>[],saveAnnualTarget:async p=>saved.push(p)});
  try{await until(()=>h.d.querySelector('.kpi-update-row'));change(h.w,h.d.querySelector('input[type="date"]'),'2027-02-16');click(h.w,h.d.querySelector('.kpi-update-row'));await until(()=>button(h.d,'Set target'));click(h.w,button(h.d,'Set target'));await until(()=>h.d.querySelector('#annual-target-form'));await until(()=>!h.d.querySelector('#quick-kpi-form'));change(h.w,h.d.querySelector('[name="annualTarget"]'),'100');submit(h.w,h.d.querySelector('#annual-target-form'));await until(()=>h.d.querySelector('#quick-kpi-form'));assert.equal(saved[0].effectiveMonth,'2027-02-01');assert.equal(saved[0].metricId,'cash');}finally{h.close();}
 });

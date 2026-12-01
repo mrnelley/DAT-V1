@@ -172,3 +172,5 @@
 
 .kpi-detail > .badge { height: auto; max-width: 100%; }
 .kpi-detail > .badge .MuiChip-label { white-space: normal; padding-block: .3rem; }
+
+.workplan-kpi-link{display:inline-flex;align-items:center;gap:4px;max-width:100%}.workplan-kpi-link>.MuiButton-root{white-space:normal;text-align:left}.react-workspace .workplan-tactic-body fieldset{min-width:0}

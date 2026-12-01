@@ -8,6 +8,7 @@ const source=json('supabase/seeds/2026/q4-must-get-dones.json');
 const map=json('supabase/seeds/2027/red-workplan-mapping.json');
 const toTactic=t=>({...t,content:t,objectiveTitle:map.objectives.find(o=>o.id===t.objectiveId)?.title,department:map.department,kpis:map.kpiLinks.filter(k=>k.tacticId===t.id),metricIds:map.kpiLinks.filter(k=>k.tacticId===t.id).flatMap(k=>k.existingMetricIds),status:t.statusText,note:'',completedMilestones:[],revision:1,canEdit:true,title:t.text});
 const tactics=map.tactics.map(toTactic);
+const field=(d,label)=>{const n=[...d.querySelectorAll('label')].find(n=>n.textContent.replace(/\s*\*$/,'')===label);return n && d.getElementById(n.htmlFor);};
 
 test('Q4 completion and reopening keep source notes and linked KPI identities; failed standing save retains text',async()=>{
  const data={canEdit:true,items:source.map(i=>({...i,sourceStanding:i.standing,completed:false,revision:1}))};let fail=false;const calls=[],opened=[];
@@ -37,8 +38,9 @@ test('workplans retain project-specific tactics and source goals while progress 
  const data={year:2027,tactics:structuredClone(tactics)},calls=[];
  const h=await mount('Workplans',{workplans:async()=>structuredClone(data),scorecards:async()=>({metrics:[],observations:[]}),saveWorkplan:async p=>{calls.push(p);const t=data.tactics.find(t=>t.id===p.id);Object.assign(t,{note:p.note,status:p.status,completedMilestones:p.completedMilestones,revision:t.revision+1});}});
  try{await until(()=>h.d.querySelectorAll('[data-tactic]').length===10);assert.ok(h.d.body.textContent.includes('Cornerstone at 6th and Chestnut'));assert.ok(h.d.body.textContent.includes('College Avenue Phase II'));
-  const card=h.d.querySelector('[data-tactic="2027-red-tactic-02"]');click(h.w,card.querySelector('summary'));click(h.w,button(card,'Update tactic progress'));await until(()=>h.d.querySelector('[role="dialog"] textarea'));
-  change(h.w,h.d.querySelector('[role="dialog"] textarea'),'Options reviewed');change(h.w,h.d.querySelector('[role="dialog"] select'),'On track');click(h.w,h.d.querySelector('[role="dialog"] input[type="checkbox"]'));submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
+  const card=h.d.querySelector('[data-tactic="2027-red-tactic-02"]');click(h.w,card.querySelector('summary'));click(h.w,button(card,'Edit workplan'));await until(()=>h.d.querySelector('[role="dialog"] textarea'));
+  change(h.w,field(h.d,'Progress note'),'Options reviewed');change(h.w,h.d.querySelector('[role="dialog"] select'),'On track');click(h.w,h.d.querySelector('[role="dialog"] input[type="checkbox"]'));click(h.w,button(h.d,'Link project plan'));change(h.w,field(h.d,'Project plan title'),'Development schedule');change(h.w,field(h.d,'Project plan link'),'https://example.com/development');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
+  assert.equal(calls[0].note,'Options reviewed');assert.equal(calls[0].projectLinks[0].url,'https://example.com/development');assert.equal('ownerIds' in calls[0],false);
   assert.equal(calls[0].id,'2027-red-tactic-02');assert.deepEqual(Array.from(calls[0].completedMilestones),['Q1']);assert.equal(data.tactics[1].content.text,map.tactics[1].text);assert.equal(data.tactics[1].metricIds.length,0);
  }finally{h.close();}
 });
@@ -65,17 +67,25 @@ test('OLT uses the personal workspace API and retains create and rename tools',a
 });
 
 
-test('workspace navigation and direct routes follow ELT/OLT membership, with both available to Admin',async()=>{
- for(const [roles,admin,elt,olt] of [[['elt'],false,true,false],[['olt'],false,false,true],[['elt','olt'],false,true,true],[['staff'],false,false,false],[[],true,true,true]]) {
-  const calls=[];const board={metrics:[],observations:[],canEdit:true,workspaces:[]};
-  const store=basicStore({access:async()=>({roles,admin,metrics:true,scorecards:true,weekly:true,leadership:true}),eltWorkspace:async()=>{calls.push('elt');return board;},oltWorkspace:async()=>{calls.push('olt');return board;}});
-  const forbidden=!elt?'#leadership':!olt?'#olt':'#strategic';
-  const h=await mount('App',store,{},forbidden);
-  try{await until(()=>h.d.querySelector('.main-navigation'));
-   assert.equal(!!h.d.querySelector('.main-navigation [data-surface="leadership"]'),elt,roles.join(','));
-   assert.equal(!!h.d.querySelector('.main-navigation [data-surface="olt"]'),olt,roles.join(','));
-   if(forbidden!=='#strategic'){await until(()=>h.w.location.hash==='#strategic');assert.equal(calls.length,0);}
-   assert.ok(h.d.querySelector('.account .account-actions .sign-out'));
+test('navigation unifies leadership routes into Quarterly and keeps Admin in account actions',async()=>{
+ for(const route of ['#leadership','#olt','#quarterly']) {
+  const calls=[];
+  const store=basicStore({access:async()=>({roles:['olt'],admin:true,metrics:true,scorecards:true,weekly:true}),quarterly:async()=>{calls.push('quarterly');return {canEdit:true,quarterLabel:'Q4 2026',quarterStart:'2026-10-01'};},commitments:async()=>({items:[],canEdit:true})});
+  const h=await mount('App',store,{},route);
+  try{await until(()=>h.d.querySelector('.main-navigation') && calls.length);
+   assert.deepEqual([...h.d.querySelectorAll('.main-navigation [data-surface]')].map(n=>n.dataset.surface),['strategic','annual','quarterly','weekly','workplans','learn']);
+   assert.ok(h.d.querySelector('.account-actions [data-surface="admin"]'));
+   assert.ok(h.d.querySelector('.account-actions .sign-out'));
+   assert.match(h.d.body.textContent,/Quarterly dashboard/);
   }finally{h.close();}
  }
+});
+
+test('an empty Q1 supports new commitments without changing the preserved Q4 panel',async()=>{
+ const data={canEdit:true,items:[]},calls=[];
+ const h=await mount('MustGetDones',{commitments:async date=>{assert.equal(date,'2027-02-01');return structuredClone(data);},saveCommitment:async p=>{calls.push(p);data.items.push({...p,revision:1,standing:'',sourceStanding:'',completed:false});}},{month:'2027-02',metrics:[],onOpenMetric:()=>{}});
+ try{await until(()=>button(h.d,'Add must get done'));assert.match(h.d.body.textContent,/Q1 must get dones/);click(h.w,button(h.d,'Add must get done'));await until(()=>field(h.d,'Must get done'));
+  change(h.w,field(h.d,'Must get done'),'Finish project review');change(h.w,field(h.d,'Owner'),'Marisa Rhoads');submit(h.w,h.d.querySelector('[role="dialog"] form'));
+  await until(()=>h.d.querySelector('[data-commitment]'));assert.equal(calls[0].quarterStart,'2027-01-01');assert.equal(calls[0].owner,'Marisa Rhoads');assert.equal(calls[0].action,'create');
+ }finally{h.close();}
 });

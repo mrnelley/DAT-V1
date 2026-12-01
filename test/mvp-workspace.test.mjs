@@ -16,7 +16,7 @@ test('annual scorecard records an update and edits its target without leaving th
   const configuration = { name:'Days cash', unit:'days', formula:'reported', reportingMode:'snapshot', aggregation:'latest', ownerDepartments:['Finance'], year, annualObjectiveId:'annual', startsOn:month+'-01', inputLabels:{value:'Days cash reported'} };
   const metric = { id:'cash', name:'Days cash', planned:true, methods:[{id:'method',version:1,state:'published',effective_from:month+'-01',configuration}] };
   const data = {...catalog(),year,metrics:[metric],observations:[]};
-  const context = {departments:['Finance'],metricDefinitions:[metric],contributionCategories:[],metricPermissions:[{metricId:'cash',department:'Finance',canWrite:true}]};
+  const context = {managedMetricIds:['cash'],departments:['Finance'],metricDefinitions:[metric],contributionCategories:[],metricPermissions:[{metricId:'cash',department:'Finance',canWrite:true}]};
   let savedProgress, savedTarget;
   const h = await mount('KpiScorecards', {
     scorecards:async()=>structuredClone(data), context:async()=>context,
@@ -166,7 +166,7 @@ test('a region can be saved without inventing regional or director positions',as
 });
 
 
-test('admin can unlock a published KPI immediately, edit its unit, and publish it locked again',async()=>{
+test('department head can unlock a published KPI immediately, edit its unit, and publish it locked again',async()=>{
  const data=catalog();const cfg={name:'Employee satisfaction',definition:'Employee survey percentage',sourceNote:'Survey results',unit:'count',scope:'department',relatedDepartment:'Finance',ownerDepartments:['Finance'],annualObjectiveId:'annual',year:2026,startsOn:'2026-08-01',effectiveFrom:'2026-08-01',formula:'reported',aggregation:'latest',reportingMode:'snapshot',visualization:'line',inputLabels:{value:'Reported percentage'},target:null};
  const prior={id:'published',metric_id:'satisfaction',state:'published',version:1,revision:1,effective_from:'2026-08-01',configuration:cfg};
  data.metrics=[{id:'satisfaction',name:cfg.name,methods:[prior]}];let unlocked, saved, failUnlock=true;
@@ -180,7 +180,7 @@ test('admin can unlock a published KPI immediately, edit its unit, and publish i
   failUnlock=false;click(h.w,button(h.d,'Unlock editing'));await until(()=>!h.d.querySelector('#kpi-planning-form fieldset').disabled);
   assert.match(h.d.querySelector('.planning-lock-panel').textContent,/Unlocked · Editable draft/);
   assert.match(h.d.querySelector('.planning-lock-panel').textContent,/Draft saved · Not published/);
-  assert.equal(unlocked.reason,'Admin configuration update');assert.equal(unlocked.publishedVersionId,'published');assert.equal(field(h.d,'Unit').disabled,false);
+  assert.equal(unlocked.reason,'Department configuration update');assert.equal(unlocked.publishedVersionId,'published');assert.equal(field(h.d,'Unit').disabled,false);
   change(h.w,field(h.d,'Unit'),'percent');click(h.w,button(h.d,'Publish and lock rules'));
   await until(()=>button(h.d,'Unlock editing'));assert.equal(saved.configuration.unit,'percent');assert.equal(h.d.querySelector('#kpi-planning-form fieldset').disabled,true);assert.equal(prior.configuration.unit,'count');
  }finally{h.close();}

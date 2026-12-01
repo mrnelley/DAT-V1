@@ -4,7 +4,7 @@ import { WorkspaceContext, useOperation, useResource, useUnsaved, useWorkspace, 
 import { Action, Choices, Field, Help, Notice, Panel, ResourceState } from './ui.jsx';
 import { MetricForm } from './MetricEntry.jsx';
 import { metricForMonth } from '../features/scorecards/kpiMethods.js';
-import { reminderActions, reminderPages, actionKey } from './reminders.js';
+import { reminderActions, reminderPages, reminderPage, actionKey } from './reminders.js';
 import { formatKpi } from '../features/scorecards/kpiProgress.js';
 const NotificationsNoneIcon=()=> <SvgIcon><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zm5 3h4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></SvgIcon>;
 
@@ -20,7 +20,7 @@ export default function NeedsAttention() {
  useEffect(()=>{const showActions=event=>{if(canNavigate()){setOpen(true);setTab('actions');setSelected(null);setActionSearch(event.detail?.title || '');}};window.addEventListener('compass-open-actions',showActions);return()=>window.removeEventListener('compass-open-actions',showActions);},[canNavigate]);
  const complete=async alert=>{await store.completeAlert({id:alert.id,occurrenceOn:alert.occurrenceOn});await resource.reload();setSelected(null);};
  const openReminder=alert=>{
-  if(alert.destination==='page'){if(workspace.navigate(alert.pageKey)!==false)setOpen(false);return;}
+  if(alert.destination==='page'){if(workspace.navigate(reminderPage(alert.pageKey))!==false)setOpen(false);return;}
   if(canNavigate()){setAction(null);setActionSearch('');setIncludeDone(false);setSelected(alert);if(alert.destination==='actions')setTab('actions');}
  };
  const close=()=>{if(canNavigate()){setOpen(false);setSelected(null);setAction(null);}};
@@ -36,8 +36,8 @@ export default function NeedsAttention() {
   {selected.message && <p style={{whiteSpace:'pre-wrap'}}>{selected.message}</p>}
   {selected.destination==='baseline'?<BaselineEditor alert={selected} readOnly={readOnly} onSaved={()=>complete(selected)}/>:<ProgressReminder alert={selected} readOnly={readOnly} onSaved={()=>complete(selected)}/>}
  </> : <>{!data.alerts.length && <p>You’re caught up.</p>}{data.alerts.map(alert=>{
-  const pageLabel=reminderPages.find(([key])=>key===alert.pageKey)?.[1];
-  const pageDenied=alert.destination==='page' && !visible(workspace.access,alert.pageKey);
+  const pageLabel=reminderPages.find(([key])=>key===reminderPage(alert.pageKey))?.[1];
+  const pageDenied=alert.destination==='page' && !visible(workspace.access,reminderPage(alert.pageKey));
   return <Panel key={alert.id}><h3>{alert.title}</h3>{alert.message && <p style={{whiteSpace:'pre-wrap'}}>{alert.message}</p>}<p>Available {alert.occurrenceOn}</p>
   {pageDenied && <Notice>This screen is not available with your current access. Contact Compass admin.</Notice>}
   <div className="workspace-actions">

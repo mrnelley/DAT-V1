@@ -10,10 +10,10 @@ import KpiPicker from './KpiPicker.jsx';
 import { metricReading, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 import { groupStatus } from '../features/scorecards/rollups.js';
 
-export default function EltWorkspace({kind='leadership'}) {
+export default function EltWorkspace({kind='leadership',embedded=false,reportMonth}) {
   const personal=kind==='olt', label=personal?'OLT':'ELT';
   const { store, canNavigate = () => true } = useWorkspace();
-  const [month, setMonth] = useState(monthNow), [dialog, setDialog] = useState(null), [selected, setSelected] = useState('');
+  const [month, setMonth] = useState(reportMonth || monthNow), [dialog, setDialog] = useState(null), [selected, setSelected] = useState('');
   const [dropTarget, setDropTarget] = useState('');
   const resource = useResource(async () => {
     const [scorecard, board] = await Promise.all([store.scorecards(month), personal ? store.oltWorkspace(month+'-01') : store.eltWorkspace(month+'-01')]);
@@ -31,11 +31,11 @@ export default function EltWorkspace({kind='leadership'}) {
     const metric = allMetrics.find(m=>m.id===selected);
     const quarterStart = month.slice(0,4)+'-'+String(Math.floor((Number(month.slice(5))-1)/3)*3+1).padStart(2,'0');
     return <>
-      <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/></div>}>{personal?'Your priorities, connected to results.':'Our focus, connected to results.'}</Hero>
-      {store.commitments && <MustGetDones month={month} metrics={allMetrics} onOpenMetric={setSelected}/>}
-      <section className="elt-theme"><div><p className="eyebrow">Quarterly theme · {data.quarterLabel}</p><h3>{data.theme?.title || 'What matters most right now?'}</h3></div>{edit && <Action onClick={()=>setDialog({type:'theme',title:data.theme?.title || '',revision:data.theme?.revision || 0})}>{data.theme?.title ? 'Edit theme' : 'Set theme'}</Action>}</section>
+      {!embedded && <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/></div>}>{personal?'Your priorities, connected to results.':'Our focus, connected to results.'}</Hero>}
+      {!embedded && store.commitments && <MustGetDones month={month} metrics={allMetrics} onOpenMetric={setSelected}/>}
+      {!embedded && <section className="elt-theme"><div><p className="eyebrow">Quarterly theme · {data.quarterLabel}</p><h3>{data.theme?.title || 'What matters most right now?'}</h3></div>{edit && <Action onClick={()=>setDialog({type:'theme',title:data.theme?.title || '',revision:data.theme?.revision || 0})}>{data.theme?.title ? 'Edit theme' : 'Set theme'}</Action>}</section>}
       <Notice error={op.failed}>{op.message}</Notice>
-      <header className="elt-workspaces-heading"><h3 id="elt-workspaces-title">Workspaces</h3>{edit && <IconButton className="elt-add" aria-label="Create workspace" title="Create workspace" disabled={op.busy} onClick={()=>{if(canNavigate())setDialog({type:'workspace'});}}>+</IconButton>}</header>
+      <header className="elt-workspaces-heading"><h3 id="elt-workspaces-title">{embedded?'My workspaces':'Workspaces'}</h3>{edit && <IconButton className="elt-add" aria-label="Create workspace" title="Create workspace" disabled={op.busy} onClick={()=>{if(canNavigate())setDialog({type:'workspace'});}}>+</IconButton>}</header>
       {edit && <Help label="Organize workspaces">Drag a KPI by its grip to include it in another workspace. Its result history stays shared. You can also use Add to workspace.</Help>}
       <div className="cards annual elt-workspaces" aria-labelledby="elt-workspaces-title">{data.workspaces.map(workspace=>{
         const items=workspace.metricIds.map(id=>metrics.find(m=>m.id===id)).filter(Boolean).map(m=>metricReading(m,data.observations || [],month));
