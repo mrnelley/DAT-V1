@@ -27,7 +27,7 @@ test('department choices put own department first and persist cross-department c
 test('one weekly priority saves both alignments and displays both after refresh',async()=>{
  const data=weeklyFixture();let saved;
  const h=await setup({saveWeekly:async p=>{saved=p;data.records=[{positionId:'finance',revision:1,submittedRevision:1,firstAt:'2026-09-14T12:00:00Z',draft:p.draft,submitted:p.draft}];}},data);
- try{await mine(h);click(h.w,h.d.querySelector('[data-add]'));change(h.w,h.d.querySelector('[data-field="title"]'),'Keep priority');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'A clear outcome');change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'enterprise');chooseDepartment(h,'fin');
+ try{await mine(h);click(h.w,h.d.querySelector('[data-add]'));change(h.w,h.d.querySelector('[data-field="title"]'),'Keep priority');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'A clear outcome');change(h.w,h.d.querySelector('[data-field="supportType"]'),'both');change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'enterprise');chooseDepartment(h,'fin');
   assert.equal(h.d.querySelector('[data-field="objectiveId"]').value,'enterprise');assert.equal(h.d.querySelector('[data-field="commitmentType"]'),null);submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>saved && h.d.querySelector('#my-submitted-priorities'));
   assert.equal(saved.draft.entries[0].objectiveId,'enterprise');assert.equal(saved.draft.entries[0].departmentPriorityId,'fin');assert.equal(saved.draft.capacity,'enterprise');
   assert.match(h.d.querySelector('#my-submitted-priorities').textContent,/Advance College Ave/);assert.match(h.d.querySelector('#my-submitted-priorities').textContent,/Improve cash position/);
@@ -40,7 +40,7 @@ test('choosing a workplan adds its KPIs without discarding enterprise KPI select
  const data=weeklyFixture();data.kpis=[{id:'cash',name:'Cash',scope:'enterprise'},{id:'dept',name:'Department result',scope:'department'}];
  data.workplanContext={tactics:[{id:'fin',metricIds:['dept'],content:{milestones:{}},kpis:[]}]};
  data.records=[{positionId:'finance',revision:1,draft:{capacity:'enterprise',entries:[{...priority('Both KPI scopes'),kpiIds:['cash']}]}}];
- const h=await setup({},data);try{await mine(h);chooseDepartment(h,'fin');const checks=[...h.d.querySelectorAll('.weekly-kpi-options input,fieldset input[type="checkbox"]')];assert.equal(checks.filter(n=>n.checked).length,2);assert.equal(h.d.querySelector('[data-field="objectiveId"]').value,'enterprise');}finally{h.close();}
+ const h=await setup({},data);try{await mine(h);change(h.w,h.d.querySelector('[data-field="supportType"]'),'both');chooseDepartment(h,'fin');const checks=[...h.d.querySelectorAll('.weekly-kpi-options input,fieldset input[type="checkbox"]')];assert.equal(checks.filter(n=>n.checked).length,2);assert.equal(h.d.querySelector('[data-field="objectiveId"]').value,'enterprise');}finally{h.close();}
 });
 
 test('multiple priorities retain controlled fields, respect the twelve-priority cap and allow removal',async()=>{
@@ -87,4 +87,27 @@ test('historical enterprise links retain their titles and remain selectable only
  const entry={...priority('Historical work'),objectiveId:'retired'};
  data.records=[{positionId:'finance',revision:1,draft:{capacity:'enterprise',entries:[entry]},submitted:{capacity:'enterprise',entries:[entry]}}];
  const h=await setup({},data);try{assert.match(h.d.querySelector('.priority-alignment').textContent,/Original Q3 objective/);click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>button(h.d,'Edit submitted priorities'));click(h.w,button(h.d,'Edit submitted priorities'));const select=h.d.querySelector('[data-field="objectiveId"]');assert.equal(select.value,'retired');assert.match(select.selectedOptions[0].textContent,/Previous priority/);click(h.w,h.d.querySelector('[data-add]'));assert.equal(h.d.querySelector('[data-entry="1"][data-field="objectiveId"]').querySelector('[value="retired"]'),null);}finally{h.close();}
+});
+
+for(const mode of ['enterprise','department','both','neither']) test('support choice '+mode+' supplies its fields and persists with action items',async()=>{
+ const data=weeklyFixture();data.kpis=[{id:'cash',name:'Cash',scope:'enterprise'}];let saved;
+ const h=await setup({saveWeekly:async p=>{saved=p;data.records=[{positionId:'finance',revision:1,firstAt:'2026-09-14T12:00:00Z',draft:p.draft,submitted:p.draft}];}},data);
+ try{await mine(h);click(h.w,h.d.querySelector('[data-add]'));change(h.w,h.d.querySelector('[data-field="supportType"]'),mode);
+  const enterprise=['enterprise','both'].includes(mode),department=['department','both'].includes(mode);
+  assert.equal(!!h.d.querySelector('[data-field="objectiveId"]'),enterprise);assert.equal(!!h.d.querySelector('[data-field="departmentPriorityId"]'),department);
+  change(h.w,h.d.querySelector('[data-field="title"]'),'Scenario '+mode);change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'Finish the agreed work');
+  if(enterprise)change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'enterprise');if(department)chooseDepartment(h,'fin');
+  if(mode!=='neither')click(h.w,h.d.querySelector('#weekly-form input[type="checkbox"]'));
+  click(h.w,h.d.querySelector('[data-add-task]'));change(h.w,h.d.querySelector('[data-task="0"][data-field="title"]'),'Prepare next step');
+  submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>saved && h.d.querySelector('#my-submitted-priorities'));
+  const entry=saved.draft.entries[0];assert.equal(entry.supportType,mode);assert.equal(entry.tasks[0].title,'Prepare next step');assert.equal(!!entry.objectiveId,enterprise);assert.equal(!!entry.departmentPriorityId,department);
+  if(mode==='neither'){assert.equal(entry.kpiIds.length,0);assert.match(h.d.querySelector('#my-submitted-priorities').textContent,/Independent priority/);}
+  click(h.w,button(h.d,'Edit submitted priorities'));assert.equal(h.d.querySelector('[data-field="supportType"]').value,mode);
+ }finally{h.close();}
+});
+
+test('switching support hides and restores chosen links while preserving action items and optional KPIs',async()=>{
+ const data=weeklyFixture();data.kpis=[{id:'cash',name:'Cash',scope:'enterprise'}];let saved;
+ const h=await setup({saveWeekly:async p=>{saved=p;}},data);
+ try{await mine(h);click(h.w,h.d.querySelector('[data-add]'));const choice=()=>h.d.querySelector('[data-field="supportType"]');change(h.w,choice(),'both');change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'enterprise');chooseDepartment(h,'fin');click(h.w,h.d.querySelector('#weekly-form input[type="checkbox"]'));click(h.w,h.d.querySelector('[data-add-task]'));change(h.w,h.d.querySelector('[data-task="0"][data-field="title"]'),'Keep action');change(h.w,choice(),'neither');assert.equal(h.d.querySelector('[data-field="objectiveId"]'),null);change(h.w,choice(),'both');assert.equal(h.d.querySelector('[data-field="objectiveId"]').value,'enterprise');assert.equal(h.d.querySelector('[data-field="departmentPriorityId"]').value,'fin');change(h.w,choice(),'neither');click(h.w,h.d.querySelector('[data-save-draft]'));await until(()=>saved);const entry=saved.draft.entries[0];assert.equal(entry.objectiveId,'');assert.equal(entry.departmentPriorityId,'');assert.equal(entry.tasks[0].title,'Keep action');assert.deepEqual(Array.from(entry.kpiIds),['cash']);}finally{h.close();}
 });
