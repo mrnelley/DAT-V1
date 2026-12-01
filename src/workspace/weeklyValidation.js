@@ -6,9 +6,8 @@ export function weeklySubmissionProblem(draft, requireKpis = true, tactics = [])
     if (!entry.title?.trim()) return prefix + 'enter a weekly priority.';
     if (!entry.desiredResult?.trim()) return prefix + 'describe the result you want to achieve.';
     if (!entry.due) return prefix + 'choose a due date.';
-    if (entry.commitmentType === 'department' && !entry.departmentPriorityId) return prefix + 'choose a department workplan priority.';
-    if (entry.commitmentType !== 'department' && !entry.objectiveId) return prefix + 'choose an enterprise objective.';
-    if (requireKpis && !entry.kpiIds?.length && !(entry.commitmentType === 'department' && tactics.some(t=>t.id===entry.departmentPriorityId && Array.isArray(t.metricIds) && t.metricIds.length===0))) return prefix + 'select at least one KPI affected by this work.';
+    if (!entry.departmentPriorityId && !entry.objectiveId) return prefix + 'link an enterprise priority, a department workplan priority, or both.';
+    if (requireKpis && !entry.kpiIds?.length && !(!entry.objectiveId && tactics.some(t=>t.id===entry.departmentPriorityId && Array.isArray(t.metricIds) && t.metricIds.length===0))) return prefix + 'select at least one KPI affected by this work.';
     if (entry.tasks?.some(task => !task.title?.trim() || !task.owner || !task.due)) return prefix + 'complete each action item’s title, responsible position and due date, or remove the unused action item.';
   }
   return '';
