@@ -40,6 +40,7 @@
 .react-workspace .hero .MuiButton-outlined{color:var(--hdc-white);border-color:var(--hdc-white)}
 .react-workspace .hero .MuiButton-outlined:hover{color:var(--hdc-white);background:rgba(255,255,255,.12);border-color:var(--hdc-white)}
 .react-workspace .card-head{display:flex;width:100%;justify-content:space-between;gap:16px;text-align:left;padding:22px 24px 17px}
+.react-workspace .scorecard-group .period-attention{padding-left:24px}
 .react-workspace .metric{display:grid;grid-template-columns:minmax(210px,1.5fr) 135px minmax(150px,1fr) 12px;align-items:center;gap:22px;width:100%;text-align:left;padding:15px 8px;border-top:1px solid var(--hdc-line)}
 .react-workspace .annual .metric{grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:10px}
 .react-workspace .metric>span:empty{display:none}
@@ -69,7 +70,7 @@
 @media(max-width:600px){.react-workspace .workspace-panel{padding:18px}.workspace-filter{flex-direction:column;align-items:stretch}.workspace-filter>.MuiFormControl-root{width:100%}.main-navigation .MuiButton-root{flex:1 1 140px}.react-workspace .weekly-controls>.MuiFormControl-root{max-width:none;flex:1;min-width:160px}.react-workspace .board-filterbar{display:grid;grid-template-columns:1fr}.react-workspace .account>.MuiFormControl-root{width:100%}.react-workspace .workspace-choices{gap:8px}.react-workspace .hero{align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.react-workspace *, .scorecard-drawer{animation:none!important;transition:none!important}}
 @media print{.main-navigation,.workspace-choices,.account{display:none!important}}
-@media(max-width:800px){.react-workspace .metric{grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:10px}.react-workspace .metric>span:nth-child(3){grid-column:1/-1}.react-workspace .card-head{padding:18px 16px;flex-wrap:wrap}}
+@media(max-width:800px){.react-workspace .metric{grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:10px}.react-workspace .metric>span:nth-child(3){grid-column:1/-1}.react-workspace .card-head{padding:18px 16px;flex-wrap:wrap}.react-workspace .scorecard-group .period-attention{padding-left:16px}}
 
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin:20px 0}.kpi-card{min-width:0}.kpi-card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.kpi-current{font-size:2rem}.kpi-chart{color:var(--hdc-teal,#166c70);margin:16px 0}.kpi-chart svg{width:100%;max-height:240px}.kpi-chart progress{width:100%;height:24px;accent-color:var(--hdc-teal,#166c70)}.kpi-chart table{width:100%}.kpi-card details{margin:14px 0}.kpi-card article{padding:8px 0;border-bottom:1px solid #ddd}.strategic-outcome{margin:32px 0}.weekly-kpi-progress{margin-top:32px}.leadership-contribution{border-top:1px solid #ddd;margin-top:20px;padding-top:12px}
 
