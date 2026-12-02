@@ -174,3 +174,7 @@
 .kpi-detail > .badge .MuiChip-label { white-space: normal; padding-block: .3rem; }
 
 .workplan-kpi-link{display:inline-flex;align-items:center;gap:4px;max-width:100%}.workplan-kpi-link>.MuiButton-root{white-space:normal;text-align:left}.react-workspace .workplan-tactic-body fieldset{min-width:0}
+
+.position-departments{display:grid;gap:.6rem}.position-department{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,1fr) minmax(160px,1fr);align-items:center;gap:.5rem;padding:.75rem;border:1px solid var(--hdc-line);border-radius:.5rem}.position-department .MuiFormControlLabel-root{margin:0}.kpi-authorization{padding:.75rem;border:1px solid var(--hdc-line);border-radius:.5rem;margin-block:.75rem}.kpi-authorization h4{margin-top:0}@media(max-width:700px){.position-department{grid-template-columns:1fr;gap:0}.position-department>strong{margin-bottom:.35rem}}
+
+.admin-dialog-title{display:flex;align-items:center;justify-content:space-between;gap:1rem}

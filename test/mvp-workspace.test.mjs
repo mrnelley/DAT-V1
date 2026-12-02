@@ -93,12 +93,12 @@ test('properties use a Property Manager position and a region, with regional and
   let region, assignment;
   const h = await mount('PropertyHierarchy', { propertyHierarchy: async () => structuredClone(data), saveRegion: async p => { region = p; data.regions.push({ id: p.id, name: p.name, revision: 1 }); }, assignProperty: async p => { assignment = p; } });
   try {
-    await until(() => h.d.querySelector('#region-form'));
+    await until(() => h.d.querySelector('[aria-label="Create region"]'));click(h.w,h.d.querySelector('[aria-label="Create region"]'));
     change(h.w, field(h.d, 'Region name'), 'Central');
     change(h.w, field(h.d, 'Regional Manager position (optional)'), 'regional');
     change(h.w, field(h.d, 'Director of Property Management (optional)'), 'director');
     submit(h.w, h.d.querySelector('#region-form'));
-    await until(() => region && field(h.d, 'Region name').value === '');
+    await until(() => region && !h.d.querySelector('[role="dialog"]'));
     assert.equal(region.regionalManagerPositionId, 'regional'); assert.equal(region.directorPositionId, 'director');
     change(h.w, field(h.d, 'Property'), 'property');
     change(h.w, field(h.d, 'Property Manager position (optional)'), 'pm');
@@ -162,7 +162,7 @@ test('active property portfolio retains five regional groups, aliases and addres
 test('a region can be saved without inventing regional or director positions',async()=>{
  const data={positions:[],regions:[],properties:[]};let saved;
  const h=await mount('PropertyHierarchy',{propertyHierarchy:async()=>data,saveRegion:async p=>{saved=p;}});
- try{await until(()=>h.d.querySelector('#region-form'));change(h.w,field(h.d,'Region name'),'North');assert.equal(field(h.d,'Regional Manager position (optional)').required,false);submit(h.w,h.d.querySelector('#region-form'));await until(()=>saved && field(h.d,'Region name').value==='');assert.equal(saved.regionalManagerPositionId,'');assert.equal(saved.directorPositionId,'');await tick();}finally{h.close();}
+ try{await until(()=>h.d.querySelector('[aria-label="Create region"]'));click(h.w,h.d.querySelector('[aria-label="Create region"]'));change(h.w,field(h.d,'Region name'),'North');assert.equal(field(h.d,'Regional Manager position (optional)').required,false);submit(h.w,h.d.querySelector('#region-form'));await until(()=>saved && !h.d.querySelector('[role="dialog"]'));assert.equal(saved.regionalManagerPositionId,'');assert.equal(saved.directorPositionId,'');await tick();}finally{h.close();}
 });
 
 

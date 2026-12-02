@@ -44,6 +44,7 @@ export function createUserHandler({createClient,env}) {
       }
       if(payload.action!=='create')return respond(400,{error:'Unknown action.'});
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.requestId||''))return respond(400,{error:'A request ID is required.'});
+      let validDepartments;
       const roles=['admin','executive','elt','olt','director','staff','external'];
       if(payload.positionIds!==undefined){
         if(!Array.isArray(payload.positionIds)||!payload.positionIds.length||payload.positionIds.some(id=>typeof id!=='string'))return respond(400,{error:'Select at least one position.'});
@@ -52,9 +53,11 @@ export function createUserHandler({createClient,env}) {
         const selected=(positionData.data?.positions||[]).filter(p=>p.active&&payload.positionIds.includes(p.id));
         if(new Set(payload.positionIds).size!==selected.length)return respond(400,{error:'Choose active positions.'});
         payload.positionTitle=selected[0].title;payload.roles=['staff'];
-        payload.departments=[...new Set(selected.map(p=>p.department).filter(Boolean))];
+        payload.departments=[...new Set(selected.flatMap(p=>p.departments || [p.department]).filter(Boolean))];
+        validDepartments=positionData.data?.departments || payload.departments;
       }
-      const departments=['Real Estate Development','Property Management','Human Resources','Resident Services','Community Relations','Finance'];
+      if(!validDepartments){const roster=await user.rpc('compass_admin_members');if(roster.error)return respond(403,{error:'Unable to inspect departments.'});validDepartments=roster.data?.departments || [];}
+      const departments=validDepartments;
       if(typeof payload.positionTitle!=='string'||!payload.positionTitle.trim()||payload.positionTitle.trim().length>150||!Array.isArray(payload.roles)||!payload.roles.length||payload.roles.some(r=>!roles.includes(r))||!Array.isArray(payload.departments)||payload.departments.some(d=>!departments.includes(d)))return respond(400,{error:'Provide a position, valid roles and department scope.'});
       let id=lookup.data?.id;
       if(id&&lookup.data.requestId!==payload.requestId)return respond(409,{error:'This account already exists. Select it in Users to manage access.'});

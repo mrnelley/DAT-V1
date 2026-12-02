@@ -8,10 +8,11 @@ begin
  select count(*) into source_count from compass_private.leadership_commitments where quarter_start='2026-10-01';
  insert into auth.users(id,email) values(head,'qa-head@example.invalid'),(delegate,'qa-owner@example.invalid'),(outsider,'qa-staff@example.invalid'),(administrator,'qa-admin@example.invalid');
  insert into compass_private.positions(id,title,department,roles,head_departments) values ('qa-head','QA department head','Community Relations',array['elt'],array['Community Relations']),('qa-owner','QA department manager','Community Relations',array['staff'],'{}'),('qa-outsider','QA team member','Community Relations',array['olt'],'{}');
+ update compass_private.positions set departments=array[department] where id in ('qa-head','qa-owner','qa-outsider');
  insert into compass_private.members(user_id,position_title,roles,departments,primary_position_id) values(head,'QA head','{}',array['Community Relations'],'qa-head'),(delegate,'QA owner','{}',array['Community Relations'],'qa-owner'),(outsider,'QA staff','{}',array['Community Relations'],'qa-outsider'),(administrator,'QA admin',array['admin'],'{}',null);
  insert into compass_private.position_assignments values(head,'qa-head'),(delegate,'qa-owner'),(outsider,'qa-outsider');
  insert into compass_private.departmental_priorities(id,department,title,year,active,source_file,source_refs,source_content,metric_ids,owner_ids) values('qa-workplan','Community Relations','QA owned workplan',extract(year from current_day),true,'QA','[]','{"ownerText":"QA manager","milestones":{"Q1":"Review"}}',array['community-relations-1'],array[delegate]);
- insert into compass_private.workplan_kpi_owners values('qa-workplan','community-relations-1',delegate);
+ insert into compass_private.workplan_kpi_owners(priority_id,metric_id,user_id) values('qa-workplan','community-relations-1',delegate);
  perform set_config('request.jwt.claim.sub',administrator::text,true);
  if compass_private.can_manage_kpi('community-relations-1') or compass_private.can_access_metric('community-relations-1','Community Relations',true) then raise exception 'Admin alone received KPI authority'; end if;
  begin perform public.compass_admin_save_annual_target(jsonb_build_object('metricId','community-relations-1','effectiveMonth',date_trunc('month',current_day),'requestId',gen_random_uuid(),'value',10,'operator','gte'));raise exception 'Admin changed a KPI goal'; exception when insufficient_privilege then null; end;

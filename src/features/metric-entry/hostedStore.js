@@ -25,6 +25,8 @@ export const metricStore = {
   endWorkspace: () => {selectedPosition=null;return workspace.end();},
   selectPosition(positionId) {selectedPosition=positionId||null;window.dispatchEvent(new Event('compass-position-changed'));},
   positions: () => rpc('compass_admin_positions'),
+  saveDepartment: payload => rpc('compass_admin_save_department',{payload}),
+  createWorkplan: payload => rpc('compass_create_workplan',{payload}),
   savePosition: payload => rpc('compass_admin_save_position',{payload}),
   setMetricPositions: payload => rpc('compass_admin_set_metric_positions',{payload}),
   signInProblem: () => authSession.problem(),

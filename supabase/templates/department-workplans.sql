@@ -53,7 +53,7 @@ begin
    delete from compass_private.workplan_kpi_owners where priority_id=prior.id;
    for assignment in select value from jsonb_array_elements(payload->'kpiOwners') loop
     if not (assignment->>'metricId')=any(prior.metric_ids) or not prior.department=any(compass_private.kpi_owner_departments(assignment->>'metricId',prior.year)) or not exists(select 1 from compass_private.members where user_id=(assignment->>'userId')::uuid and active) then raise exception 'Assign an active person to a KPI owned by this workplan department'; end if;
-    insert into compass_private.workplan_kpi_owners values(prior.id,assignment->>'metricId',(assignment->>'userId')::uuid) on conflict do nothing;
+    insert into compass_private.workplan_kpi_owners(priority_id,metric_id,user_id) values(prior.id,assignment->>'metricId',(assignment->>'userId')::uuid) on conflict do nothing;
    end loop;
   end if;
  end if;

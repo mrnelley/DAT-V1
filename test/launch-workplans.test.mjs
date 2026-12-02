@@ -89,3 +89,25 @@ test('an empty Q1 supports new commitments without changing the preserved Q4 pan
   await until(()=>h.d.querySelector('[data-commitment]'));assert.equal(calls[0].quarterStart,'2027-01-01');assert.equal(calls[0].owner,'Marisa Rhoads');assert.equal(calls[0].action,'create');
  }finally{h.close();}
 });
+
+test('workplan creation is exposed by leadership capability, uses the chosen year and closes after saving',async()=>{
+ for(const [canCreate,allowWrites,visible] of [[true,true,true],[false,true,false],[true,false,false]]){
+ const calls=[],h=await mount('Workplans',{workplans:async()=>({tactics:[],departments:['Finance'],canCreate}),scorecards:async()=>({metrics:[]}),workspaceSession:()=>({allowWrites}),createWorkplan:async p=>calls.push(p)});
+ try{await until(()=>h.d.querySelector('.workplan-filters'));const plus=h.d.querySelector('[aria-label="Create workplan"]');assert.equal(!!plus,visible);if(!visible)continue;
+ change(h.w,field(h.d,'Plan year'),'2027');await until(()=>h.d.querySelector('[aria-label="Create workplan"]'));click(h.w,h.d.querySelector('[aria-label="Create workplan"]'));
+ const modal=h.d.querySelector('[role="dialog"]');change(h.w,modal.querySelector('select'),'Finance');change(h.w,modal.querySelector('textarea'),'Improve forecasting');submit(h.w,modal.querySelector('form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
+ assert.equal(calls[0].year,2027);assert.equal(calls[0].department,'Finance');assert.equal(calls[0].title,'Improve forecasting');assert.equal('kpiOwners' in calls[0],false);
+ }finally{h.close();}
+ }
+});
+test('KPI authorizations are explicit in workplan editing and readonly for ordinary owners',async()=>{
+ for(const canAssignOwners of [true,false]){
+ const tactic={...tactics[0],id:'authorization',metricIds:['cash'],kpis:[],canAssignOwners,authorizableMetricIds:['cash'],kpiOwners:[],ownerIds:['staff']},calls=[];
+ const h=await mount('Workplans',{workplans:async()=>({tactics:[tactic],people:[{id:'staff',name:'Named Staff'}]}),scorecards:async()=>({metrics:[{id:'cash',name:'Cash',ownerDepartments:[tactic.department]}]}),saveWorkplan:async p=>calls.push(p)});
+ try{await until(()=>h.d.querySelector('[data-tactic]'));click(h.w,button(h.d,'Edit workplan'));assert.match(h.d.querySelector('[role="dialog"]').textContent,/KPI update authorizations/);
+ const grant=h.d.querySelector('[name="kpiAuthorization"]');assert.equal(!!grant,canAssignOwners);if(grant)click(h.w,grant);
+ submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
+ if(canAssignOwners)assert.deepEqual(JSON.parse(JSON.stringify(calls[0].kpiOwners)),[{metricId:'cash',userId:'staff'}]);else assert.equal('kpiOwners' in calls[0],false);
+ }finally{h.close();}
+ }
+});

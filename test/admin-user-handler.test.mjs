@@ -6,8 +6,9 @@ const setup=(options={})=>{
  const calls=[];let account=options.account||null;
  const user={auth:{getUser:async()=>options.invalid?{error:{}}:{data:{user:{id:'caller'}}}},rpc:async(name,args)=>{
   calls.push({name,args});if(name==='compass_access_context')return {data:{admin:!options.notAdmin}};
+  if(name==='compass_admin_members')return {data:{departments:['Finance','New department']}};
   if(name==='compass_admin_user_lookup')return {data:account};
-  if(name==='compass_admin_positions')return {data:{positions:[{id:'finance-position',title:'Finance position',department:'Finance',active:true},{id:'archived-position',title:'Archived position',active:false}]}};
+  if(name==='compass_admin_positions')return {data:{positions:[{id:'finance-position',title:'Finance position',department:'Finance',departments:options.departments || ['Finance'],active:true},{id:'archived-position',title:'Archived position',active:false}]}};
   if(name==='compass_set_metric_member'){if(options.assignmentFailure)return {error:{message:'Denied'}};account.assigned=true;return {data:null};}
   return {data:null};
  }};
@@ -75,3 +76,9 @@ test('apex and www preflights allow browser provisioning; unrelated origins stay
   }
  }
 });
+
+ test('newly created departments and all position associations carry into account creation',async()=>{
+ const {send,calls}=setup({departments:['Finance','New department']});
+ assert.equal((await send({...payload,positionIds:['finance-position']})).status,200);
+ assert.deepEqual(calls.find(c=>c.name==='compass_set_metric_member').args.payload.departments,['Finance','New department']);
+ });
