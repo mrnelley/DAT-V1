@@ -111,3 +111,22 @@ test('KPI authorizations are explicit in workplan editing and readonly for ordin
  }finally{h.close();}
  }
 });
+
+test('quarter and year selection keeps themes, commitments and KPI readings in the same reporting quarter',async()=>{
+ const boards=[],readings=[],commitments=[],saves=[],themes=new Map();
+ const store={quarterly:async date=>{boards.push(date);return {canEdit:true,quarterStart:date,quarterLabel:'Q'+Math.ceil(Number(date.slice(5,7))/3)+' '+date.slice(0,4),theme:themes.get(date)};},scorecards:async month=>{readings.push(month);return {metrics:[],observations:[]};},commitments:async date=>{commitments.push(date);return {canEdit:true,items:[]};},saveQuarterly:async p=>{saves.push(p);themes.set(p.quarterStart,{title:p.title,revision:1});},saveCommitment:async p=>saves.push(p)};
+ const h=await mount('Quarterly',store);
+ try{await until(()=>field(h.d,'Quarter') && button(h.d,'Set theme'));assert.equal(h.d.querySelector('input[type="month"]'),null);
+ const now=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));assert.equal(field(h.d,'Year').value,now.year);assert.equal(field(h.d,'Quarter').value,String(Math.ceil(Number(now.month)/3)));
+ for(const [year,quarter,start,end] of [[2026,1,'2026-01-01','2026-03'],[2026,2,'2026-04-01','2026-06'],[2026,3,'2026-07-01','2026-09'],[2027,4,'2027-10-01','2027-12'],[2027,1,'2027-01-01','2027-03']]){
+ change(h.w,field(h.d,'Year'),year);change(h.w,field(h.d,'Quarter'),quarter);
+ await until(()=>boards.at(-1)===start && readings.at(-1)===end && commitments.at(-1)===start && button(h.d,'Set theme') && h.d.querySelector('.must-get-dones')?.textContent.includes('Q'+quarter+' must get dones'));
+ assert.match(h.d.querySelector('.must-get-dones').textContent,new RegExp('Q'+quarter+' must get dones'));
+ }
+ click(h.w,button(h.d,'Set theme'));change(h.w,field(h.d,'Quarterly theme'),'Deliver Q1 priorities');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
+ assert.equal(saves[0].quarterStart,'2027-01-01');assert.equal(saves[0].title,'Deliver Q1 priorities');
+ click(h.w,button(h.d,'Add must get done'));change(h.w,field(h.d,'Must get done'),'Q1 commitment');change(h.w,field(h.d,'Owner'),'Workplan owner');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
+ assert.equal(saves[1].quarterStart,'2027-01-01');
+ change(h.w,field(h.d,'Year'),2026);change(h.w,field(h.d,'Quarter'),4);await until(()=>boards.at(-1)==='2026-10-01' && h.d.body.textContent.includes('Bringing it Home in Q4'));
+ }finally{h.close();}
+});

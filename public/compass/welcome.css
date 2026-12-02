@@ -14,7 +14,7 @@
 .signin-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:calc(100svh - 8.25rem)}
 .signin-story,.signin-entry{min-width:0;padding:2.5rem clamp(2rem,5vw,6rem);overflow-wrap:anywhere}
 .signin-story{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--hdc-indigo);color:var(--hdc-white);text-align:center}
-.signin-brand-logo{display:block;width:clamp(12rem,min(22vw,28svh),17.5rem);max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;flex-shrink:0;margin-bottom:1.5rem}
+.signin-brand-logo{display:block;width:clamp(12rem,min(22vw,28svh),17.5rem);max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;flex-shrink:0;margin-bottom:0}
 .signin-story-copy{width:100%;max-width:29rem}
 .signin-kicker{font-size:.8125rem;font-weight:600;line-height:1.6;letter-spacing:.03em;color:var(--hdc-sky)}
 .signin-story h2{font-size:clamp(2rem,3.5vw,3.25rem);line-height:1.15;letter-spacing:-.025em;margin:1rem 0 1.25rem;color:inherit}
@@ -44,7 +44,7 @@
 @media(max-width:48rem){
   .signin-layout{grid-template-columns:minmax(0,1fr);min-height:0}
   .signin-story,.signin-entry{padding:2.5rem clamp(1rem,5vw,1.5rem)}
-  .signin-brand-logo{width:12rem;margin-bottom:1rem}
+  .signin-brand-logo{width:9rem;margin-bottom:0}
   .signin-story h2{font-size:2rem}
   .signin-story-footer{margin-top:1.5rem}
   .signin-entry h1{font-size:2.25rem}

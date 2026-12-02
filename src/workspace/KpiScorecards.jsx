@@ -32,7 +32,7 @@ export function KpiDetails({ metric, observations, month, leadershipPriorities, 
     {dateRange && actionEvents.filter(event=>directWork.some(w=>w.userId===event.record.user_id && w.week===event.record.week && w.priority.id===event.record.priority_id)).map((event,index)=><article className="detail-section" key={event.date+index}><strong>{event.person}</strong><p>{event.date.slice(0,10)} · {event.record.status.replaceAll('_',' ')}</p><p>{event.record.note}</p></article>)}
     <KpiChart metric={metric} series={series} />
     {dateRange && <><p>As of {dateRange.end}</p><SignalHistory history={range.history.map(p=>({...p,date:p.period}))} /></>}
-    {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p><p>The result above includes all departments.</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
+    {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
     <details><summary>{leadership ? 'ELT evidence' : 'Results and supporting work'} ({(leadership ? elt : entries).length})</summary>{(leadership ? elt : entries).map(e => <article key={e.id}><p><strong>{e.kind === 'support' ? 'Supporting work' : formatKpi(e.value, metric.unit)}</strong> · {e.observedOn} · {e.department}</p><p>{e.description}</p>{e.inputValues && Object.keys(e.inputValues).length > 0 && <dl>{(metric.methods?.find(v=>v.id===e.methodVersionId)?.configuration.components || metric.components || []).map(c=><div key={c.key}><dt>{c.label} · {c.weight}% weight</dt><dd>{formatKpi(e.inputValues[c.key],"percent")}</dd></div>)}</dl>}<small>{e.contributor}</small></article>)}</details>
     {!!directWork.length && <details><summary>Weekly priorities and action plans ({directWork.length})</summary>{directWork.map((w,i)=><article key={i}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>)}</details>}
     {!!relationships.length && <ConnectedWork metric={metric} relationships={relationships} metrics={allMetrics} work={workContributions} observations={observations} month={month} leadership={leadership}/>}
@@ -43,7 +43,7 @@ export function KpiDetails({ metric, observations, month, leadershipPriorities, 
 function ConnectedWork({metric,relationships,metrics,work,observations,month,leadership}) {
  const relevant=relationships.filter(r=>r.target_metric_id===metric.id && r.effective_from<=month+'-31');
  if(!relevant.length)return null;
- return <section className="kpi-connected-work"><h4>Related efforts and their results</h4><p>These connections show work that may support this outcome. They do not prove that the work caused a change or add these results to the outcome.</p>{relevant.map(r=>{
+ return <section className="kpi-connected-work"><h4>Related efforts and their results</h4>{relevant.map(r=>{
   const original=metrics.find(m=>m.id===r.source_metric_id);if(!original)return null;
   const related=metricForMonth(original,month), series=progressSeries(original,observations,month);
   const priorities=work.filter(w=>w.priority.kpiIds?.includes(original.id) && new Date(Date.parse(w.week+'T12:00:00Z')+6*86400000).toISOString().slice(0,10)>=r.effective_from && (!r.effective_to || w.week<r.effective_to) && (!leadership || w.roles?.some(role=>['elt','executive'].includes(role))));
@@ -103,7 +103,7 @@ export default function KpiScorecards({ kind }) {
             <IconButton key={group.id} className={'health-signal '+group.status} aria-label={group.name+': '+statusLabels[group.status]}
               title={group.name+': '+statusLabels[group.status]} onClick={() => open(group.id)}><span className="dot" /></IconButton>
           ))}</nav>
-        </div>}>{strategic ? 'Long-term outcomes' : leadership ? 'Leadership priorities and results' : 'Annual results by domain'}</Hero>
+        </div>}/>
         <div className="legend" aria-label="Signal legend">{['good','watch','risk','pending'].map(status => (
           <span key={status} className={'legend-item '+status}><span className="dot" />{statusLabels[status]}</span>
         ))}</div>
@@ -114,7 +114,7 @@ export default function KpiScorecards({ kind }) {
           <Field label="Property region" value={region} onChange={e=>switchView(()=>setRegion(e.target.value))}><option value="">All results</option>{(data.regions || []).map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</Field>
           <div className="workspace-actions"><Action onClick={()=>switchView(()=>{setDepartment('');setRegion('');setScope('enterprise');})}>Reset filters</Action><Action primary onClick={()=>setFiltersOpen(false)}>Done</Action></div>
         </div></DialogContent></Dialog>
-        {region && <Notice>Showing reported results for this region.</Notice>}
+
         <div className={strategic ? 'cards' : 'cards annual'}>
           {groups.filter(group=>!query || group.items.some(item=>matches(item,group.name))).map(group => {
             const items = group.items.filter(item=>matches(item,group.name));

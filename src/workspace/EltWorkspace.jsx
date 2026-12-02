@@ -25,13 +25,13 @@ export default function EltWorkspace({kind='leadership',embedded=false,reportMon
     await (personal ? store.saveOltWorkspace(payload) : store.saveEltWorkspace(payload));
     if (!await resource.reload()) throw new Error('Saved, but the workspace could not reload. Please try again.');
   };
-  const addMetric = (workspaceId, metricId) => {if(resource.data?.workspaces.find(w=>w.id===workspaceId)?.metricIds.includes(metricId)){op.setMessage('This KPI is already in that workspace.');return;}return op.run(() => save({action:'addMetric',workspaceId,metricId}), 'KPI added. Its shared result history is unchanged.', {focus:false});};
+  const addMetric = (workspaceId, metricId) => {if(resource.data?.workspaces.find(w=>w.id===workspaceId)?.metricIds.includes(metricId)){op.setMessage('This KPI is already in that workspace.');return;}return op.run(() => save({action:'addMetric',workspaceId,metricId}), 'KPI added.', {focus:false});};
   return <ResourceState resource={resource}>{data => {
     const allMetrics = scorecardMetrics(data, month), metrics = allMetrics.filter(m=>m.planned);
     const metric = allMetrics.find(m=>m.id===selected);
     const quarterStart = month.slice(0,4)+'-'+String(Math.floor((Number(month.slice(5))-1)/3)*3+1).padStart(2,'0');
     return <>
-      {!embedded && <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/></div>}>{personal?'Your priorities, connected to results.':'Our focus, connected to results.'}</Hero>}
+      {!embedded && <Hero title={label} aside={<div className="workspace-actions"><Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/></div>}/>}
       {!embedded && store.commitments && <MustGetDones month={month} metrics={allMetrics} onOpenMetric={setSelected}/>}
       {!embedded && <section className="elt-theme"><div><p className="eyebrow">Quarterly theme · {data.quarterLabel}</p><h3>{data.theme?.title || 'What matters most right now?'}</h3></div>{edit && <Action onClick={()=>setDialog({type:'theme',title:data.theme?.title || '',revision:data.theme?.revision || 0})}>{data.theme?.title ? 'Edit theme' : 'Set theme'}</Action>}</section>}
       <Notice error={op.failed}>{op.message}</Notice>

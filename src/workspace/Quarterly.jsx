@@ -8,13 +8,15 @@ import { scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 
 export default function Quarterly() {
  const {store,canNavigate=()=>true}=useWorkspace();
- const [month,setMonth]=useState(monthNow),[selected,setSelected]=useState(''),[themeOpen,setThemeOpen]=useState(false);
- const resource=useResource(async()=>{const [board,scorecards]=await Promise.all([store.quarterly(month+'-01'),store.scorecards(month)]);return {...scorecards,...board};},[store,month]);
+ const [period,setPeriod]=useState(()=>{const now=monthNow();return {year:Number(now.slice(0,4)),quarter:Math.ceil(Number(now.slice(5))/3)};}),[selected,setSelected]=useState(''),[themeOpen,setThemeOpen]=useState(false);
+ const month=period.year+'-'+String(period.quarter*3).padStart(2,'0'),quarterStart=period.year+'-'+String((period.quarter-1)*3+1).padStart(2,'0')+'-01';
+ const choosePeriod=(key,value)=>{if(canNavigate()){setPeriod(p=>({...p,[key]:Number(value)}));setSelected('');setThemeOpen(false);}};
+ const resource=useResource(async()=>{const [board,scorecards]=await Promise.all([store.quarterly(quarterStart),store.scorecards(month)]);return {...scorecards,...board};},[store,month,quarterStart]);
  return <ResourceState resource={resource}>{data=>{
-  const metrics=scorecardMetrics(data,month),metric=metrics.find(m=>m.id===selected),edit=data.canEdit && store.workspaceSession?.()?.allowWrites!==false;
-  return <><Hero title="Quarterly dashboard" aside={<Field label="Results through" type="month" value={month} onChange={e=>{if(e.target.value && canNavigate()){setMonth(e.target.value);setSelected('');}}}/>}>Quarterly commitments, connected to annual results.</Hero>
-   <section className="elt-theme"><div><p className="eyebrow">Quarterly theme · {data.quarterLabel}</p><h3>{data.theme?.title || 'What matters most this quarter?'}</h3></div>{edit && <Action onClick={()=>setThemeOpen(true)}>{data.theme?.title?'Edit theme':'Set theme'}</Action>}</section>
-   <MustGetDones month={month} metrics={metrics} onOpenMetric={id=>{if(canNavigate())setSelected(id);}}/>
+  const metrics=scorecardMetrics(data,month),metric=metrics.find(m=>m.id===selected),edit=!resource.loading && data.canEdit && store.workspaceSession?.()?.allowWrites!==false;
+  return <><Hero title="Quarterly dashboard" aside={<div className="quarter-picker"><Field label="Quarter" value={period.quarter} onChange={e=>choosePeriod('quarter',e.target.value)}>{[1,2,3,4].map(q=><option key={q} value={q}>Q{q}</option>)}</Field><Field label="Year" value={period.year} onChange={e=>choosePeriod('year',e.target.value)}>{Array.from({length:75},(_,i)=>2026+i).map(y=><option key={y} value={y}>{y}</option>)}</Field></div>}/>
+   {(data.theme?.title || edit) && <section className="elt-theme"><div>{data.theme?.title ? <><p className="eyebrow">Quarterly theme</p><h3>{data.theme.title}</h3></> : <h3>Quarterly theme</h3>}</div>{edit && <Action onClick={()=>setThemeOpen(true)}>{data.theme?.title?'Edit theme':'Set theme'}</Action>}</section>}
+   <MustGetDones key={quarterStart} month={quarterStart.slice(0,7)} metrics={metrics} onOpenMetric={id=>{if(!resource.loading && canNavigate())setSelected(id);}}/>
    <Drawer anchor="right" open={!!metric} onClose={()=>{if(canNavigate())setSelected('');}} PaperProps={{className:'scorecard-drawer react-workspace',sx:{width:{xs:'100%',sm:660},maxWidth:'100%'}}}><div className="drawer-body"><IconButton aria-label="Close KPI details" onClick={()=>{if(canNavigate())setSelected('');}}>×</IconButton>{metric && <><h2>{metric.name}</h2><KpiDetails key={metric.id+month} metric={metric} observations={data.observations || []} month={month} showOwnership workContributions={data.workContributions || []} relationships={data.relationships || []} allMetrics={metrics} reload={resource.reload}/></>}</div></Drawer>
    {themeOpen && <ThemeEditor data={data} close={()=>setThemeOpen(false)} reload={resource.reload}/>}
   </>;

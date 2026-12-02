@@ -179,3 +179,8 @@
 .position-departments{display:grid;gap:.6rem}.position-department{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,1fr) minmax(160px,1fr);align-items:center;gap:.5rem;padding:.75rem;border:1px solid var(--hdc-line);border-radius:.5rem}.position-department .MuiFormControlLabel-root{margin:0}.kpi-authorization{padding:.75rem;border:1px solid var(--hdc-line);border-radius:.5rem;margin-block:.75rem}.kpi-authorization h4{margin-top:0}@media(max-width:700px){.position-department{grid-template-columns:1fr;gap:0}.position-department>strong{margin-bottom:.35rem}}
 
 .admin-dialog-title{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+
+.react-workspace .hero h2:last-child{margin-bottom:0}
+.quarter-picker{display:flex;gap:12px;min-width:240px}
+.quarter-picker .MuiFormControl-root{flex:1}
+@media(max-width:520px){.quarter-picker{margin-top:20px;width:100%;min-width:0}}

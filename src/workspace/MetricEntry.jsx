@@ -65,7 +65,7 @@ export function MetricForm({ access, linkedPriority, allowedMetricIds, scorecard
     }, 'Saved to Compass. Ready for another entry.', { focus: !scorecard && !linkedPriority });
   };
   const change = setter => e => { setter(e.target.value); setDirty(true); };
-  return <>{!scorecard && !linkedPriority && <><Hero title={linkedPriority ? "Weekly KPI progress" : "Record progress"}>{access.positionTitle} · Connected to Compass</Hero><Notice>Choose a reporting month and measure. Corrections retain the previous entry in the record history.</Notice></>}
+  return <>{!scorecard && !linkedPriority && <><Hero title={linkedPriority ? "Weekly KPI progress" : "Record progress"}/></>}
     <Panel component="form" id={scorecard ? scorecard.formId || "scorecard-progress-form" : linkedPriority ? "weekly-kpi-entry" : "metric-entry"} onSubmit={submit} className="workspace-form">
       <fieldset className="workspace-fieldset workspace-form" disabled={operation.busy || blocked || viewingOnly}>
       {!linkedPriority && (!scorecard || scorecard.departments.length > 1) && <Field name="department" label="Contributing department" value={department} disabled={operation.busy || !!editing} onChange={e => { if (canLeave()) { clear(); setDepartment(e.target.value); setMetric(choices(e.target.value)[0]?.id || ''); } }}>{(scorecard?.departments || access.departments).map(d => <option key={d}>{d}</option>)}</Field>}
