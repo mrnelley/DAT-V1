@@ -223,3 +223,9 @@
 .react-workspace .weekly-order-feedback{font-family:var(--hdc-heading-font);font-size:.8rem;color:var(--hdc-muted)}
 .react-workspace .weekly-order-feedback.error{color:var(--hdc-brick-ink)}
 @media(max-width:600px){.react-workspace .weekly-priorities-heading{align-items:flex-start}.react-workspace .weekly-priorities-tools{gap:8px}.react-workspace .weekly-order-feedback{flex-basis:100%}.react-workspace .weekly-priorities-tools>.MuiButton-root{font-size:.75rem;max-width:145px}}
+
+.react-workspace .weekly-action-heading{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.react-workspace .weekly-action-heading h4{margin:0}
+.react-workspace .weekly-add-action.MuiButton-root{width:auto;min-height:44px}
+.react-workspace .weekly-add-action.MuiButton-root:not(:disabled){color:var(--hdc-grass);border-color:var(--hdc-grass);background:var(--hdc-sky-tint)}
+.react-workspace .weekly-add-action.MuiButton-root:hover:not(:disabled){color:var(--hdc-white);background:var(--hdc-grass);border-color:var(--hdc-grass)}
