@@ -109,24 +109,21 @@ test('properties use a Property Manager position and a region, with regional and
   } finally { h.close(); }
 });
 
-test('weekly submissions belong to one person; the next submission adds priorities and clears the form', async () => {
+test('weekly submissions belong to one person; the plus modal appends without resending existing priorities', async () => {
   const data = weeklyFixture(); data.userId = 'person'; data.people = [{ ...data.positions[0], id: 'person', title: 'Person Name' }]; data.actionPositions = data.positions; delete data.positions; delete data.positionId;
   data.kpis = [{ id: 'cash', name: 'Days cash', scope: 'enterprise' }]; const saves = [];
-  const h = await mount('Weekly', { weekly: async () => structuredClone(data), saveWeekly: async p => { saves.push(p); data.records = [{ userId: p.userId, revision: saves.length, submittedRevision: saves.length, draft: p.draft, submitted: p.draft, firstAt: '2026-09-15T12:00:00Z' }]; } });
+  const h = await mount('Weekly', { weekly: async () => structuredClone(data), saveWeekly: async p => { saves.push(p); const document=p.action==='append'?{...data.records[0].submitted,entries:[...data.records[0].submitted.entries,p.entry]}:p.draft;data.records = [{ userId: p.userId, revision: saves.length, submittedRevision: saves.length, draft: document, submitted: document, firstAt: '2026-09-15T12:00:00Z' }]; } });
   try {
     await until(() => h.d.querySelector('#weekly-workspace')); click(h.w, h.d.querySelector('[data-view="mine"]')); await until(() => h.d.querySelector('#weekly-form') && !h.d.querySelector('[data-refresh]').disabled);
-    for (const title of ['First priority', 'Second priority']) {
-      if(title==='Second priority')click(h.w,button(h.d,'Add another priority'));
-      click(h.w, h.d.querySelector('[name="capacity"][value="enterprise"]')); click(h.w, h.d.querySelector('[data-add]'));
-      change(h.w, h.d.querySelector('[data-field="title"]'), title); change(h.w, h.d.querySelector('[data-field="objectiveId"]'), 'enterprise');
-      change(h.w, h.d.querySelector('[data-field="desiredResult"]'), 'More operating reserves');
-      click(h.w, h.d.querySelector('.workspace-priority-editor input[type="checkbox"]'));
-      submit(h.w, h.d.querySelector('#weekly-form')); await until(() => !h.d.querySelector('[data-field="title"]')).catch(() => assert.fail(h.d.body.textContent)); await tick();
-    }
-    assert.equal(saves[1].userId, 'person'); assert.equal(saves[1].expectedRevision, 1);
-    assert.deepEqual([...saves[1].draft.entries].map(p => p.title), ['First priority', 'Second priority']);
-    assert.deepEqual([...saves[1].draft.entries[1].kpiIds], ['cash']);
+    click(h.w,h.d.querySelector('[name="capacity"][value="enterprise"]'));click(h.w,h.d.querySelector('[data-add]'));
+    change(h.w,h.d.querySelector('[data-field="title"]'),'First priority');change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'enterprise');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'More operating reserves');click(h.w,h.d.querySelector('.workspace-priority-editor input[type="checkbox"]'));
+    submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>h.d.querySelector('[aria-label="Add priority"]')&&!h.d.querySelector('[aria-label="Add priority"]').disabled);
+    click(h.w,h.d.querySelector('[aria-label="Add priority"]'));await until(()=>h.d.querySelector('#weekly-priority-modal'));
+    change(h.w,h.d.querySelector('[data-field="title"]'),'Second priority');change(h.w,h.d.querySelector('[data-field="supportType"]'),'enterprise');change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'enterprise');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'More operating reserves');click(h.w,h.d.querySelector('.workspace-priority-editor input[type="checkbox"]'));
+    submit(h.w,h.d.querySelector('#weekly-priority-modal'));await until(()=>!h.d.querySelector('[role="dialog"]')&&h.d.querySelectorAll('.weekly-priority-card').length===2);
+    assert.equal(saves[1].userId,'person');assert.equal(saves[1].expectedRevision,1);assert.equal(saves[1].action,'append');assert.equal(saves[1].draft,undefined);assert.equal(saves[1].entry.title,'Second priority');assert.deepEqual([...saves[1].entry.kpiIds],['cash']);
     assert.equal([...h.d.querySelectorAll('.weekly-kpi-progress button')].filter(b=>b.textContent==='Record KPI progress').length,2);
+    assert.doesNotMatch(h.d.body.textContent,/ad.hoc/i);
   } finally { h.close(); }
 });
 

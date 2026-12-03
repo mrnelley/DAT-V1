@@ -32,7 +32,7 @@ test('one weekly priority saves both alignments and displays both after refresh'
   assert.equal(saved.draft.entries[0].objectiveId,'enterprise');assert.equal(saved.draft.entries[0].departmentPriorityId,'fin');assert.equal(saved.draft.capacity,'enterprise');
   assert.match(h.d.querySelector('#my-submitted-priorities').textContent,/Advance College Ave/);assert.match(h.d.querySelector('#my-submitted-priorities').textContent,/Improve cash position/);
   click(h.w,h.d.querySelector('[data-view="rollup"]'));await until(()=>h.d.querySelector('.rollup-entry'));assert.equal(h.d.querySelectorAll('.rollup-entry .priority-alignment').length,2);
-  click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>button(h.d,'Edit submitted priorities'));click(h.w,button(h.d,'Edit submitted priorities'));await until(()=>h.d.querySelector('#weekly-form'));change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'');assert.equal(h.d.querySelector('[data-field="departmentPriorityId"]').value,'fin');assert.equal(h.d.querySelector('[data-field="title"]').value,'Keep priority');
+  click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>button(h.d,'Edit submitted priorities')&&!button(h.d,'Edit submitted priorities').disabled);click(h.w,button(h.d,'Edit submitted priorities'));await until(()=>h.d.querySelector('#weekly-form'));change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'');assert.equal(h.d.querySelector('[data-field="departmentPriorityId"]').value,'fin');assert.equal(h.d.querySelector('[data-field="title"]').value,'Keep priority');
  }finally{h.close();}
 });
 
@@ -86,7 +86,7 @@ test('historical enterprise links retain their titles and remain selectable only
  const data=weeklyFixture();data.objectiveHistory=[{id:'retired',title:'Original Q3 objective',active:false}];
  const entry={...priority('Historical work'),objectiveId:'retired'};
  data.records=[{positionId:'finance',revision:1,draft:{capacity:'enterprise',entries:[entry]},submitted:{capacity:'enterprise',entries:[entry]}}];
- const h=await setup({},data);try{assert.match(h.d.querySelector('.priority-alignment').textContent,/Original Q3 objective/);click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>button(h.d,'Edit submitted priorities'));click(h.w,button(h.d,'Edit submitted priorities'));const select=h.d.querySelector('[data-field="objectiveId"]');assert.equal(select.value,'retired');assert.match(select.selectedOptions[0].textContent,/Previous priority/);click(h.w,h.d.querySelector('[data-add]'));assert.equal(h.d.querySelector('[data-entry="1"][data-field="objectiveId"]').querySelector('[value="retired"]'),null);}finally{h.close();}
+ const h=await setup({},data);try{assert.match(h.d.querySelector('.priority-alignment').textContent,/Original Q3 objective/);click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>button(h.d,'Edit submitted priorities')&&!button(h.d,'Edit submitted priorities').disabled);click(h.w,button(h.d,'Edit submitted priorities'));const select=h.d.querySelector('[data-field="objectiveId"]');assert.equal(select.value,'retired');assert.match(select.selectedOptions[0].textContent,/Previous priority/);click(h.w,h.d.querySelector('[data-add]'));assert.equal(h.d.querySelector('[data-entry="1"][data-field="objectiveId"]').querySelector('[value="retired"]'),null);}finally{h.close();}
 });
 
 for(const mode of ['enterprise','department','both','neither']) test('support choice '+mode+' supplies its fields and persists with action items',async()=>{
@@ -110,4 +110,20 @@ test('switching support hides and restores chosen links while preserving action 
  const data=weeklyFixture();data.kpis=[{id:'cash',name:'Cash',scope:'enterprise'}];let saved;
  const h=await setup({saveWeekly:async p=>{saved=p;}},data);
  try{await mine(h);click(h.w,h.d.querySelector('[data-add]'));const choice=()=>h.d.querySelector('[data-field="supportType"]');change(h.w,choice(),'both');change(h.w,h.d.querySelector('[data-field="objectiveId"]'),'enterprise');chooseDepartment(h,'fin');click(h.w,h.d.querySelector('#weekly-form input[type="checkbox"]'));click(h.w,h.d.querySelector('[data-add-task]'));change(h.w,h.d.querySelector('[data-task="0"][data-field="title"]'),'Keep action');change(h.w,choice(),'neither');assert.equal(h.d.querySelector('[data-field="objectiveId"]'),null);change(h.w,choice(),'both');assert.equal(h.d.querySelector('[data-field="objectiveId"]').value,'enterprise');assert.equal(h.d.querySelector('[data-field="departmentPriorityId"]').value,'fin');change(h.w,choice(),'neither');click(h.w,h.d.querySelector('[data-save-draft]'));await until(()=>saved);const entry=saved.draft.entries[0];assert.equal(entry.objectiveId,'');assert.equal(entry.departmentPriorityId,'');assert.equal(entry.tasks[0].title,'Keep action');assert.deepEqual(Array.from(entry.kpiIds),['cash']);}finally{h.close();}
+});
+
+
+test('priority modal retains failed entries and closes only after a successful retry',async()=>{
+ const data=weeklyFixture(),entry={...priority('Existing'),supportType:'neither',objectiveId:''};data.records=[{positionId:'finance',revision:1,submittedRevision:1,draft:{capacity:'capacity',entries:[entry]},submitted:{capacity:'capacity',entries:[entry]}}];let fails=true,calls=0;
+ const h=await setup({saveWeekly:async p=>{calls++;if(fails)throw Error('Connection interrupted');assert.equal(p.action,'append');assert.equal(p.draft,undefined);data.records[0].submitted.entries.push(p.entry);data.records[0].revision++;}},data);
+ try{click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>h.d.querySelector('[aria-label="Add priority"]')&&!h.d.querySelector('[aria-label="Add priority"]').disabled);click(h.w,h.d.querySelector('[aria-label="Add priority"]'));await until(()=>h.d.querySelector('#weekly-priority-modal'));
+ change(h.w,h.d.querySelector('[data-field="title"]'),'A new priority');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'A new outcome');submit(h.w,h.d.querySelector('#weekly-priority-modal'));await until(()=>h.d.body.textContent.includes('Connection interrupted'));
+ assert.equal(h.d.querySelector('[data-field="title"]').value,'A new priority');assert.equal(h.d.querySelectorAll('.weekly-priority-card').length,1);
+ h.w.confirm=()=>false;click(h.w,h.d.querySelector('[aria-label="Close editor"]'));assert.ok(h.d.querySelector('#weekly-priority-modal'));
+ fails=false;submit(h.w,h.d.querySelector('#weekly-priority-modal'));await until(()=>!h.d.querySelector('[role="dialog"]')&&h.d.querySelectorAll('.weekly-priority-card').length===2);assert.equal(calls,2);assert.doesNotMatch(h.d.body.textContent,/ad.hoc/i);
+ }finally{h.close();}
+});
+for(const mode of ['read-only','limit'])test('priority addition respects '+mode,async()=>{
+ const data=weeklyFixture(),entries=Array.from({length:mode==='limit'?12:2},(_,i)=>({...priority('Priority '+i),supportType:'neither',objectiveId:''}));data.records=[{positionId:'finance',revision:1,draft:{capacity:'capacity',entries},submitted:{capacity:'capacity',entries}}];
+ const h=await setup({workspaceSession:()=>({allowWrites:mode!=='read-only'})},data);try{click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>h.d.querySelector('.weekly-priority-card'));const plus=h.d.querySelector('[aria-label="Add priority"]');if(mode==='read-only'){assert.equal(plus,null);assert.ok([...h.d.querySelectorAll('.weekly-grip')].every(b=>b.disabled));}else assert.equal(plus.disabled,true);}finally{h.close();}
 });

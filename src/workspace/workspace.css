@@ -184,3 +184,42 @@
 .quarter-picker{display:flex;gap:12px;min-width:240px}
 .quarter-picker .MuiFormControl-root{flex:1}
 @media(max-width:520px){.quarter-picker{margin-top:20px;width:100%;min-width:0}}
+
+/* Weekly priority ordering: only the grip initiates a drag, leaving links and
+   text selection available. A lifted preview keeps long cards easy to move. */
+.react-workspace .weekly-priorities-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
+.react-workspace .weekly-priorities-heading h3{margin:0}
+.react-workspace .weekly-priority-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.react-workspace .weekly-priority-card{position:relative;min-width:0;border:1px solid var(--hdc-line);border-radius:12px;background:var(--hdc-white);box-shadow:0 2px 5px var(--hdc-shadow);overflow-wrap:anywhere}
+.react-workspace .weekly-priority-card-heading{display:flex;align-items:center;gap:12px;padding:16px 20px 0 12px}
+.react-workspace .weekly-priority-card-heading h4{flex:1;min-width:0;margin:0;font-size:1.05rem}
+.react-workspace .weekly-priority-card-content{padding:0 24px 20px 68px}
+.react-workspace .weekly-priority-card-content>p:first-child{margin-top:10px}
+.react-workspace .weekly-priority-card-content .MuiButton-root{margin:8px 8px 0 0}
+.react-workspace .weekly-grip{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--hdc-muted);font-size:27px;line-height:1;cursor:grab;touch-action:none;user-select:none}
+.react-workspace .weekly-grip:hover:not(:disabled){background:var(--hdc-sky-tint);color:var(--hdc-indigo);border-color:var(--hdc-line)}
+.react-workspace .weekly-grip:focus-visible{outline:3px solid var(--hdc-grass);outline-offset:3px;background:var(--hdc-sky-tint)}
+.react-workspace .weekly-grip:active:not(:disabled){cursor:grabbing}
+.react-workspace .weekly-grip:disabled{cursor:default;opacity:.3}
+.react-workspace .weekly-priority-card.is-dragging{background:var(--hdc-sky-tint);border:2px dashed var(--hdc-sky);box-shadow:none}
+.react-workspace .weekly-priority-card.is-dragging>*{visibility:hidden}
+.react-workspace .weekly-priority-card.is-target{border-color:var(--hdc-grass)}
+.react-workspace .weekly-priority-overlay{display:flex;align-items:center;gap:14px;padding:14px 20px 14px 12px;border:2px solid var(--hdc-grass);border-radius:12px;background:var(--hdc-white);box-shadow:0 14px 35px color-mix(in srgb,var(--hdc-indigo) 22%,transparent);cursor:grabbing}
+.react-workspace .weekly-priority-overlay strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.react-workspace .weekly-priority-overlay .weekly-grip{color:var(--hdc-grass)}
+.react-workspace .weekly-modal-actions{position:sticky;bottom:-20px;display:flex;justify-content:flex-end;gap:12px;padding:16px 0;background:var(--hdc-white);border-top:1px solid var(--hdc-line);z-index:2}
+.react-workspace #weekly-priority-modal .workspace-priority-editor{border:0;padding:0;margin:0}
+@media(max-width:600px){
+ .react-workspace .weekly-priority-card-heading{padding:12px 12px 0 6px;gap:8px;flex-wrap:wrap}
+ .react-workspace .weekly-priority-card-heading h4{flex-basis:calc(100% - 96px)}
+ .react-workspace .weekly-priority-card-heading>.badge{margin-left:54px}
+ .react-workspace .weekly-priority-card-content{padding:0 16px 16px}
+ .react-workspace .weekly-priority-overlay{gap:8px;padding:10px}
+ .react-workspace .weekly-priority-overlay .badge{display:none}
+}
+@media(prefers-reduced-motion:reduce){.react-workspace .weekly-priority-card{transition:none!important}}
+
+.react-workspace .weekly-priorities-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.react-workspace .weekly-order-feedback{font-family:var(--hdc-heading-font);font-size:.8rem;color:var(--hdc-muted)}
+.react-workspace .weekly-order-feedback.error{color:var(--hdc-brick-ink)}
+@media(max-width:600px){.react-workspace .weekly-priorities-heading{align-items:flex-start}.react-workspace .weekly-priorities-tools{gap:8px}.react-workspace .weekly-order-feedback{flex-basis:100%}.react-workspace .weekly-priorities-tools>.MuiButton-root{font-size:.75rem;max-width:145px}}
