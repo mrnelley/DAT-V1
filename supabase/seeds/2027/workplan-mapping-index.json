@@ -49,6 +49,14 @@
       "objectives": 8,
       "tactics": 13,
       "kpiRows": 13
+    },
+    {
+      "department": "Operations",
+      "file": "ops-workplan-mapping.json",
+      "sourceRows": 7,
+      "objectives": 5,
+      "tactics": 6,
+      "kpiRows": 6
     }
   ]
 }
