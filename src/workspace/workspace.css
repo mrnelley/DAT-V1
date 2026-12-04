@@ -229,3 +229,42 @@
 .react-workspace .weekly-add-action.MuiButton-root{width:auto;min-height:44px}
 .react-workspace .weekly-add-action.MuiButton-root:not(:disabled){color:var(--hdc-grass);border-color:var(--hdc-grass);background:var(--hdc-sky-tint)}
 .react-workspace .weekly-add-action.MuiButton-root:hover:not(:disabled){color:var(--hdc-white);background:var(--hdc-grass);border-color:var(--hdc-grass)}
+/* Weekly meeting agenda */
+.agenda-week-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+.agenda-week-controls .MuiFormControl-root{max-width:230px}
+.agenda-week-notice{padding:16px 20px;background:var(--hdc-sky-tint);border-left:4px solid var(--hdc-grass);border-radius:8px}
+.agenda-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.agenda-agreements{position:sticky;top:20px;border-radius:14px;background:var(--hdc-indigo);color:var(--hdc-white);padding:24px;max-height:calc(100dvh - 40px);overflow:auto}
+.agenda-agreements h2{font-size:1.1rem;line-height:1.5;color:var(--hdc-white);margin:0 0 22px}
+.agenda-agreements ul{padding-left:20px;margin:0;display:grid;gap:22px}
+.agenda-agreements li{line-height:1.65}
+.agenda-main{min-width:0}
+.agenda-title{text-align:center;padding:28px 12px 32px;border-bottom:3px solid var(--hdc-sky);margin-bottom:24px}
+.agenda-title h2{font-size:1.5rem;letter-spacing:.04em;line-height:1.5}
+.agenda-title h3{font-size:1.2rem}
+.agenda-section{margin-bottom:22px!important}
+.agenda-section h3,.agenda-closing>h3{font-size:1.15rem;line-height:1.55}
+.agenda-section-heading{display:flex;justify-content:space-between;gap:16px;align-items:start}
+.agenda-section-heading h3{margin-top:0}
+.agenda-section-heading .MuiButton-root{flex-shrink:0}
+.agenda-pulse{padding:20px;border:1px solid var(--hdc-line);border-radius:12px;background:var(--hdc-white)}
+.agenda-pulse .elt-theme{padding:0;margin:0;background:transparent}
+.agenda-pulse .elt-theme>div{display:none}
+.agenda-pulse .commitments-heading h2{font-size:1.1rem}
+.agenda-pulse .commitments-heading .eyebrow{display:none}
+.agenda-table-wrap{overflow-x:auto;width:100%}
+.agenda-table-wrap table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}
+.agenda-table-wrap th{text-align:left;padding:14px 12px;background:var(--hdc-sky-tint);white-space:normal}
+.agenda-table-wrap td{padding:16px 12px;vertical-align:top;border-bottom:1px solid var(--hdc-line);overflow-wrap:anywhere;min-width:90px}
+.agenda-table-wrap .MuiButton-root{font-size:.75rem;margin:4px 4px 4px 0}
+.agenda-source{display:block;color:var(--hdc-muted);margin-top:8px}
+.agenda-poll-summary{display:flex;gap:20px;align-items:center;margin:24px 0}
+.agenda-poll-summary>strong{font-size:2.4rem;color:var(--hdc-grass)}
+.agenda-poll-summary small{font-size:1rem}
+.agenda-rating-bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;text-align:center}
+.agenda-rating-track{height:110px;background:var(--hdc-sky-tint);display:flex;align-items:end;margin:8px 0;border-radius:5px;overflow:hidden}
+.agenda-rating-track>div{width:100%;background:var(--hdc-grass);transition:height .4s ease}
+.agenda-poll .workspace-form{max-width:360px}
+@media(max-width:900px){.agenda-layout{grid-template-columns:210px minmax(0,1fr);gap:16px}.agenda-agreements{padding:16px}.agenda-agreements li{font-size:.85rem}.agenda-section-heading{flex-wrap:wrap}}
+@media(max-width:600px){.agenda-layout{grid-template-columns:140px minmax(0,1fr);gap:10px}.agenda-agreements{top:8px;padding:12px;max-height:calc(100dvh - 16px)}.agenda-agreements h2{font-size:.8rem;margin-bottom:12px}.agenda-agreements li{font-size:.7rem;line-height:1.5}.agenda-agreements ul{gap:14px;padding-left:14px}.agenda-title{padding:12px 0}.agenda-title h2{font-size:1rem}.agenda-title h3{font-size:.9rem}.agenda-section{padding:12px!important}.agenda-section h3{font-size:.95rem}.agenda-poll-summary{flex-wrap:wrap;gap:8px}.agenda-rating-bars{gap:2px;font-size:.65rem}.agenda-rating-track{height:75px}.agenda-main .MuiButton-root{font-size:.7rem;min-width:0}.agenda-week-controls{gap:8px}}
+@media(prefers-reduced-motion:reduce){.agenda-rating-track>div{transition:none}}

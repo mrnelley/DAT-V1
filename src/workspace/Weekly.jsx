@@ -1,3 +1,4 @@
+import Agenda from './Agenda.jsx';
 import PlaylistAddOutlinedIcon from '@mui/icons-material/esm/PlaylistAddOutlined.js';
 import AdminEditor, { CreateButton } from './AdminEditor.jsx';
 import WeeklyPriorityList from './WeeklyPriorityList.jsx';
@@ -16,6 +17,10 @@ const actionLabel = status => status === 'blocked' ? 'Stuck' : status.replaceAll
 const maxPriorities = 12;
 const draftFor = record => { const draft = structuredClone(record?.draft || fresh()); draft.entries.forEach(e => { e.supportType = supportTypeFor(e); e.commitmentType = typeOf(e); e.tasks ||= []; }); return draft; };
 export default function Weekly() {
+ const {canNavigate=()=>true}=useWorkspace(),[surface,setSurface]=useState('tracker');
+ return <><nav className="workspace-choices" aria-label="Weekly dashboard"><Action aria-pressed={surface==='tracker'} primary={surface==='tracker'} onClick={()=>{if(canNavigate())setSurface('tracker');}}>Weekly tracker</Action><Action aria-pressed={surface==='agenda'} primary={surface==='agenda'} onClick={()=>{if(canNavigate())setSurface('agenda');}}>Agenda</Action></nav>{surface==='agenda'?<Agenda/>:<WeeklyTracker/>}</>;
+}
+function WeeklyTracker() {
   const { store, canNavigate } = useWorkspace(), operation = useOperation({ target: '#weekly-form' });
   const [state, setState] = useState({ data: null, selected: '', draft: fresh(), revision: 0, dirty: false, loading: true, error: '', refreshed: '', correction: '', blocked: false, adding: false, formOpen: false });
   const latest = useRef(state), generation = useRef(0);

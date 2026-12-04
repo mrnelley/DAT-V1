@@ -109,6 +109,10 @@ export const metricStore = {
   },
   list: department => rpc('compass_metric_entries', { target_department: department }),
   save: payload => rpc('compass_save_metric_entry', { payload }),
+  agenda: week => rpc('compass_agenda',{week_date:week}),
+  saveAgenda: payload => rpc('compass_save_agenda',{payload}),
+  saveAgendaAction: payload => rpc('compass_save_agenda_action',{payload}),
+  rateAgenda: payload => rpc('compass_rate_agenda',{payload}),
   weekly: week => rpc('compass_weekly_context', week ? { week_date: week } : {}),
   saveWeekly: (payload, finalizing) => rpc('compass_save_weekly', { payload, finalizing }),
 };

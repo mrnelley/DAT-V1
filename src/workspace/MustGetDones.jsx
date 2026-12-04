@@ -1,18 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent } from '@mui/material';
 import { useOperation, useResource, useUnsaved, useWorkspace, instant } from './hooks.js';
 import { Action, Check, Field, Notice, ResourceState } from './ui.jsx';
 
-export default function MustGetDones({ month, metrics, onOpenMetric }) {
+export default function MustGetDones({ month, metrics, onOpenMetric, table=false, theme }) {
  const {store}=useWorkspace(), resource=useResource(()=>store.commitments(month+'-01'),[store,month]);
+ useEffect(()=>{if(!table)return;const timer=setInterval(()=>{if(document.visibilityState!=='hidden')resource.reload();},15000);return()=>clearInterval(timer);},[table,resource.reload]);
  const op=useOperation(),[editing,setEditing]=useState(null),[creating,setCreating]=useState(false);
  const year=month.slice(0,4),quarter='Q'+Math.ceil(Number(month.slice(5,7))/3),quarterStart=year+'-'+String((Math.ceil(Number(month.slice(5,7))/3)-1)*3+1).padStart(2,'0')+'-01';
  const editable=resource.data?.canEdit && store.workspaceSession?.()?.allowWrites!==false;
  const save=async payload=>{await store.saveCommitment(payload);if(!await resource.reload())throw new Error('Saved, but the latest commitments could not reload. Refresh before editing again.');};
  return <ResourceState resource={resource}>{data=><section className="must-get-dones" aria-labelledby="must-get-dones-title">
-  <header className="commitments-heading"><div><p className="eyebrow">{year} must get dones</p><h2 id="must-get-dones-title">{year==='2026' && quarter==='Q4'?'Bringing it Home in Q4':quarter+' must get dones'}</h2></div><strong aria-live="polite">{data.items.filter(i=>i.completed).length} / {data.items.length} complete</strong></header>
+  <header className="commitments-heading"><div><p className="eyebrow">{year} must get dones</p><h2 id="must-get-dones-title">{table?`${quarter}, ${year} Must Get Dones — ${theme || 'No quarterly theme set'}`:year==='2026' && quarter==='Q4'?'Bringing it Home in Q4':quarter+' must get dones'}</h2></div><strong aria-live="polite">{data.items.filter(i=>i.completed).length} / {data.items.length} complete</strong></header>
   {editable && <Action onClick={()=>setCreating(true)}>Add must get done</Action>}{!data.items.length && <Notice>No commitments for {quarter} {year} yet.</Notice>}
   <Notice error={op.failed}>{op.message}</Notice>
+  {table ? <div className="agenda-table-wrap"><table><thead><tr>{['Priority','Goal','Current Status','Owner','Support'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{data.items.map(item=><tr key={item.id} data-commitment={item.id} className={item.completed?'is-complete':''}><td><strong>{item.title}</strong><div className="commitment-links">{item.metricIds.map(id=><Action key={id} onClick={()=>onOpenMetric(id)}>{metrics.find(m=>m.id===id)?.name || 'View linked KPI'}</Action>)}</div></td><td className="preserve-lines">{item.goal}</td><td><strong>{item.completed?'Complete':'Open'}</strong><p className="preserve-lines">{item.standing || 'No standing note.'}</p>{editable && <><Action onClick={()=>setEditing(item)} disabled={op.busy}>Edit standing</Action><Action disabled={op.busy} onClick={()=>op.run(()=>save({id:item.id,expectedRevision:item.revision,action:'complete',completed:!item.completed}),'Commitment updated.',{focus:false})}>{item.completed?'Reopen':'Mark complete'}</Action></>}</td><td>{item.owner}</td><td>{item.support}</td></tr>)}</tbody></table></div> : <>
   {[...new Set(data.items.map(i=>i.category))].map(category=><section key={category} className="commitment-group"><h3>{category}</h3>{data.items.filter(i=>i.category===category).map(item=><article key={item.id} className={'commitment-item'+(item.completed?' is-complete':'')} data-commitment={item.id}>
    <div><h4>{item.title}</h4><p>{item.goal}</p><p className="commitment-ownership"><strong>Owner:</strong> {item.owner}{item.support && <><br/><strong>Support:</strong> {item.support}</>}</p></div>
    <div><strong>Current standing</strong><p className="preserve-lines">{item.standing || 'No standing note.'}</p>{item.standing!==item.sourceStanding && <details><summary>Standing at launch</summary><p className="preserve-lines">{item.sourceStanding}</p></details>}{editable && <Action onClick={()=>setEditing(item)} disabled={op.busy}>Edit standing</Action>}</div>
@@ -21,6 +23,7 @@ export default function MustGetDones({ month, metrics, onOpenMetric }) {
     <div className="commitment-links">{item.metricIds.map(id=><Action key={id} onClick={()=>onOpenMetric(id)}>{metrics.find(m=>m.id===id)?.name || 'View linked KPI'}</Action>)}</div>
    </div>
   </article>)}</section>)}
+  </>}
   {creating && <CommitmentEditor quarterStart={quarterStart} metrics={metrics} save={save} close={()=>setCreating(false)}/>}
   {editing && <StandingEditor key={editing.id} item={editing} save={save} close={()=>setEditing(null)}/>}
  </section>}</ResourceState>;
