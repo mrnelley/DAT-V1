@@ -17,7 +17,7 @@ test('agenda week uses Eastern Monday across midnight, Sunday and DST boundaries
 test('Weekly nests Agenda on current week without changing the tracker planning default',async()=>{
  const requested=[],data=fixture(),store=storeFor(data,{weekly:async date=>{requested.push(['tracker',date]);return weeklyFixture();},agenda:async date=>{requested.push(['agenda',date]);return data;}});
  const h=await mount('Weekly',store);
- try{await until(()=>button(h.d,'Agenda'));click(h.w,button(h.d,'Agenda'));await until(()=>h.d.querySelector('.agenda-agreements'));
+ try{await until(()=>h.d.querySelector('[data-deck-next]'));click(h.w,h.d.querySelector('[data-deck-next]'));await until(()=>h.d.querySelector('.agenda-agreements'));
  assert.equal(requested.find(([type])=>type==='tracker')[1],undefined);assert.equal(requested.find(([type])=>type==='agenda')[1],week);
  assert.deepEqual([...h.d.querySelectorAll('.agenda-agreements li strong')].map(n=>n.textContent),teamAgreements);
  assert.match(h.d.body.textContent,/OPERATIONAL LEADERSHIP TEAM MEETING/);assert.match(h.d.body.textContent,/Team Building – Kim/);assert.match(h.d.body.textContent,/Next week: Meg/);
@@ -30,10 +30,10 @@ test('Weekly nests Agenda on current week without changing the tracker planning 
 test('agenda note failures retain edits, background refresh does not overwrite them and navigation protects them',async()=>{
  const data=fixture(),calls=[];let fail=true;
  const h=await mount('Weekly',storeFor(data,{weekly:async()=>weeklyFixture(),saveAgenda:async p=>{if(fail)throw Error('Save unavailable');calls.push(p);data.content=p.content;data.revision++;}}));
- try{click(h.w,button(h.d,'Agenda'));await until(()=>h.d.querySelector('[data-agenda-notes=gratitude]'));assert.equal(button(h.d,'Edit notes'),undefined);
+ try{click(h.w,h.d.querySelector('[data-deck-next]'));await until(()=>h.d.querySelector('[data-agenda-notes=gratitude]'));assert.equal(button(h.d,'Edit notes'),undefined);
  change(h.w,field(h.d,'Notes'),'Thank you for the resident support');
  h.w.dispatchEvent(new h.w.Event('focus'));await new Promise(r=>setTimeout(r,80));assert.equal(field(h.d,'Notes').value,'Thank you for the resident support');
- h.w.confirm=()=>false;click(h.w,button(h.d,'Weekly tracker'));assert.ok(h.d.querySelector('.meeting-agenda'));
+ h.w.confirm=()=>{throw Error('Sliding should preserve unsaved notes without a discard prompt');};click(h.w,h.d.querySelector('[data-deck-previous]'));assert.equal(h.d.querySelector('.weekly-deck').dataset.activePanel,'0');click(h.w,h.d.querySelector('[data-deck-next]'));assert.equal(field(h.d,'Notes').value,'Thank you for the resident support');
  submit(h.w,h.d.querySelector('[data-agenda-notes=gratitude]'));await until(()=>h.d.querySelector('[data-agenda-notes=gratitude] [role="alert"]'));assert.equal(field(h.d,'Notes').value,'Thank you for the resident support');
  fail=false;submit(h.w,h.d.querySelector('[data-agenda-notes=gratitude]'));await until(()=>!button(h.d,'Save notes'));assert.equal(calls[0].week,week);assert.equal(calls[0].content.gratitude,'Thank you for the resident support');assert.equal(calls[0].expectedRevision,0);
  }finally{h.close();}
@@ -79,4 +79,35 @@ test('inline notes are read-only without agenda save permission',async()=>{
   const h=await mount('Agenda',storeFor(fixture(overrides),overrides.canEdit?{workspaceSession:()=>({allowWrites:false})}:{}));
   try{await until(()=>h.d.querySelector('[data-agenda-notes] textarea'));assert.ok([...h.d.querySelectorAll('[data-agenda-notes] textarea')].every(t=>t.readOnly || t.getAttribute('aria-hidden')==='true'));assert.equal(button(h.d,'Save notes'),undefined);}finally{h.close();}
  }
+});
+
+
+test('Weekly carousel preserves the reporting week and unsaved priority form across slides',async()=>{
+ const requested=[],h=await mount('Weekly',storeFor(fixture(),{weekly:async date=>{requested.push(date);return {...weeklyFixture(),week:date || '2026-12-14'};}}));
+ try{await until(()=>h.d.querySelector('#weekly-week'));assert.equal(h.d.querySelector('.weekly-deck').dataset.activePanel,'0');assert.match(h.d.querySelector('.weekly-hero h2').textContent,/Everyone/);assert.equal(button(h.d,'Weekly tracker'),undefined);
+ change(h.w,h.d.querySelector('#weekly-week'),'2026-12-07');await until(()=>h.d.querySelector('#weekly-week').value==='2026-12-07'&&!h.d.querySelector('[data-refresh]').disabled);
+ click(h.w,h.d.querySelector('[data-view=mine]'));await until(()=>h.d.querySelector('[name=note]'));change(h.w,h.d.querySelector('[name=note]'),'Keep my unsaved priority context');
+ h.w.confirm=()=>{throw Error('Unexpected discard prompt');};click(h.w,h.d.querySelector('[data-deck-next]'));await until(()=>h.d.querySelector('[data-agenda-notes]'));assert.equal(h.d.querySelector('[data-deck-panel="0"]').getAttribute('aria-hidden'),'true');assert.ok(h.d.querySelector('[data-deck-panel="0"]').hasAttribute('inert'));
+ const unload=new h.w.Event('beforeunload',{cancelable:true});h.w.dispatchEvent(unload);assert.equal(unload.defaultPrevented,true);
+ click(h.w,h.d.querySelector('[data-deck-previous]'));assert.equal(h.d.querySelector('#weekly-week').value,'2026-12-07');assert.equal(h.d.querySelector('[name=note]').value,'Keep my unsaved priority context');assert.equal(h.d.querySelector('[data-deck-panel="1"]').getAttribute('aria-hidden'),'true');
+ }finally{h.close();}
+});
+
+test('Weekly carousel supports keyboard arrows, bounded swipes and ignores fields',async()=>{
+ const h=await mount('Weekly',storeFor(fixture(),{weekly:async()=>weeklyFixture()}));
+ const touch=(target,x1,y1,x2,y2)=>{const start=new h.w.Event('touchstart',{bubbles:true});Object.defineProperty(start,'touches',{value:[{clientX:x1,clientY:y1}]});const end=new h.w.Event('touchend',{bubbles:true});Object.defineProperty(end,'changedTouches',{value:[{clientX:x2,clientY:y2}]});h.w.flushTest(()=>{target.dispatchEvent(start);target.dispatchEvent(end);});};
+ try{await until(()=>h.d.querySelector('#weekly-week'));const deck=h.d.querySelector('.weekly-deck'),viewport=h.d.querySelector('.weekly-deck-viewport');assert.ok(h.d.querySelector('[data-deck-previous]').disabled);
+ touch(viewport,350,200,120,210);assert.equal(deck.dataset.activePanel,'1');await until(()=>h.d.querySelector('[data-agenda-notes]'));assert.ok(h.d.querySelector('[data-deck-next]').disabled);
+ touch(h.d.querySelector('[data-agenda-notes] textarea'),120,200,350,210);assert.equal(deck.dataset.activePanel,'1');touch(viewport,120,200,130,400);assert.equal(deck.dataset.activePanel,'1');
+ h.w.flushTest(()=>h.d.querySelector('.weekly-deck-controls').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true})));assert.equal(deck.dataset.activePanel,'0');
+ h.w.flushTest(()=>h.d.querySelector('.weekly-deck-controls').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})));assert.equal(deck.dataset.activePanel,'1');touch(viewport,120,200,350,210);assert.equal(deck.dataset.activePanel,'0');
+ }finally{h.close();}
+});
+
+test('Weekly carousel blocks a pending save and an open dialog',async()=>{
+ let complete;const h=await mount('Weekly',storeFor(fixture(),{weekly:async()=>weeklyFixture(),saveAgenda:()=>new Promise(resolve=>{complete=resolve;})}));
+ try{click(h.w,h.d.querySelector('[data-deck-next]'));await until(()=>h.d.querySelector('[data-agenda-notes]'));change(h.w,field(h.d,'Notes'),'Saving now');submit(h.w,h.d.querySelector('[data-agenda-notes=gratitude]'));await until(()=>complete);
+ click(h.w,h.d.querySelector('[data-deck-previous]'));assert.equal(h.d.querySelector('.weekly-deck').dataset.activePanel,'1');assert.match(h.d.querySelector('.weekly-deck-message').textContent,/Finish saving/);complete();await until(()=>!button(h.d,'Save notes'));
+ click(h.w,button(h.d,'Edit facilitator'));await until(()=>h.d.querySelector('[role=dialog]'));click(h.w,h.d.querySelector('[data-deck-previous]'));assert.equal(h.d.querySelector('.weekly-deck').dataset.activePanel,'1');
+ }finally{h.close();}
 });

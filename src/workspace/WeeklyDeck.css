@@ -1,0 +1,40 @@
+/* Weekly is one workspace with two persistent, manually controlled panels. */
+.weekly-deck{position:relative;isolation:isolate}
+.weekly-deck-header{position:sticky;top:10px;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 20px;margin:0 0 22px;border:1px solid var(--hdc-line);border-radius:16px;background:var(--hdc-white);box-shadow:0 6px 22px var(--hdc-shadow);font-family:var(--hdc-heading-font)}
+.weekly-deck-title{display:grid;gap:3px;color:var(--hdc-indigo);font-size:15px;font-weight:600}
+.weekly-deck-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--hdc-grass)}
+.weekly-deck-controls{display:flex;align-items:center;gap:16px;border-radius:10px}
+.weekly-deck-controls:focus-visible{outline:3px solid var(--hdc-grass);outline-offset:5px}
+.weekly-deck-arrow{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:9px 14px;border:1px solid var(--hdc-line);border-radius:10px;background:var(--hdc-white);color:var(--hdc-indigo);font:600 13px/1.4 var(--hdc-heading-font);cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
+.weekly-deck-arrow:not(:disabled):hover{background:var(--hdc-sky-tint);border-color:var(--hdc-indigo);box-shadow:0 3px 10px var(--hdc-shadow)}
+.weekly-deck-arrow:not(:disabled):active{background:var(--hdc-sand-tint)}
+.weekly-deck-arrow:focus-visible{outline:3px solid var(--hdc-grass);outline-offset:3px}
+.weekly-deck-arrow:disabled{color:var(--hdc-line);border-color:transparent;background:transparent;cursor:default}
+.weekly-deck-arrow svg{width:22px;height:22px}
+.weekly-deck-position{display:grid;gap:6px;justify-items:center;min-width:56px}
+.weekly-deck-count{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hdc-indigo)}
+.weekly-deck-count>span{font-weight:500;color:var(--hdc-muted)}
+.weekly-deck-marks{display:flex;gap:5px}
+.weekly-deck-marks i{width:17px;height:3px;background:var(--hdc-line);border-radius:3px;transition:background .2s}
+.weekly-deck-marks .is-current{background:var(--hdc-grass)}
+.weekly-deck-message{padding:12px 16px;border-radius:10px;background:var(--hdc-sand-tint);color:var(--hdc-indigo)}
+.weekly-deck-viewport{position:relative;overflow:clip;overflow-anchor:none}
+.weekly-deck-slide{position:absolute;top:0;left:0;width:100%;min-width:0;padding-top:8px;visibility:hidden;transition:transform .38s cubic-bezier(.22,.68,0,1),visibility 0s .38s}
+.weekly-deck-slide[data-deck-panel="0"]{transform:translateX(calc(-100% - 28px))}
+.weekly-deck-slide[data-deck-panel="1"]{transform:translateX(calc(100% + 28px))}
+.weekly-deck-slide.is-active{position:relative;transform:translateX(0);visibility:visible;transition:transform .38s cubic-bezier(.22,.68,0,1),visibility 0s}
+.weekly-deck[data-visited="true"][data-active-panel="1"] .weekly-deck-slide.is-active{animation:weekly-enter-right .38s cubic-bezier(.22,.68,0,1)}
+.weekly-deck[data-visited="true"][data-active-panel="0"] .weekly-deck-slide.is-active{animation:weekly-enter-left .38s cubic-bezier(.22,.68,0,1)}
+@keyframes weekly-enter-right{from{transform:translateX(calc(100% + 28px))}to{transform:translateX(0)}}
+@keyframes weekly-enter-left{from{transform:translateX(calc(-100% - 28px))}to{transform:translateX(0)}}
+@media(min-width:601px){.weekly-deck .agenda-agreements{top:100px;max-height:calc(100dvh - 120px)}}
+@media(max-width:600px){
+ .weekly-deck-header{top:6px;gap:10px;padding:12px;margin-bottom:16px;border-radius:12px;flex-wrap:wrap}
+ .weekly-deck-title{font-size:13px;gap:2px}
+ .weekly-deck-eyebrow{font-size:9px;letter-spacing:1px}
+ .weekly-deck-controls{gap:8px;margin-left:auto}
+ .weekly-deck-arrow{padding:8px;font-size:12px;gap:4px}
+ .weekly-deck-position{min-width:45px}
+}
+@media(max-width:420px){.weekly-deck-title{width:100%;grid-template-columns:1fr auto;align-items:center}.weekly-deck-controls{width:100%;justify-content:space-between}.weekly-deck-arrow:not(:disabled){min-width:150px}}
+@media(prefers-reduced-motion:reduce){.weekly-deck[data-visited] .weekly-deck-slide.is-active{animation:none}.weekly-deck-slide,.weekly-deck-slide.is-active,.weekly-deck-arrow,.weekly-deck-marks i{transition:none}}

@@ -71,7 +71,7 @@ export function useUnsaved(dirty, busy = false) {
   const workspace = useWorkspace();
   const latest = useRef({ dirty, busy }); latest.current = { dirty, busy };
   const canLeave = useCallback(() => !latest.current.busy && (!latest.current.dirty || window.confirm('Discard unsaved changes?')), []);
-  useEffect(() => workspace?.registerGuard(canLeave), [workspace?.registerGuard, canLeave]);
+  useEffect(() => workspace?.registerGuard(canLeave, () => latest.current), [workspace?.registerGuard, canLeave]);
   useEffect(() => {
     const beforeUnload = event => {
       if (latest.current.dirty || latest.current.busy) { event.preventDefault(); event.returnValue = ''; }

@@ -6,10 +6,10 @@ import {addDays,useOperation,useResource,useUnsaved,useWorkspace} from './hooks.
 import {actionStatuses,agendaDate,currentAgendaWeek,mondayFor,teamAgreements} from './agenda.js';
 
 export default function Agenda() {
- const {store,canNavigate=()=>true}=useWorkspace();
+ const {store,canNavigate=()=>true,weeklyPanelActive=true}=useWorkspace();
  const [week,setWeek]=useState(currentAgendaWeek),[editing,setEditing]=useState(null),[action,setAction]=useState(null);
  const resource=useResource(()=>store.agenda(week),[store,week]);
- useEffect(()=>{const timer=setInterval(()=>{if(document.visibilityState!=='hidden')resource.reload();},15000);return()=>clearInterval(timer);},[resource.reload]);
+ useEffect(()=>{if(!weeklyPanelActive)return;const timer=setInterval(()=>{if(document.visibilityState!=='hidden')resource.reload();},15000);return()=>clearInterval(timer);},[resource.reload,weeklyPanelActive]);
  const choose=value=>{if(value && canNavigate()){setEditing(null);setAction(null);setWeek(mondayFor(value));}};
  const refresh=async()=>{if(!await resource.reload())throw Error('Saved. Refresh the agenda to load the latest changes.');};
  return <section className="meeting-agenda" aria-label="Weekly meeting agenda">
