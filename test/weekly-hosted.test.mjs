@@ -127,3 +127,49 @@ for(const mode of ['read-only','limit'])test('priority addition respects '+mode,
  const data=weeklyFixture(),entries=Array.from({length:mode==='limit'?12:2},(_,i)=>({...priority('Priority '+i),supportType:'neither',objectiveId:''}));data.records=[{positionId:'finance',revision:1,draft:{capacity:'capacity',entries},submitted:{capacity:'capacity',entries}}];
  const h=await setup({workspaceSession:()=>({allowWrites:mode!=='read-only'})},data);try{click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>h.d.querySelector('.weekly-priority-card'));const plus=h.d.querySelector('[aria-label="Add priority"]');if(mode==='read-only'){assert.equal(plus,null);assert.ok([...h.d.querySelectorAll('.weekly-grip')].every(b=>b.disabled));}else assert.equal(plus.disabled,true);}finally{h.close();}
 });
+
+
+test('admin workspace saves meeting corrections without using the employee submission route',async()=>{
+ const data=weeklyFixture();let saved,ordinary=0,fail=true;
+ const h=await setup({workspaceSession:()=>({id:'admin-session',allowWrites:true}),saveWeekly:async()=>{ordinary++;},correctWeekly:async p=>{if(fail)throw Error('Correction failed');saved=p;data.records=[{positionId:'finance',revision:1,submittedRevision:1,draft:p.draft,submitted:p.draft}];}},data);
+ try {await mine(h);assert.ok(button(h.d,'Save admin correction'));click(h.w,h.d.querySelector('[name="capacity"][value="capacity"]'));
+ submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>h.d.body.textContent.includes('Enter a reason'));assert.equal(ordinary,0);
+ change(h.w,h.d.querySelector('[name="adminCorrectionReason"]'),'Late report in the wrong week');change(h.w,h.d.querySelector('[name="note"]'),'Meeting context');
+ submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>h.d.body.textContent.includes('Correction failed'));assert.equal(h.d.querySelector('[name="note"]').value,'Meeting context');
+ fail=false;submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>saved && !h.d.querySelector('[data-refresh]').disabled);
+ assert.equal(saved.action,'save');assert.equal(saved.week,data.week);assert.equal(saved.userId,'finance');assert.equal(saved.expectedRevision,0);assert.equal(ordinary,0);assert.match(h.d.body.textContent,/No submission credit awarded/);
+ }finally{h.close();}
+});
+
+test('admin can copy another week, remove a priority, and save to the selected week',async()=>{
+ const data=weeklyFixture(),source={...structuredClone(data),week:'2026-09-21',records:[{positionId:'finance',submitted:{capacity:'capacity',note:'From wrong week',entries:[{...priority('Keep'),supportType:'neither',objectiveId:''},{...priority('Remove'),supportType:'neither',objectiveId:''}]}}]};let saved;
+ const h=await setup({workspaceSession:()=>({id:'admin-session',allowWrites:true}),weekly:async week=>structuredClone(week===source.week?source:data),correctWeekly:async p=>{saved=p;}},data);
+ try{await mine(h);change(h.w,h.d.querySelector('input[type="date"]:not(#weekly-week)'),source.week);click(h.w,button(h.d,'Load priorities from week'));await until(()=>h.d.querySelectorAll('[data-field="title"]').length===2);
+ assert.equal(h.d.querySelector('#weekly-week').value,data.week);const remove=[...h.d.querySelectorAll('button')].filter(b=>/Remove priority/.test(b.textContent));assert.equal(remove.length,2);click(h.w,remove[1]);
+ change(h.w,h.d.querySelector('[name="adminCorrectionReason"]'),'Filed one week late');submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>saved);
+ assert.equal(saved.week,data.week);assert.equal(saved.draft.entries.length,1);assert.equal(saved.draft.entries[0].title,'Keep');assert.notEqual(saved.draft.entries[0].id,'Keep');assert.equal(source.records[0].submitted.entries.length,2);
+ }finally{h.close();}
+});
+
+test('admin deletion requires a reason and confirmation and retains failures for retry',async()=>{
+ const data=weeklyFixture(),doc={capacity:'capacity',entries:[{...priority('Mistaken priority'),supportType:'neither',objectiveId:''}]};data.records=[{positionId:'finance',revision:7,submittedRevision:7,draft:doc,submitted:doc}];let saved,fail=true;
+ const h=await setup({workspaceSession:()=>({id:'session',allowWrites:true}),correctWeekly:async p=>{if(fail)throw Error('Delete failed');saved=p;data.records=[{positionId:'finance',revision:8,draft:{capacity:'',note:'',entries:[]},submitted:null}];}},data);
+ try{click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>button(h.d,'Delete weekly priorities')&&!button(h.d,'Delete weekly priorities').disabled);click(h.w,button(h.d,'Delete weekly priorities'));await until(()=>h.d.body.textContent.includes('Enter a reason'));
+ change(h.w,h.d.querySelector('[name="adminCorrectionReason"]'),'Duplicate in wrong week');h.w.confirm=()=>false;click(h.w,button(h.d,'Delete weekly priorities'));assert.equal(saved,undefined);
+ h.w.confirm=()=>true;click(h.w,button(h.d,'Delete weekly priorities'));await until(()=>h.d.body.textContent.includes('Delete failed'));assert.match(h.d.body.textContent,/Mistaken priority/);
+ fail=false;click(h.w,button(h.d,'Delete weekly priorities'));await until(()=>saved&&!h.d.body.textContent.includes('Mistaken priority'));assert.equal(saved.action,'delete');assert.equal(saved.expectedRevision,7);assert.equal(saved.userId,'finance');
+ }finally{h.close();}
+});
+for(const mode of ['ordinary','view-only'])test('admin corrections unavailable to '+mode+' workspace',async()=>{
+ const h=await setup(mode==='view-only'?{workspaceSession:()=>({allowWrites:false})}:{});try{await mine(h);assert.equal(button(h.d,'Save admin correction'),undefined);assert.equal(button(h.d,'Delete weekly priorities'),undefined);assert.equal(h.d.querySelector('[name="adminCorrectionReason"]'),null);}finally{h.close();}
+});
+
+
+test('admin priority modal requires a reason and saves without employee submission credit',async()=>{
+ const data=weeklyFixture(),doc={capacity:'capacity',note:'',entries:[{...priority('Existing'),supportType:'neither',objectiveId:''}]};data.records=[{positionId:'finance',revision:1,submittedRevision:1,draft:doc,submitted:doc}];let saved,ordinary=0;
+ const h=await setup({workspaceSession:()=>({allowWrites:true}),saveWeekly:async()=>{ordinary++;},correctWeekly:async p=>{saved=p;data.records[0]={...data.records[0],draft:p.draft,submitted:p.draft,revision:2,submittedRevision:2};}},data);
+ try{click(h.w,h.d.querySelector('[data-view="mine"]'));await until(()=>h.d.querySelector('[aria-label="Add priority"]')&&!h.d.querySelector('[aria-label="Add priority"]').disabled);click(h.w,h.d.querySelector('[aria-label="Add priority"]'));await until(()=>h.d.querySelector('#weekly-priority-modal'));
+ change(h.w,h.d.querySelector('[data-field="title"]'),'Admin addition');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'Ready for meeting');submit(h.w,h.d.querySelector('#weekly-priority-modal'));await until(()=>h.d.body.textContent.includes('Enter a reason'));
+ change(h.w,h.d.querySelector('[name="modalCorrectionReason"]'),'Late report correction');submit(h.w,h.d.querySelector('#weekly-priority-modal'));await until(()=>saved&&!h.d.querySelector('[role="dialog"]'));assert.equal(ordinary,0);assert.equal(saved.action,'save');assert.equal(saved.draft.entries.length,2);assert.equal(saved.draft.entries[0].title,'Existing');
+ }finally{h.close();}
+});

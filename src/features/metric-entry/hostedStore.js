@@ -114,6 +114,7 @@ export const metricStore = {
   saveAgendaAction: payload => rpc('compass_save_agenda_action',{payload}),
   rateAgenda: payload => rpc('compass_rate_agenda',{payload}),
   weekly: week => rpc('compass_weekly_context', week ? { week_date: week } : {}),
+  correctWeekly: payload => directRpc('compass_admin_correct_weekly', { payload, workspace_session: workspace.current()?.id || null }),
   saveWeekly: (payload, finalizing) => rpc('compass_save_weekly', { payload, finalizing }),
 };
 

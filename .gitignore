@@ -65,3 +65,6 @@ supabase/seeds/**/RECONCILIATION.md
 Thumbs.db
 .idea/
 .vscode/
+
+# Generated reviews, screenshots, and presentation artifacts
+/output/

@@ -17,7 +17,7 @@ export default function Agenda() {
   <ResourceState resource={resource}>{data=>{
    const canEdit=data.canEdit && store.workspaceSession?.()?.allowWrites!==false, canAct=canEdit && data.isCurrentWeek;
    const content=data.content || {}, open=section=>setEditing({section,content:structuredClone(content),revision:data.revision});
-   const notes=(key,title)=><Panel className="agenda-section" key={key}><div className="agenda-section-heading"><h3>{title}</h3>{canEdit && <Action onClick={()=>open(key)}>Edit notes</Action>}</div><p className="preserve-lines">{content[key] || 'No notes yet.'}</p></Panel>;
+   const notes=(key,title)=><AgendaNotes key={week+key} section={key} title={title} week={week} value={content[key] || ''} canEdit={canEdit} reload={refresh}/>;
    return <><p className="agenda-week-notice"><strong>{data.isCurrentWeek?'Current week':'Viewing another week'} · {agendaDate(week)}</strong><br/>The agenda opens to the current week. Weekly priorities open to next week for planning. Admin can add or edit agenda action items only for the current week.</p>
     <div className="agenda-layout"><aside className="agenda-agreements"><h2>Team Agreements – The Non-Negotiables</h2><ul>{teamAgreements.map(text=><li key={text}><strong>{text}</strong></li>)}</ul></aside>
     <div className="agenda-main"><header className="agenda-title"><h2>OPERATIONAL LEADERSHIP TEAM MEETING</h2><h3>Agenda for {agendaDate(week)}</h3><p><strong>Rotating Facilitation (<em>ABC order</em>) – {data.facilitator}</strong></p>{canEdit && <Action onClick={()=>open('facilitator')}>Edit facilitator</Action>}<p><strong><em>Next week: {data.nextFacilitator}</em></strong></p></header>
@@ -38,6 +38,25 @@ export default function Agenda() {
    </>;
   }}</ResourceState>
  </section>;
+}
+function AgendaNotes({section,title,week,value,canEdit,reload}) {
+ const {store}=useWorkspace(),[draft,setDraft]=useState(value),[baseline,setBaseline]=useState(value),[dirty,setDirty]=useState(false),op=useOperation();
+ useUnsaved(dirty,op.busy);
+ useEffect(()=>{if(!dirty){setDraft(value);setBaseline(value);}},[value,dirty]);
+ const save=event=>{
+  event.preventDefault();
+  if(!canEdit || !dirty)return;
+  op.run(async()=>{
+   // Merge only this card into the latest agenda, retaining changes in other cards.
+   const latest=await store.agenda(week),current=latest.content?.[section] || '';
+   if(current!==draft){
+    if(current!==baseline)throw Error('These notes changed in another session. Your text is still here. Copy it before discarding changes to review the latest notes.');
+    await store.saveAgenda({week,expectedRevision:latest.revision,content:{...latest.content,[section]:draft}});
+   }
+   await reload();setDirty(false);
+  },'Notes saved.',{focus:false});
+ };
+ return <Panel className="agenda-section agenda-notes" component="form" onSubmit={save} data-agenda-notes={section}><h3>{title}</h3><Field label="Notes" name={section} multiline value={draft} placeholder="Add notes…" inputProps={{maxLength:10000,'aria-label':title+' notes'}} InputProps={{readOnly:!canEdit}} disabled={op.busy} onChange={e=>{if(canEdit){setDraft(e.target.value);setDirty(true);}}}/>{canEdit && dirty && <div className="workspace-actions"><Action primary type="submit" disabled={op.busy}>Save notes</Action><Action disabled={op.busy} onClick={()=>{setDirty(false);op.setMessage('');}}>Discard changes</Action></div>}<Notice error={op.failed}>{op.message}</Notice></Panel>;
 }
 function AgendaTable({title,columns,rows,edit}) {
  return <Panel className="agenda-section"><div className="agenda-section-heading"><h3>{title}</h3>{edit && <Action onClick={edit}>Edit {title==='PTO'?'PTO':'events'}</Action>}</div><div className="agenda-table-wrap"><table><thead><tr>{columns.map(([key,label])=><th key={key} scope="col">{label}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}>{columns.map(([key])=><td key={key} className="preserve-lines">{row[key]}</td>)}</tr>)}</tbody></table></div>{!rows.length && <p>No entries yet.</p>}</Panel>;

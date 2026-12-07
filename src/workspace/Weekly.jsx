@@ -21,11 +21,12 @@ export default function Weekly() {
  return <><nav className="workspace-choices" aria-label="Weekly dashboard"><Action aria-pressed={surface==='tracker'} primary={surface==='tracker'} onClick={()=>{if(canNavigate())setSurface('tracker');}}>Weekly tracker</Action><Action aria-pressed={surface==='agenda'} primary={surface==='agenda'} onClick={()=>{if(canNavigate())setSurface('agenda');}}>Agenda</Action></nav>{surface==='agenda'?<Agenda/>:<WeeklyTracker/>}</>;
 }
 function WeeklyTracker() {
-  const { store, canNavigate } = useWorkspace(), operation = useOperation({ target: '#weekly-form' });
+  const { store, canNavigate, access } = useWorkspace(), operation = useOperation({ target: '#weekly-form' });
   const [state, setState] = useState({ data: null, selected: '', draft: fresh(), revision: 0, dirty: false, loading: true, error: '', refreshed: '', correction: '', blocked: false, adding: false, formOpen: false });
   const latest = useRef(state), generation = useRef(0);
   const update = useCallback(change => { const next = { ...latest.current, ...(typeof change === 'function' ? change(latest.current) : change) }; latest.current = next; setState(next); }, []);
   const [progressPriority, setProgressPriority] = useState(null), [priorityModal, setPriorityModal] = useState(false);
+  const [copyWeek, setCopyWeek] = useState('');
   const [sorting, setSorting] = useState(false), [orderFeedback, setOrderFeedback] = useState(false);
   const theme = state.data?.quarterlyTheme;
   const [view, setView] = useState('rollup'), [search, setSearch] = useState(''), [department, setDepartment] = useState('');
@@ -56,23 +57,50 @@ function WeeklyTracker() {
   const { data, selected, draft } = state;
   const position = data?.people.find(p => p.id === selected), record = data?.records.find(r => r.userId === selected);
   const totalPriorities = draft.entries.length + (state.adding ? record?.submitted?.entries?.length || 0 : 0);
-  const readOnly = store.workspaceSession?.()?.allowWrites === false;
+  const workspaceSession = store.workspaceSession?.();
+  const readOnly = workspaceSession?.allowWrites === false;
+  const canCorrect = !readOnly && (access?.admin || workspaceSession?.allowWrites === true);
+  const correctionOnly = canCorrect && (!!workspaceSession || selected !== data?.userId);
   const editDraft = change => update(s => ({ draft: change(s.draft), dirty: true }));
   const editEntry = (index, change) => editDraft(d => { const entries=d.entries.map((entry,i)=>i===index?{...entry,...change,commitmentType:typeOf({...entry,...change})}:entry);return {...d,entries,...(change.supportType?{capacity:entries.some(e=>['enterprise','both'].includes(supportTypeFor(e)))?'enterprise':'capacity'}:{})}; });
-  const save = finalizing => {
+  const save = (finalizing, adminCorrection = correctionOnly) => {
     setOrderFeedback(false);
     if (!position?.canEdit || readOnly || state.blocked || state.loading || progressPriority) return;
+    if (adminCorrection && finalizing && !state.correction.trim()) { operation.reject('Enter a reason for the admin correction.'); return; }
     const document = structuredClone(draft);
     if (state.adding && record?.submitted) { document.entries = [...record.submitted.entries, ...document.entries]; document.note = [record.submitted.note, document.note].filter(Boolean).join('\n'); document.capacity = document.entries.some(e => e.objectiveId) ? 'enterprise' : 'capacity'; }
     if (document.entries.length) document.capacity = document.entries.some(e => e.objectiveId) ? 'enterprise' : 'capacity';
     if (finalizing) { const problem = weeklySubmissionProblem(document, Array.isArray(data.kpis), data.workplanContext?.tactics || []); if (problem) { operation.reject(problem); return; } }
     const payload = { userId: selected, week: data.week, expectedRevision: state.revision, draft: document, correctionReason: state.correction };
     operation.run(async () => {
-      await store.saveWeekly(payload, finalizing);
+      if (adminCorrection && finalizing) await store.correctWeekly({...payload, action:'save'});
+      else await store.saveWeekly(payload, finalizing);
       update({ dirty: false, blocked: true, adding: finalizing });
       if (!await load(data.week, false, finalizing)) throw new Error('Saved to Compass, but the latest data could not be loaded. Refresh before editing again.');
       if(finalizing)focusContent(document.entries.length ? '#my-submitted-priorities' : '#weekly-workspace');
-    }, finalizing ? 'Submitted to Compass.' : 'Draft saved to Compass.', { focus: false, pending: finalizing ? 'Submitting priorities…' : 'Saving draft…' });
+    }, finalizing ? adminCorrection ? 'Admin correction saved. No submission credit awarded.' : 'Submitted to Compass.' : 'Draft saved to Compass.', { focus: false, pending: finalizing ? 'Submitting priorities…' : 'Saving draft…' });
+  };
+  const removeReport = () => {
+    if (!canCorrect || operation.busy || state.loading || state.blocked || !record || !canLeave()) return;
+    if (!state.correction.trim()) { operation.reject('Enter a reason for the admin correction.'); return; }
+    if (!window.confirm(`Delete weekly priorities for ${position.title}, week of ${data.week}? The audit history and existing points will be retained.`)) return;
+    operation.run(async () => {
+      await store.correctWeekly({userId:selected,week:data.week,expectedRevision:record.revision,action:'delete',correctionReason:state.correction});
+      update({dirty:false,blocked:true,adding:false});
+      if (!await load(data.week)) throw new Error('Deleted, but refresh failed. Refresh before editing again.');
+    }, 'Weekly priorities deleted. Existing points unchanged.');
+  };
+  const copyReport = () => {
+    if (!canCorrect || !copyWeek || state.loading || state.blocked || !canLeave()) return;
+    operation.run(async () => {
+      const source = await store.weekly(copyWeek);
+      if (source.week === data.week) throw new Error('Choose a different source week.');
+      const sourceRecord = source.records.find(r => (r.userId || r.positionId) === selected);
+      if (!sourceRecord?.submitted) throw new Error('No submitted priorities for this person in that week.');
+      const copied = draftFor({draft:sourceRecord.submitted});
+      copied.entries = copied.entries.map(e => ({...e,id:crypto.randomUUID(),tasks:(e.tasks || []).map(t=>({...t,id:crypto.randomUUID()}))}));
+      update({draft:copied,dirty:true,adding:false,formOpen:true});
+    }, 'Priorities loaded. Review dates, then save the admin correction.');
   };
   const reorder = async (entries, movedId) => {
     if (!position?.canEdit || readOnly || operation.busy || state.loading || state.formOpen) return;
@@ -99,15 +127,15 @@ function WeeklyTracker() {
     <div className="weekly-toolbar"><nav className="workspace-choices weekly-view-navigation" aria-label="Weekly views">{[["mine","My priorities"],["rollup","Everyone’s priorities"],["review","Submission scoreboard"]].map(([key,label])=><Action key={key} primary={key==='mine'} className={key==='mine'?'weekly-personal-action':'weekly-secondary-view'} data-view={key} aria-pressed={view===key} disabled={operation.busy} onClick={()=>{setView(key);load(data.week,true);focusContent('#weekly-workspace');}}>{label}</Action>)}</nav><div className="weekly-freshness"><span role="status">{state.loading ? 'Refreshing…' : state.error ? 'Refresh failed · showing last loaded data' : 'Refreshed ' + instant(state.refreshed)}</span><Action data-refresh disabled={state.loading || operation.busy} onClick={() => load(data.week, !state.blocked)}>Refresh</Action></div></div>
     <div className="weekly-controls"><div className="week-picker"><Action aria-label="Previous week" disabled={operation.busy} onClick={() => { if (canLeave()) load(addDays(data.week, -7)); }}>←</Action><Field id="weekly-week" label="Week beginning" type="date" value={data.week} disabled={operation.busy} onChange={e => { if (e.target.value && canLeave()) load(e.target.value); }} /><Action aria-label="Next week" disabled={operation.busy} onClick={() => { if (canLeave()) load(addDays(data.week, 7)); }}>→</Action></div>{view === 'mine' && <Field id="weekly-position" label="Reporting person" value={selected} disabled={operation.busy || state.loading} onChange={e => { if (canLeave()) { const r = data.records.find(r => r.userId === e.target.value); update({ selected: e.target.value, draft: draftFor(r), adding:false, formOpen:!r?.submitted, revision: r?.revision || 0, dirty: false, correction: '' }); } }}>{data.people.filter(p => p.canEdit || p.id === selected).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</Field>}</div>
     <Notice error>{state.error}</Notice>{!orderFeedback && <Notice error={operation.failed}>{operation.message}</Notice>}
-    {view === 'rollup' ? <Board data={data} search={search} setSearch={setSearch} department={department} setDepartment={setDepartment} onProgress={(person,entry)=>setProgressPriority({person,entry})} readOnly={readOnly} /> : view === 'review' ? <Panel><h3>{data.week.slice(0, 4)} submission scoreboard</h3><div className="review-table"><table><thead><tr><th>Person</th><th>Points this year</th><th>Current points</th></tr></thead><tbody>{data.people.filter(p => p.points != null).map(p => <tr key={p.id}><td>{p.title}</td><td>{data.events.filter(e => e.userId === p.id).reduce((sum, e) => sum + e.points, 0)}</td><td>{p.points}</td></tr>)}</tbody></table></div></Panel> : !position?.canEdit ? <Notice>Select your name to edit, or use Everyone’s priorities to review submissions.</Notice> : <><div className="workspace-actions">{state.formOpen && record?.submitted && <Action onClick={()=>{if(canLeave())update({formOpen:false,dirty:false});}}>Close editor</Action>}</div>{state.formOpen && <div className="weekly-layout">
+    {view === 'rollup' ? <Board data={data} search={search} setSearch={setSearch} department={department} setDepartment={setDepartment} onProgress={(person,entry)=>setProgressPriority({person,entry})} readOnly={readOnly} /> : view === 'review' ? <Panel><h3>{data.week.slice(0, 4)} submission scoreboard</h3><div className="review-table"><table><thead><tr><th>Person</th><th>Points this year</th><th>Current points</th></tr></thead><tbody>{data.people.filter(p => p.points != null).map(p => <tr key={p.id}><td>{p.title}</td><td>{data.events.filter(e => e.userId === p.id).reduce((sum, e) => sum + e.points, 0)}</td><td>{p.points}</td></tr>)}</tbody></table></div></Panel> : !position?.canEdit ? <Notice>Select your name to edit, or use Everyone’s priorities to review submissions.</Notice> : <><div className="workspace-actions">{state.formOpen && record?.submitted && <Action onClick={()=>{if(canLeave())update({formOpen:false,dirty:false});}}>Close editor</Action>}</div>{canCorrect && <Panel><h3>Admin correction</h3><p>Save priorities for {position.title} in the selected week without submission credit. Existing points stay unchanged.</p><Field name="adminCorrectionReason" label="Correction reason" inputProps={{maxLength:1000}} value={state.correction} disabled={operation.busy || state.loading || state.blocked} onChange={e=>update({correction:e.target.value})}/><div className="workspace-actions"><Field label="Copy from week" type="date" value={copyWeek} disabled={operation.busy} onChange={e=>setCopyWeek(e.target.value)}/><Action disabled={operation.busy || state.loading || state.blocked || !copyWeek} onClick={copyReport}>Load priorities from week</Action>{record && <Action disabled={operation.busy || state.loading || state.blocked} onClick={removeReport}>Delete weekly priorities</Action>}</div></Panel>}{state.formOpen && <div className="weekly-layout">
       <Panel component="form" id="weekly-form" onSubmit={event => { event.preventDefault(); save(true); }}>
         {progressPriority && <Notice>Close the KPI progress dialog to edit or submit weekly priorities.</Notice>}
         <fieldset disabled={operation.busy || state.blocked || readOnly || !!progressPriority} className="workspace-fieldset"><legend>Can you prioritize an enterprise initiative this week?</legend><RadioGroup name="capacity" value={draft.capacity} onChange={e => editDraft(d => ({ ...d, capacity: e.target.value }))}><FormControlLabel value="enterprise" control={<Radio />} label="Yes, I can make an enterprise commitment." /><FormControlLabel value="capacity" control={<Radio />} label="I can’t prioritize an enterprise initiative this week." /></RadioGroup>
           <Field label="Context (optional)" name="note" multiline inputProps={{ maxLength: 2000 }} value={draft.note} onChange={e => editDraft(d => ({ ...d, note: e.target.value }))} />
           {draft.entries.map((entry, index) => <PriorityEditor key={entry.id} entry={entry} index={index} data={data} position={position} disabled={operation.busy || state.blocked || readOnly} onChange={change => editEntry(index, change)} remove={() => { if ((!entry.title && !entry.desiredResult && !entry.tasks?.length) || window.confirm(`Remove priority ${index + 1} and its action items?`)) { editDraft(d => ({ ...d, entries: d.entries.filter((_, i) => i !== index) })); focusContent('#weekly-form [data-add]'); } }} />)}
           <Action data-add disabled={totalPriorities >= maxPriorities} onClick={() => { focusContent(`#weekly-priority-${draft.entries.length}`, { firstField: true }); editDraft(d => ({ ...d, entries: [...d.entries, { id: crypto.randomUUID(), title: '', desiredResult: '', supportType: d.capacity === 'capacity' ? 'department' : 'enterprise', commitmentType: d.capacity === 'capacity' ? 'department' : 'enterprise', objectiveId: '', departmentPriorityId: '', projectReference: '', due: addDays(data.week, 4), status: 'good', support: '', kpiIds: [], tasks: [] }] })); }}>Add priority</Action><p role="status">{totalPriorities} of {maxPriorities} priorities{totalPriorities >= maxPriorities ? ' · Weekly limit reached' : ''}</p>
-          <Action data-carry onClick={carry}>Bring forward last week</Action><Field name="correctionReason" label="Correction note (optional)" inputProps={{ maxLength: 1000 }} value={state.correction} onChange={e => update({ correction: e.target.value, dirty: true })} /><p>{record?.firstAt ? `Submitted ${instant(record.firstAt)}. ${record.revision !== record.submittedRevision ? 'Unpublished draft changes.' : ''}` : 'Not yet submitted.'}</p>
-          <div className="workspace-actions"><Action data-save-draft disabled={state.loading || operation.busy} onClick={() => save(false)}>Save draft</Action><Action primary type="submit" disabled={state.loading}>{operation.busy ? 'Submitting…' : state.adding ? 'Submit additional priorities' : record?.firstAt ? 'Update submission' : 'Submit this week'}</Action></div>
+          <Action data-carry onClick={carry}>Bring forward last week</Action>{!canCorrect && <Field name="correctionReason" label="Correction note (optional)" inputProps={{ maxLength: 1000 }} value={state.correction} onChange={e => update({ correction: e.target.value, dirty: true })} />}{canCorrect && record?.submitted && !record?.firstAt && <p>Admin-entered priorities · no submission credit.</p>}<p>{record?.firstAt ? `Submitted ${instant(record.firstAt)}. ${record.revision !== record.submittedRevision ? 'Unpublished draft changes.' : ''}` : 'Not yet submitted.'}</p>
+          <div className="workspace-actions"><Action data-save-draft disabled={state.loading || operation.busy} onClick={() => save(false)}>Save draft</Action><Action primary type="submit" disabled={state.loading}>{operation.busy ? 'Saving…' : correctionOnly ? 'Save admin correction' : state.adding ? 'Submit additional priorities' : record?.firstAt ? 'Update submission' : 'Submit this week'}</Action>{canCorrect && !correctionOnly && <Action disabled={state.loading || operation.busy} onClick={()=>save(true,true)}>Save admin correction</Action>}</div>
         </fieldset>{readOnly && <Notice>Viewing only. Return to Admin and enable saving to test changes.</Notice>}
       </Panel><aside className="weekly-side"><Panel><p className="eyebrow">My submission points</p><div className="score-value">{position.points ?? '—'}</div><dl><dt>On-time enterprise priority</dt><dd>+5</dd><dt>On-time workplan or independent priority</dt><dd>+3</dd><dt>On-time opt-out without priorities</dt><dd>0</dd><dt>Submitted during grace</dt><dd>−3</dd><dt>Missed after grace</dt><dd>−10</dd></dl><p className="weekly-note">Grace ends {instant(data.boundaries.grace_at)}. One award per week.</p></Panel></aside>
     </div>}</>}
@@ -115,7 +143,7 @@ function WeeklyTracker() {
       <header className="weekly-priorities-heading"><h3>Priorities</h3><div className="weekly-priorities-tools">{orderFeedback && <span className={operation.failed?"weekly-order-feedback error":"weekly-order-feedback"} role={operation.failed?"alert":"status"}>{operation.message}</span>}{position?.canEdit && !readOnly && !state.formOpen && <Action disabled={operation.busy || state.loading || state.blocked} onClick={()=>{if(canLeave()){setOrderFeedback(false);update({draft:draftFor(record),adding:false,dirty:false,formOpen:true});}}}>Edit submitted priorities</Action>}{position?.canEdit && !readOnly && <CreateButton label="Add priority" disabled={operation.busy || state.loading || state.blocked || state.formOpen || record.submitted.entries.length >= maxPriorities} onClick={()=>{if(canLeave())setPriorityModal(true);}} />}</div></header>
       <WeeklyPriorityList entries={record.submitted.entries} disabled={!position?.canEdit || readOnly || operation.busy || state.loading || state.blocked || state.formOpen} onReorder={reorder} onSorting={setSorting} renderEntry={entry=><><p className="priority-result">{entry.desiredResult}</p><PriorityAlignment entry={entry} data={data}/><div className="priority-meta"><span>Due {entry.due}</span><span>{(entry.tasks || []).filter(t=>t.status==='complete').length} / {(entry.tasks || []).length} action items complete</span></div>{entry.tasks?.length>0 && <><details><summary>View action items</summary><ul>{entry.tasks.map(task=><li key={task.id}>{task.title} · {actionLabel(task.status || 'open')}</li>)}</ul></details>{store.attention && <Action onClick={()=>window.dispatchEvent(new CustomEvent('compass-open-actions',{detail:{title:entry.title}}))}>Update action items</Action>}</>}{entry.support && <p className="priority-support"><strong>Support needed</strong> {entry.support}</p>}{entry.kpiIds?.length>0 && position?.canEdit && !readOnly && <Action onClick={()=>{if(canLeave())setProgressPriority({person:position,entry});}}>Record KPI progress</Action>}</>} />
     </section>}
-    {priorityModal && <AdminEditor title="Add priority" close={()=>setPriorityModal(false)}><PriorityModalForm data={data} position={position} onSaved={async()=>{setPriorityModal(false);update({blocked:true});await load(data.week,true);focusContent('#my-submitted-priorities');}} /></AdminEditor>}
+    {priorityModal && <AdminEditor title="Add priority" close={()=>setPriorityModal(false)}><PriorityModalForm data={data} position={position} adminCorrection={correctionOnly} correctionReason={state.correction} onSaved={async()=>{setPriorityModal(false);update({blocked:true});await load(data.week,true);focusContent('#my-submitted-priorities');}} /></AdminEditor>}
     <Dialog PaperProps={{className:"react-workspace workspace-dialog"}} open={!!progressPriority} onClose={()=>{if(canLeave())setProgressPriority(null);}} fullWidth maxWidth="sm" aria-labelledby="weekly-progress-title"><DialogTitle id="weekly-progress-title">Record KPI progress</DialogTitle><DialogContent>{progressPriority && <><p>{progressPriority.entry.title}</p><MetricEntry key={progressPriority.person.id+data.week+progressPriority.entry.id} linkedPriority={{weeklyUserId:progressPriority.person.id,weeklyWeek:data.week,priorityId:progressPriority.entry.id}} reportingDepartment={progressPriority.person.department} allowedMetricIds={progressPriority.entry.kpiIds || []} onCancel={()=>setProgressPriority(null)} onSaved={async()=>{setProgressPriority(null);load(data.week,true);return true;}}/></>}</DialogContent></Dialog>
   </div>;
 }
@@ -197,8 +225,9 @@ function PriorityAlignment({entry,data}) {
  return <>{supportTypeFor(entry)==='neither' && <p className="priority-alignment"><span>Independent priority</span></p>}{entry.objectiveId && <p className="priority-alignment"><span>Enterprise</span>{objective?.title || 'Enterprise priority'}</p>}{entry.departmentPriorityId && <p className="priority-alignment"><span>Department</span>{work?`${work.department} · ${work.title}`:'Department workplan priority'}</p>}</>;
 }
 
-function PriorityModalForm({ data, position, onSaved }) {
+function PriorityModalForm({ data, position, onSaved, adminCorrection = false, correctionReason = '' }) {
   const { store } = useWorkspace(), operation = useOperation({target:'#weekly-priority-modal'});
+  const [reason,setReason] = useState(correctionReason);
   const [dirty, setDirty] = useState(false);
   const [entry, setEntry] = useState(()=>({id:crypto.randomUUID(),title:'',desiredResult:'',supportType:'neither',commitmentType:'department',objectiveId:'',departmentPriorityId:'',projectReference:'',due:addDays(data.week,4),status:'good',support:'',kpiIds:[],tasks:[]}));
   useUnsaved(dirty,operation.busy);
@@ -207,18 +236,25 @@ function PriorityModalForm({ data, position, onSaved }) {
     const document={capacity:entry.objectiveId?'enterprise':'capacity',note:'',entries:[entry]};
     const problem=weeklySubmissionProblem(document,Array.isArray(data.kpis),data.workplanContext?.tactics || []);
     if(problem){operation.reject(problem);return;}
+    if(adminCorrection && !reason.trim()){operation.reject('Enter a reason for the admin correction.');return;}
     operation.run(async()=>{
       // Appending is safe against another editor: the server merges into the current
       // report under its row lock. Never send a stale copy of the existing priorities.
       const latest=await store.weekly(data.week),record=latest.records.find(r=>(r.userId || r.positionId)===position.id);
-      await store.saveWeekly({userId:position.id,week:data.week,expectedRevision:record?.revision,action:'append',entry},true);
+      if(adminCorrection) {
+        if(!record?.submitted) throw new Error('The report changed. Close this dialog and refresh.');
+        if(record.submittedRevision!=null && record.revision!==record.submittedRevision) throw new Error('This report has unpublished edits. Close this dialog and use Edit submitted priorities to review them.');
+        const corrected={...record.submitted,entries:[...record.submitted.entries,entry]};
+        corrected.capacity=corrected.entries.some(e=>e.objectiveId)?'enterprise':'capacity';
+        await store.correctWeekly({userId:position.id,week:data.week,expectedRevision:record.revision,action:'save',draft:corrected,correctionReason:reason});
+      } else await store.saveWeekly({userId:position.id,week:data.week,expectedRevision:record?.revision,action:'append',entry},true);
       setDirty(false);
       await onSaved();
-    },'Priority added.',{focus:false,pending:'Adding priority…'});
+    },adminCorrection?'Admin correction saved. No submission credit awarded.':'Priority added.',{focus:false,pending:'Adding priority…'});
   };
   return <form id="weekly-priority-modal" onSubmit={save}>
     <Notice error={operation.failed}>{operation.message}</Notice>
-    <fieldset className="workspace-fieldset" disabled={operation.busy}><PriorityEditor entry={entry} index={0} data={data} position={position} disabled={operation.busy} onChange={change=>{setDirty(true);setEntry(e=>({...e,...change,commitmentType:typeOf({...e,...change})}));}} /></fieldset>
+    <fieldset className="workspace-fieldset" disabled={operation.busy}>{adminCorrection && <><p>Admin correction · no submission credit.</p><Field label="Correction reason" name="modalCorrectionReason" required inputProps={{maxLength:1000}} value={reason} onChange={e=>{setReason(e.target.value);setDirty(true);}}/></>}<PriorityEditor entry={entry} index={0} data={data} position={position} disabled={operation.busy} onChange={change=>{setDirty(true);setEntry(e=>({...e,...change,commitmentType:typeOf({...e,...change})}));}} /></fieldset>
     <div className="weekly-modal-actions"><Action disabled={operation.busy} onClick={()=>document.querySelector('[aria-label="Close editor"]')?.click()}>Cancel</Action><Action primary type="submit" disabled={operation.busy}>{operation.busy?'Adding…':'Add priority'}</Action></div>
   </form>;
 }
