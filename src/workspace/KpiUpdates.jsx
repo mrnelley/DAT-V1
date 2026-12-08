@@ -20,7 +20,7 @@ export default function KpiUpdates() {
   const month = date.slice(0,7);
   const resource = useResource(async()=>{const [data,access] = await Promise.all([store.scorecards(month),store.context()]);return {...data,access};},[store,month]);
   const change = (setter,value) => {if(canNavigate()){setter(value);setSelected('');}};
-  return <><h3>Update scorecards <Help label="Quick KPI updates">Record a dated result using the KPI’s published measurement rules. Its signal is calculated from the result and goal. Shared KPIs update everywhere they appear.</Help></h3>
+  return <><h3>Update scorecards <Help label="Quick KPI updates">Record a dated result using the KPI’s published measurement rules. Department heads and authorized reporters set the KPI signal with their progress updates. Shared KPIs update everywhere they appear.</Help></h3>
 
     <Choices label="Entry type" items={[["result","Result"],["baseline","Baseline"]]} value={mode} onChange={next=>{if(canNavigate())setMode(next);}}/>
     <div className="kpi-update-filters"><Field label={mode==='baseline' ? 'Baseline date' : 'Date observed'} type="date" required value={date} onChange={e=>{if(e.target.value)change(setDate,e.target.value);}}/><Field label="Search KPIs" type="search" value={search} onChange={e=>change(setSearch,e.target.value)}/></div>

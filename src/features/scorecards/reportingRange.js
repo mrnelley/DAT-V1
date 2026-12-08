@@ -1,10 +1,11 @@
+import { ownerSignal } from './kpiSignals.js';
 import { annualTargetAt, baselineAt, historicalMetric, methodAt } from './kpiMethods.js';
 import { calculateResult, progressStatus } from './kpiProgress.js';
 import { assessmentTarget } from './scorecardGroups.js';
 import { groupStatus } from './rollups.js';
 
 export function metricOnDate(metric,date,observations=[]) {
-  const historical=historicalMetric(metric,date,observations);if(historical)return historical;
+  const historical=historicalMetric(metric,date,observations);if(historical)return {...historical,...(metric.signals?{signals:metric.signals,signalOwners:metric.signalOwners,reporters:metric.reporters}:{})};
   const method=methodAt(metric,date);
   const configuration=method?.configuration || metric;
   const baseline=baselineAt(metric,date,configuration);
@@ -21,12 +22,13 @@ export function readingOnDate(metric,observations,checkpoint) {
   const latest=[...candidates].sort((a,b)=>(a.observedOn+':'+(a.recordedAt || '')+':'+a.id).localeCompare(b.observedOn+':'+(b.recordedAt || '')+':'+b.id)).at(-1);
   const baseline=!latest && effective.baseline?.date<=date && (metric.baselines?.some(b=>b.date===effective.baseline?.date) || effective.baseline?.date.slice(0,4)===date.slice(0,4)) ? effective.baseline : null;
   const value=baseline ? baseline.value : calculateResult(effective,candidates);
-  return {id:date+order,period:date,label:date.slice(5),value,status:progressStatus(baseline?null:value,assessmentTarget(effective)),target:effective.target,unit:effective.unit,methodId:effective.method?.id,version:effective.method?.version,observedOn:latest?.observedOn,baseline:!!baseline,carried:!!latest && latest.observedOn<date,state:value==null?'missing':'reported'};
+  return {id:date+order,period:date,label:date.slice(5),value,status:ownerSignal(metric,date,progressStatus(baseline?null:value,assessmentTarget(effective))),target:effective.target,unit:effective.unit,methodId:effective.method?.id,version:effective.method?.version,observedOn:latest?.observedOn,baseline:!!baseline,carried:!!latest && latest.observedOn<date,state:value==null?'missing':'reported'};
 }
 export function rangeDates(metrics,observations,start,end) {
   const dates=new Set([start,end]);
   for(const e of observations)if(e.observedOn>=start && e.observedOn<=end)dates.add(e.observedOn);
   for(const metric of metrics){
+    for(const signal of metric.signals || [])if(signal.official && signal.observedOn>=start && signal.observedOn<=end)dates.add(signal.observedOn);
     for(const method of metric.methods || [])if(method.effective_from>=start && method.effective_from<=end)dates.add(method.effective_from);
     for(const target of metric.annualTargets || [])if(target.effectiveMonth>=start && target.effectiveMonth<=end)dates.add(target.effectiveMonth);
     for(const baseline of metric.baselines || [])if(baseline.date>=start && baseline.date<=end)dates.add(baseline.date);

@@ -57,14 +57,15 @@ export const metricStore = {
   context: () => rpc('compass_metric_context'),
   access: () => rpc('compass_access_context'),
   async scorecards(month) {
-    const [data,targets]=await Promise.all([rpc('compass_scorecard_data',{report_month:`${month}-01`}),rpc('compass_scorecard_targets',{target_year:Number(month.slice(0,4))})]);
-    return {...data,targets};
+    const [data,targets,domainData]=await Promise.all([rpc('compass_scorecard_data',{report_month:`${month}-01`}),rpc('compass_scorecard_targets',{target_year:Number(month.slice(0,4))}),rpc('compass_domain_signals',{plan_year:Number(month.slice(0,4))})]);
+    return {...data,targets,domainSignals:domainData.domains};
   },
-  scorecardRange: (start,end) => rpc('compass_scorecard_range',{start_date:start,end_date:end}),
+  async scorecardRange(start,end) {const [data,domains]=await Promise.all([rpc('compass_scorecard_range',{start_date:start,end_date:end}),rpc('compass_domain_signals',{plan_year:Number(end.slice(0,4))})]);return {...data,domainSignals:domains.domains};},
   attention: () => rpc('compass_attention_context'),
   completeAlert: payload => rpc('compass_complete_alert',{payload}),
   saveActionProgress: payload => rpc('compass_save_action_progress',{payload}),
   baselineContext: metricId => rpc('compass_baseline_context',{metric_key:metricId}),
+  saveKpiSignal: payload => rpc('compass_save_kpi_signal',{payload}),
   saveBaseline: payload => rpc('compass_save_baseline',{payload}),
   reportingControls: () => rpc('compass_admin_reporting_controls'),
   reminderActionChoices: payload => rpc('compass_admin_reminder_action_choices',{payload}),
@@ -79,7 +80,8 @@ export const metricStore = {
   saveCommitment: payload => rpc('compass_save_commitment', {payload}),
   workplans: year => rpc('compass_workplans', {plan_year:year}),
   saveWorkplan: payload => rpc('compass_save_workplan', {payload}),
-  kpiCatalog: year => rpc('compass_kpi_catalog', {plan_year:year}),
+  async kpiCatalog(year) {const [data,domains]=await Promise.all([rpc('compass_kpi_catalog',{plan_year:year}),rpc('compass_domain_signals',{plan_year:year})]);return {...data,domainSignals:domains.domains};},
+  saveDomainSignal: payload => rpc('compass_save_domain_signal',{payload}),
   saveKpiDraft: payload => rpc('compass_admin_save_kpi_draft', {payload}),
   unlockKpi: payload => rpc('compass_admin_unlock_kpi', {payload}),
   publishKpi: payload => rpc('compass_admin_publish_kpi', {payload}),

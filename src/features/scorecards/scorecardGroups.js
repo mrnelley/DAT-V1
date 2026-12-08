@@ -1,3 +1,4 @@
+import { ownerSignal } from './kpiSignals.js';
 import { canonicalKpiId } from './kpiIdentity.js';
 import { approvedAnnualDomains, annualMetricIds } from './annual2026.js';
 import { pillars, strategicMetrics } from '../planning/catalog.js';
@@ -15,7 +16,7 @@ const outcomeSources = {
 export function metricReading(metric, observations, month) {
   const series = progressSeries(metric, observations, month);
   const reading = series.at(-1);
-  return { metric, series, reading, status: progressStatus(reading?.baseline ? null : reading?.value, assessmentTarget(metric)) };
+  return { metric, series, reading, status: ownerSignal(metric,month+'-31',progressStatus(reading?.baseline ? null : reading?.value, assessmentTarget(metric))) };
 }
 export function assessmentTarget(metric) { return ['review','provisional','baseline'].includes(metric.goalStatus) ? null : metric.target; }
 export const goalLabels = { tracking:'Tracking only', unset:'Target not set', review:'Target needs clarification', provisional:'Provisional target', baseline:'Establishing baseline' };
@@ -36,7 +37,7 @@ export function scorecardGroups({ kind, data, metrics, observations, month, regi
       const goalIds = new Set((data.annualObjectives || []).filter(goal => goal.strategic_measure_id === outcome.id).map(goal => goal.id));
       const related = metrics.filter(m => m.planned && goalIds.has(m.annualObjectiveId));
       const series = result.series.map(point => ({ ...point, target: typeof target?.value === 'number' ? target : null }));
-      return { ...result, series, id: outcome.id, source, outcome, related, status: target ? targetStatus(result.reading?.baseline ? null : result.reading?.value, target) : 'pending' };
+      return { ...result, series, id: outcome.id, source, outcome, related, status: Array.isArray(source?.signals) ? (related.length?groupStatus(related.map(read)):result.status) : target ? targetStatus(result.reading?.baseline ? null : result.reading?.value, target) : 'pending' };
     })));
   }
   if (kind === 'leadership') {
@@ -72,6 +73,7 @@ export function scorecardMetrics(data, month, region) {
     const filtered = region ? { ...metric, target: null, annualTargets: [], methods: metric.methods?.map(version => ({
       ...version, configuration: { ...version.configuration, target: null, baseline: null },
     })), baseline: null } : metric;
-    return historicalMetric(filtered,month+'-31',data.observations || []) || metricForMonth(filtered, month);
+    const result=historicalMetric(filtered,month+'-31',data.observations || []) || metricForMonth(filtered, month);
+    return {...result,...(metric.signals?{signals:metric.signals,signalOwners:metric.signalOwners,reporters:metric.reporters}:{})};
   });
 }

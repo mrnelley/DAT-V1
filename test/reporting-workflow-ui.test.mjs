@@ -9,7 +9,7 @@ test('annual ranges retain a bad week, search KPIs, and move filters into a dial
   assert.match(h.d.querySelector('[data-measure="finance-1"]').textContent,/120 days/);assert.equal(h.d.querySelector('[name="scorecardScope"]'),null);
   click(h.w,h.d.querySelector('[aria-label="Filter scorecard"]'));await until(()=>h.d.querySelector('[role="dialog"] [name="scorecardScope"]'));click(h.w,button(h.d,'Done'));await until(()=>!h.d.querySelector('[role="dialog"]'));
   change(h.w,h.d.querySelector('input[type="search"]'),'Days cash');assert.equal(h.d.querySelectorAll('.scorecard-group').length,1);
-  click(h.w,h.d.querySelector('[data-measure="finance-1"]'));await until(()=>h.d.querySelector('.signal-history'));assert.match(h.d.querySelector('.signal-history').textContent,/2027-02-08/);assert.ok(requests.some(([start,end])=>start==='2027-02-01'&&end==='2027-02-28'));
+  click(h.w,h.d.querySelector('[data-measure="finance-1"]'));await until(()=>h.d.querySelector('.kpi-chart'));assert.equal(h.d.querySelector('.signal-history'),null);assert.ok([...h.d.querySelectorAll('svg g[tabindex]')].some(p=>p.getAttribute('aria-label')?.includes('2027-02-08')));assert.ok(requests.some(([start,end])=>start==='2027-02-01'&&end==='2027-02-28'));
  }finally{h.close();}
 });
 test('weekly searches linked KPI names and opens a collapsed submission only for editing',async()=>{

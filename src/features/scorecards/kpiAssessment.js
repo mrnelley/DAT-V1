@@ -7,6 +7,7 @@ export function assessmentNeeds(metric, reading = {}) {
   } else if (metric.target?.value == null && metric.goalStatus !== 'tracking') {
     needs.push({type:'target', label:'Target not set', action:'Set target'});
   }
+  if (Array.isArray(metric.signals) && !metric.signals.some(s=>s.official)) needs.push({type:'signal',label:'KPI signal not reported',action:'Record KPI signal'});
   if (reading.value == null || reading.baseline) needs.push({type:'progress', label:reading.baseline ? 'Only a baseline recorded' : 'Result not reported', action:'Record progress'});
   return needs;
 }

@@ -16,7 +16,7 @@ test('annual scorecard restores ten domains and opens KPI records from the card'
   await until(()=>h.d.querySelector('.scorecard-drawer'));
   const drawer=h.d.querySelector('.scorecard-drawer');
   assert.match(drawer.textContent,/Build resilience/);assert.match(drawer.textContent,/Long-term financial strength/);
-  assert.match(drawer.textContent,/Owners: Finance/);assert.match(drawer.textContent,/Bank balances/);
+  assert.match(drawer.textContent,/Department: Finance/);assert.match(drawer.textContent,/Bank balances/);
   assert.ok(drawer.querySelector('svg[role="img"]'));
  }finally{h.close();}
 });

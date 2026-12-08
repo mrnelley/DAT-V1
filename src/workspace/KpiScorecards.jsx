@@ -1,3 +1,5 @@
+import KpiOwnership from './KpiOwnership.jsx';
+import { ownerSignal, latestSignal, domainSignal } from '../features/scorecards/kpiSignals.js';
 import KpiChart, { SignalOverview } from './KpiChart.jsx';
 export { default as KpiChart } from './KpiChart.jsx';
 import { metricRange, groupRange, metricOnDate } from '../features/scorecards/reportingRange.js';
@@ -19,8 +21,9 @@ export function KpiDetails({ metric, observations, month, leadershipPriorities, 
   const entries = observations.filter(e => e.metricId === metric.id && (!dateRange || e.observedOn>=dateRange.start && e.observedOn<=dateRange.end)), elt = entries.filter(e => e.leadershipRoles?.some(r => ['elt', 'executive'].includes(r)));
   const directWork = workContributions.filter(p=>p.priority.kpiIds?.includes(metric.id) && (!leadership || p.roles?.some(r=>['elt','executive'].includes(r))));
   const work = (leadershipPriorities || []).filter(p => p.priority.kpiIds?.includes(metric.id));
-  return <section className="kpi-detail"><Status value={progressStatus(series.at(-1)?.baseline ? null : value, assessmentTarget(metric))} label={progressStatus(series.at(-1)?.baseline ? null : value, assessmentTarget(metric))==='pending' ? assessmentLabel(metric,series.at(-1)) : undefined} />
-    {showOwnership && <p>{metric.scope === 'enterprise' ? 'Enterprise KPI' : 'Department KPI'} · Owners: {(metric.ownerDepartments || []).join(', ') || 'Not assigned'}</p>}
+  const signalDate=dateRange?.end || month+'-31', official=latestSignal(metric,signalDate);
+  return <section className="kpi-detail"><Status value={ownerSignal(metric,signalDate,progressStatus(series.at(-1)?.baseline ? null : value, assessmentTarget(metric)))}/>{official && <p>{official.name} · {official.observedOn}{official.note && <> · {official.note}</>}</p>}
+    {showOwnership && <KpiOwnership metric={metric} date={signalDate}/>}
     {goal && <p>Annual goal: {goal.title}{strategy && <> · {strategy.title}</>}</p>}
     <strong className="kpi-current">{formatKpi(value, metric.unit)}</strong>
     {series.at(-1)?.baseline ? <p>{metric.baseline?.label || "Opening balance"} · {metric.baseline?.date}. No reported update yet.</p> : series.at(-1)?.observedOn && <p>Last reported {series.at(-1).observedOn}{series.at(-1).carried ? ' · latest available update' : ''}</p>}
@@ -30,11 +33,11 @@ export function KpiDetails({ metric, observations, month, leadershipPriorities, 
     {metric.goalNote && <p>{metric.goalNote}</p>}
     {actions || (reload && <KpiRepairActions metric={metric} reading={series.at(-1)} month={month} dateRange={dateRange} reload={reload}/>)}
     {dateRange && actionEvents.filter(event=>directWork.some(w=>w.userId===event.record.user_id && w.week===event.record.week && w.priority.id===event.record.priority_id)).map((event,index)=><article className="detail-section" key={event.date+index}><strong>{event.person}</strong><p>{event.date.slice(0,10)} · {event.record.status.replaceAll('_',' ')}</p><p>{event.record.note}</p></article>)}
-    <KpiChart metric={metric} series={series} />
-    {dateRange && <><p>As of {dateRange.end}</p><SignalHistory history={range.history.map(p=>({...p,date:p.period}))} /></>}
+    <KpiChart metric={metric} series={series} observations={entries.filter(e=>e.kind!=='support')} />
+    {dateRange && <p>As of {dateRange.end}</p>}
     {leadership && <div className="leadership-contribution"><h4>ELT activity</h4><p>{elt.filter(e => e.kind === 'result').length} recorded results · {elt.filter(e => e.kind === 'support').length} supporting updates · {work.length} linked weekly priorities</p>{work.map((w, i) => <p key={i}><strong>{w.person}</strong> · {w.week}<br />{w.priority.title}</p>)}</div>}
     <details><summary>{leadership ? 'ELT evidence' : 'Results and supporting work'} ({(leadership ? elt : entries).length})</summary>{(leadership ? elt : entries).map(e => <article key={e.id}><p><strong>{e.kind === 'support' ? 'Supporting work' : formatKpi(e.value, metric.unit)}</strong> · {e.observedOn} · {e.department}</p><p>{e.description}</p>{e.inputValues && Object.keys(e.inputValues).length > 0 && <dl>{(metric.methods?.find(v=>v.id===e.methodVersionId)?.configuration.components || metric.components || []).map(c=><div key={c.key}><dt>{c.label} · {c.weight}% weight</dt><dd>{formatKpi(e.inputValues[c.key],"percent")}</dd></div>)}</dl>}<small>{e.contributor}</small></article>)}</details>
-    {!!directWork.length && <details><summary>Weekly priorities and action plans ({directWork.length})</summary>{directWork.map((w,i)=><article key={i}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>)}</details>}
+    {!!directWork.length && <details><summary>Weekly priorities and action plans ({directWork.length})</summary>{directWork.map((w,i)=><article key={i} data-work-user={w.userId} data-work-week={w.week} data-work-priority={w.priority.id}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j} data-action-id={task.id}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>)}</details>}
     {!!relationships.length && <ConnectedWork metric={metric} relationships={relationships} metrics={allMetrics} work={workContributions} observations={observations} month={month} leadership={leadership}/>}
     <details><summary>How this KPI is measured</summary>{metric.method && <p>Tracking since {metric.startsOn}. Rules version {metric.method.version}, effective {metric.method.effective_from}. {metric.sourceNote}</p>}<p>{metric.definition || 'Definition needs Admin planning.'}</p><p>{metric.method ? methodDescription(metric) : ({ latest: 'Latest observed result in each month.', sum: 'Total of recorded contributions in each month.', cumulative: 'Running total of contributions from January through each month.', average: 'Arithmetic average of results in each month.', weighted_rate: 'Combined numerator divided by combined denominator, shown as a percentage.' })[metric.aggregation]}</p></details>
   </section>;
@@ -47,13 +50,13 @@ function ConnectedWork({metric,relationships,metrics,work,observations,month,lea
   const original=metrics.find(m=>m.id===r.source_metric_id);if(!original)return null;
   const related=metricForMonth(original,month), series=progressSeries(original,observations,month);
   const priorities=work.filter(w=>w.priority.kpiIds?.includes(original.id) && new Date(Date.parse(w.week+'T12:00:00Z')+6*86400000).toISOString().slice(0,10)>=r.effective_from && (!r.effective_to || w.week<r.effective_to) && (!leadership || w.roles?.some(role=>['elt','executive'].includes(role))));
-  return <details key={r.id}><summary>{related.name} · {r.effective_to&&r.effective_to<=month+'-31'?'Past connection':'Connected effort'} · {priorities.length} weekly priorities</summary><p>{r.rationale}</p><p>Connected from {r.effective_from}{r.effective_to?' through '+r.effective_to:' onward'}. Tracking began {related.startsOn||original.tracking_starts_on}.</p><KpiChart metric={related} series={series}/>{priorities.length?priorities.map((w,i)=><article key={i}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>):<p>No linked weekly priorities in this connection's active dates.</p>}</details>;
+  return <details key={r.id}><summary>{related.name} · {r.effective_to&&r.effective_to<=month+'-31'?'Past connection':'Connected effort'} · {priorities.length} weekly priorities</summary><p>{r.rationale}</p><p>Connected from {r.effective_from}{r.effective_to?' through '+r.effective_to:' onward'}. Tracking began {related.startsOn||original.tracking_starts_on}.</p><KpiChart metric={related} series={series}/>{priorities.length?priorities.map((w,i)=><article key={i} data-work-user={w.userId} data-work-week={w.week} data-work-priority={w.priority.id}><strong>{w.priority.title}</strong><p>{w.person} · Week of {w.week}</p><p>{w.priority.desiredResult}</p>{(w.priority.tasks||[]).map((task,j)=><p key={j} data-action-id={task.id}>Action: {task.title} · {task.status||'Planned'}</p>)}</article>):<p>No linked weekly priorities in this connection's active dates.</p>}</details>;
  })}</section>;
 }
 
 export default function KpiScorecards({ kind }) {
   const { store, access, canNavigate = () => true } = useWorkspace(), [month, setMonth] = useState(monthNow), [department, setDepartment] = useState(''), [region, setRegion] = useState('');
-  const [detail,setDetail] = useState(null);
+  const [detail,setDetail] = useState(()=>{const id=new URLSearchParams(window.location.hash.split('?')[1]).get('kpi');return id?{directId:id}:null;});
   const [scope,setScope] = useState('enterprise'), [search,setSearch]=useState(''), [filtersOpen,setFiltersOpen]=useState(false);
   const [startDate,setStartDate]=useState(()=>month.slice(0,4)+'-01-01'), [endDate,setEndDate]=useState(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
   const ranged=kind==='annual';
@@ -69,12 +72,14 @@ export default function KpiScorecards({ kind }) {
       const visibleMetrics = allMetrics.filter(metric => (!department || metric.ownerDepartments?.includes(department)) &&
         (strategic || leadership || Number(month.slice(0,4)) < 2027 || !scope || (department ? metric.departmentScopes?.[department] || metric.scope : metric.scope) === scope));
       const rawGroups = scorecardGroups({ kind, data, metrics: visibleMetrics, observations, month, region });
-      const groups = ranged ? rawGroups.map(group=>{const items=group.items.map(item=>metricRange(item.metric,observations,startDate,endDate));return {...group,items,...groupRange(items,observations,startDate,endDate)};}) : rawGroups;
+      const calculatedGroups = ranged ? rawGroups.map(group=>{const items=group.items.map(item=>metricRange(item.metric,observations,startDate,endDate));return {...group,items,...groupRange(items,observations,startDate,endDate)};}) : rawGroups;
+      const groups=kind==='annual' && !region && !department ? calculatedGroups.map(g=>domainSignal(g,data.domainSignals,ranged?endDate:month+'-31')) : calculatedGroups;
       const query=search.trim().toLowerCase();
       const matches=(item,groupName='')=>!query || [item.metric.name,...(item.related || []).map(m=>m.name),...(item.metric.ownerDepartments || []),groupName].join(' ').toLowerCase().includes(query);
       const additional = !strategic && !leadership ? additionalAnnualMeasures(visibleMetrics, observations, month).map(item=>ranged?metricRange(item.metric,observations,startDate,endDate):item) : [];
       const group = groups.find(group => group.id === detail?.groupId);
-      const item = (group?.items || additional).find(item => (item.id || item.metric.id) === detail?.itemId);
+      const directMetric=detail?.directId && allMetrics.find(m=>m.id===detail.directId);
+      const item = directMetric?{metric:directMetric}:(group?.items || additional).find(item => (item.id || item.metric.id) === detail?.itemId);
       const linked = item?.related?.find(metric => metric.id === detail?.linkedId);
       const open = (groupId, itemId, linkedId) => {
         if (!canNavigate()) return;
@@ -123,6 +128,7 @@ export default function KpiScorecards({ kind }) {
                 <span className="group-title"><h3>{group.name}</h3></span>
                 <span className={'scorecard-status '+group.status}><span className="dot" />{statusLabels[group.status]}</span>
               </ButtonBase>
+              {group.override && <p>Department-head override · {group.override.name}</p>}
               {group.neededAttention && <p className="period-attention">Needed attention during this period</p>}
               <div className="metrics">
                 {items.map(item => <MeasureRow key={item.id || item.metric.id} item={item} select={() => open(group.id,item.id || item.metric.id)} />)}
@@ -157,8 +163,8 @@ export default function KpiScorecards({ kind }) {
                 {!item.related.length && <p>No annual KPIs linked yet.</p>}
               </section>
             </> : item ? metricDetails(item.metric) : group ? <>
-              <Status value={group.status} /><SignalOverview items={group.items}/>
-              {ranged && <SignalHistory history={group.history}/>}
+              <Status value={group.status} />{group.override && <p>{group.override.name} · {group.override.observedOn} · {group.override.note}</p>}<SignalOverview items={group.items}/>
+              
               {group.items.map(item => (
                 <MeasureRow key={item.id || item.metric.id} item={item} select={() => open(group.id,item.id || item.metric.id)} />
               ))}
@@ -177,7 +183,7 @@ export function MeasureRow({item,select}) {
   const missing = status === 'pending' ? assessmentLabel(metric,reading) : '';
   const value = reading?.value == null ? 'Not reported' : formatKpi(reading.value,metric.unit);
   return <ButtonBase className={'metric scorecard-measure '+status} data-measure={item.id || metric.id} onClick={select} aria-haspopup="dialog">
-    <span className="metric-name"><span className="dot" aria-label={missing || statusLabels[status]} role="img" />{metric.name}</span>
+    <span className="metric-name"><span className="dot" aria-label={statusLabels[status]} role="img" />{metric.name}</span>
     <span className="metric-value"><strong className="kpi-current">{value}</strong>{reading?.baseline && <small>Opening balance</small>}{goalLabels[metric.goalStatus] && <small>{goalLabels[metric.goalStatus]}</small>}{missing && <small className="kpi-missing-link">{missing} · View details ›</small>}{item.neededAttention && <small>Needed attention in this period</small>}</span>
     {points.length > 1 && metric.visualization !== 'number' && <span className="scorecard-mini-trend" aria-hidden="true">
       {series.map(point => <span key={point.id || point.period} style={{'--bar-height':point.value == null ? '0%' : Math.max(7,Math.abs(point.value)/max*100)+'%'}} />)}
@@ -201,6 +207,3 @@ function PriorityRecords({items}) {
   </section>);
 }
 
-function SignalHistory({history=[]}) {
-  return <section className="signal-history"><h3>Signals over this period <Help label="Signal history">Dated results determine these signals. Missing results remain unassessed. A correction can change reconstructed history; the original entry stays in the audit record.</Help></h3>{history.map((point,index)=><article key={point.date+index}><strong>{point.date}</strong> <Status value={point.status}/>{point.attentionCount!=null && <p>{point.attentionCount} KPIs needed attention{point.unknownCount ? ` · ${point.unknownCount} unassessed` : ''}</p>}{point.value!=null && <p>{formatKpi(point.value,point.unit)}</p>}</article>)}</section>;
-}
