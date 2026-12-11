@@ -1,5 +1,6 @@
 -- Owner signals and scoped reporter evidence. Apply after the 20261207 releases.
 begin;
+set local lock_timeout='10s';
 create table compass_private.kpi_signals (
  id uuid primary key, metric_id text not null references compass_private.metric_definitions(id),
  observed_on date not null, status text not null check(status in ('pending','good','watch','risk')),
@@ -324,4 +325,6 @@ do $patch$ declare definition text;begin
 end;$patch$;
 
 
+insert into compass_private.releases(version) values('20261208_owner_signals');
+notify pgrst,'reload schema';
 commit;

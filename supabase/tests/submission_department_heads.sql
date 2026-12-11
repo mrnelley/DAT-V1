@@ -4,7 +4,7 @@ declare cfo uuid:=gen_random_uuid(); svp uuid:=gen_random_uuid(); asset uuid:=ge
 begin
  insert into auth.users(id,email) values(cfo,'qa-score-cfo@example.invalid'),(svp,'qa-score-svp@example.invalid'),(asset,'qa-score-asset@example.invalid'),(pm,'qa-score-pm@example.invalid'),(red,'qa-score-red@example.invalid'),(peer,'qa-score-peer@example.invalid');
  insert into compass_private.positions(id,title,department,departments,roles) values
- ('qa-score-red','QA secondary RED staff','Operations',array['Operations','Real Estate Development'],array['staff']),
+ ('qa-score-red','QA secondary RED staff','Operations',array['Operations','Real Estate Development','Finance'],array['olt']),
  ('qa-score-peer','QA unrelated peer','Human Resources',array['Human Resources'],array['olt']);
  for actor,pos in select * from (values
  (cfo,(select id from compass_private.positions where title='Chief Financial Officer' and active limit 1)),
@@ -29,11 +29,23 @@ begin
   if not exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=target::text and (p->>'points')::int=103) then raise exception 'CFO missing manager balance';end if;
   if not exists(select 1 from jsonb_array_elements(result->'events') e where e->>'userId'=target::text and (e->>'points')::int=3) then raise exception 'CFO missing manager events';end if;
  end loop;
+ if exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=red::text and p->>'points' is not null) or exists(select 1 from jsonb_array_elements(result->'events') e where e->>'userId'=red::text) then raise exception 'CFO saw secondary-only Finance scores';end if;
  perform set_config('request.jwt.claim.sub',svp::text,true);
  result:=public.compass_weekly_context(wk);
- if not exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=red::text and (p->>'points')::int=103) then raise exception 'SVP missing secondary RED staff balance';end if;
+ if exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=red::text and p->>'points' is not null) or exists(select 1 from jsonb_array_elements(result->'events') e where e->>'userId'=red::text) then raise exception 'SVP saw secondary-only RED scores';end if;
+ -- A second RED position is not the primary position and must not grant score access.
+ insert into compass_private.position_assignments select red,id from compass_private.positions where title='Director of Project Management' and active limit 1;
+ result:=public.compass_weekly_context(wk);
+ if exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=red::text and p->>'points' is not null) then raise exception 'Secondary position granted score access';end if;
+ update compass_private.positions set department='Real Estate Development' where id='qa-score-red';
+ result:=public.compass_weekly_context(wk);
+ if not exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=red::text and (p->>'points')::int=103) then raise exception 'SVP missing primary RED balance';end if;
  if not exists(select 1 from jsonb_array_elements(result->'events') e where e->>'userId'=red::text) then raise exception 'SVP missing RED events';end if;
  if exists(select 1 from jsonb_array_elements(result->'events') e where e->>'userId'=pm::text) then raise exception 'SVP saw unrelated PM events';end if;
+ if not exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=red::text and p->'departments'='["Real Estate Development"]'::jsonb) then raise exception 'Scoreboard grouping retained secondary departments';end if;
+ update compass_private.members set primary_position_id=null where user_id=red;
+ result:=public.compass_weekly_context(wk);
+ if exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'=red::text and p->>'points' is not null) or exists(select 1 from jsonb_array_elements(result->'events') e where e->>'userId'=red::text) then raise exception 'Missing primary position granted score access';end if;
  perform set_config('request.jwt.claim.sub',peer::text,true);
  result:=public.compass_weekly_context(wk);
  if exists(select 1 from jsonb_array_elements(result->'people') p where p->>'id'<>peer::text and p->>'points' is not null) then raise exception 'Peer saw another balance';end if;

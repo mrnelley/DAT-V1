@@ -14,7 +14,7 @@ begin
  insert into compass_private.departmental_priorities(id,department,title,year,active,source_file,source_refs,source_content,metric_ids,owner_ids) values('qa-workplan','Community Relations','QA owned workplan',extract(year from current_day),true,'QA','[]','{"ownerText":"QA manager","milestones":{"Q1":"Review"}}',array['community-relations-1'],array[delegate]);
  insert into compass_private.workplan_kpi_owners(priority_id,metric_id,user_id) values('qa-workplan','community-relations-1',delegate);
 
- update compass_private.positions set department='Finance',departments=array['Finance','Community Relations'] where id='qa-owner';
+ update compass_private.positions set department='Community Relations',departments=array['Finance','Community Relations'] where id='qa-owner';
  perform set_config('request.jwt.claim.sub',head::text,true);
  result:=public.compass_save_kpi_signal(jsonb_build_object('id',request,'metricId','community-relations-1','observedOn',current_day,'status','risk','note','Head assessment'));
  perform public.compass_save_kpi_signal(jsonb_build_object('id',request,'metricId','community-relations-1','observedOn',current_day,'status','risk','note','Head assessment'));

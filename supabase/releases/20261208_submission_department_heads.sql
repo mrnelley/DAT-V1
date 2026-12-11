@@ -1,5 +1,6 @@
 -- Apply after 20261208_owner_signals.sql, before deploying the matching frontend.
 begin;
+set local lock_timeout='10s';
 -- Preserve all existing head assignments; the CFO also heads Property Management.
 update compass_private.positions
 set head_departments=array(select distinct d from unnest(head_departments || array['Finance','Property Management']) d order by d),
@@ -72,4 +73,6 @@ begin
 
 end; $function$;
 
+insert into compass_private.releases(version) values('20261208_submission_department_heads');
+notify pgrst,'reload schema';
 commit;
