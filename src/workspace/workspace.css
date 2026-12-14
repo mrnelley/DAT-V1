@@ -192,6 +192,10 @@
 .react-workspace .weekly-priorities-heading h3{margin:0}
 .react-workspace .weekly-priority-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .react-workspace .weekly-priority-card{position:relative;min-width:0;border:1px solid var(--hdc-line);border-radius:12px;background:var(--hdc-white);box-shadow:0 2px 5px var(--hdc-shadow);overflow-wrap:anywhere}
+.react-workspace .weekly-priority-card.is-editable{cursor:pointer}
+.react-workspace .weekly-priority-card.is-editable:hover,.react-workspace .weekly-priority-card:has(.weekly-edit-priority:focus-visible){border-color:var(--hdc-sky)}
+.react-workspace .weekly-edit-priority{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;font:inherit;color:inherit;overflow-wrap:anywhere}
+.react-workspace .weekly-edit-priority:hover,.react-workspace .weekly-edit-priority:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .react-workspace .weekly-priority-card-heading{display:flex;align-items:center;gap:12px;padding:16px 20px 0 12px}
 .react-workspace .weekly-priority-card-heading h4{flex:1;min-width:0;margin:0;font-size:1.05rem}
 .react-workspace .weekly-priority-card-content{padding:0 24px 20px 68px}
@@ -276,3 +280,41 @@
 @media (prefers-reduced-motion: reduce) { .evidence-highlight { animation: none; } }
 
 .kpi-datapoint-help { border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: help; padding: .25rem; }
+
+/* Fit agenda tables to the space left beside the team agreements. */
+.agenda-actions,.agenda-commitments{container-type:inline-size}
+.agenda-actions td,.agenda-commitments td{overflow-wrap:break-word;word-break:normal}
+.agenda-actions time{white-space:nowrap;font-weight:600}
+.agenda-actions td:first-child{width:1%;min-width:0}
+.agenda-actions td:nth-child(2){width:38%}
+.agenda-actions td:nth-child(4){min-width:138px}
+.agenda-actions .agenda-edit-cell{width:48px;min-width:0;text-align:center;padding:8px 4px;vertical-align:middle}
+.agenda-actions .agenda-edit-cell button{color:var(--hdc-indigo);width:44px;height:44px}
+.agenda-actions .agenda-edit-cell button:focus-visible{outline:3px solid var(--hdc-grass)}
+.agenda-action-editable{cursor:pointer}
+.agenda-action-editable:is(:hover,:focus-within)>td{background:var(--hdc-sky-tint)}
+.agenda-action-status{display:block;margin-top:4px;color:var(--hdc-muted)}
+.agenda-actions .preserve-lines{margin:6px 0 0}
+.agenda-commitments tbody:has(.agenda-linked-row)>tr:first-child>td{border-bottom:0}
+.agenda-commitments .agenda-linked-row td{padding-top:0}
+.agenda-linked-row strong{display:block;margin:0 0 8px;font-size:.8rem;color:var(--hdc-muted)}
+.agenda-commitments .commitment-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:stretch;gap:8px}
+.agenda-commitments .commitment-links .MuiButton-root{margin:0;padding:10px 12px;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.45;justify-content:flex-start;text-align:left;font-size:.84rem}
+@container (max-width: 720px){
+ .agenda-commitments table,.agenda-actions table,.agenda-commitments tbody,.agenda-actions tbody{display:block;width:100%;min-width:0}
+ .agenda-commitments thead,.agenda-actions thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .agenda-commitments tr,.agenda-actions tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--hdc-line);padding:12px 0;gap:8px}
+ .agenda-commitments tbody:has(.agenda-linked-row)>tr:first-child{border:0;padding-bottom:0}
+ .agenda-commitments td,.agenda-actions tr td:nth-child(n){min-width:0;width:auto;padding:4px 6px;border:0;overflow-wrap:anywhere}
+ .agenda-commitments td,.agenda-actions td{grid-column:1/-1}
+ .agenda-commitments td:nth-child(4){grid-column:1}
+ .agenda-commitments td:nth-child(5){grid-column:2}
+ .agenda-actions tr{grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:6px 0}
+ .agenda-actions tr td:first-child{grid-column:1;align-self:center}
+ .agenda-actions .agenda-edit-cell{grid-column:2;grid-row:1}
+ .agenda-actions td[data-label]::before,.agenda-commitments td[data-label]::before{content:attr(data-label);display:block;font-size:.76rem;color:var(--hdc-muted);font-weight:600;margin-bottom:2px}
+ .agenda-action-editable:is(:hover,:focus-within){background:var(--hdc-sky-tint)}
+}
+
+.agenda-section-heading:has(.agenda-action-tools),.agenda-action-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.agenda-action-tools [role=status]{font-size:.85rem;color:var(--hdc-grass)}

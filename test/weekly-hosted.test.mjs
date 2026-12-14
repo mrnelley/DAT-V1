@@ -173,3 +173,19 @@ test('admin priority modal requires a reason and saves without employee submissi
  change(h.w,h.d.querySelector('[name="modalCorrectionReason"]'),'Late report correction');submit(h.w,h.d.querySelector('#weekly-priority-modal'));await until(()=>saved&&!h.d.querySelector('[role="dialog"]'));assert.equal(ordinary,0);assert.equal(saved.action,'save');assert.equal(saved.draft.entries.length,2);assert.equal(saved.draft.entries[0].title,'Existing');
  }finally{h.close();}
 });
+
+test('submitted card opens the matching draft by ID while action details remain independent',async()=>{
+ const data=weeklyFixture(),first=priority('First'),second={...priority('Second'),tasks:[{id:'task',title:'Prepare',status:'open'}]};
+ data.records=[{positionId:'finance',revision:2,draft:{capacity:'enterprise',entries:[{...second,title:'Revised second'},first]},submitted:{capacity:'enterprise',entries:[first,second]}}];
+ const h=await setup({},data);
+ try{
+  click(h.w,h.d.querySelector('[data-view="mine"]'));
+  await until(()=>h.d.querySelector('[aria-label="Edit priority Second"]'));
+  const card=h.d.querySelector('[data-priority-id="Second"]');
+  click(h.w,card.querySelector('summary'));
+  assert.ok(!h.d.querySelector('#weekly-form'));
+  click(h.w,card.querySelector('.priority-result'));
+  await until(()=>h.d.activeElement?.value==='Revised second');
+  assert.equal(h.d.querySelectorAll('.weekly-edit-priority').length,0);
+ }finally{h.close();}
+});

@@ -1,9 +1,67 @@
 import {useEffect,useState} from 'react';
-import {Dialog,DialogTitle,DialogContent} from '@mui/material';
+import ContentCopyOutlinedIcon from '@mui/icons-material/esm/ContentCopyOutlined.js';
+import EditOutlinedIcon from '@mui/icons-material/esm/EditOutlined.js';
+import {Dialog,DialogTitle,DialogContent,IconButton} from '@mui/material';
 import Quarterly from './Quarterly.jsx';
 import {Action,Field,Notice,Panel,ResourceState} from './ui.jsx';
 import {addDays,useOperation,useResource,useUnsaved,useWorkspace} from './hooks.js';
 import {actionStatuses,agendaDate,currentAgendaWeek,mondayFor,teamAgreements} from './agenda.js';
+
+const shortDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'2-digit',timeZone:'UTC'});
+const dueDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+function ActionDate({value,due=false}) {
+ const date=new Date(value+'T12:00:00Z');
+ if(!value || Number.isNaN(date.getTime()))return <span>{due?'No due date':'—'}</span>;
+ return <time dateTime={value} title={agendaDate(value)}>{due?dueDate.format(date):shortDate.format(date).toUpperCase()}</time>;
+}
+
+const ownerLabel=(data,a)=>data.positions.find(p=>p.id===a.owner)?.title || a.owner || 'Unassigned';
+const statusLabel=a=>actionStatuses.find(([s])=>s===a.status)?.[1] || a.status;
+function actionSummary(data,week) {
+ const heading='Action items for the week of '+agendaDate(week);
+ const headers=['Action item','Owner','Due','Status and update'];
+ const rows=data.actions.map(a=>[
+  [a.title,a.priorityTitle && 'Priority: '+a.priorityTitle].filter(Boolean).join('\n'),
+  ownerLabel(data,a),a.due ? dueDate.format(new Date(a.due+'T12:00:00Z')) : 'No due date',
+  [statusLabel(a),a.note].filter(Boolean).join('\n')
+ ]);
+ const plain=[heading,...rows.map(([title,owner,due,status],i)=>`${i+1}. ${title}\nOwner: ${owner} | Due: ${due}\nStatus: ${status}`)].join('\n\n');
+ const table=document.createElement('table');
+ table.style.cssText='border-collapse:collapse;font:14px/1.4 Arial,sans-serif;width:100%';
+ for(const [index,row] of [headers,...rows].entries()){
+  const tr=table.insertRow();
+  for(const value of row){
+   const cell=document.createElement(index?'td':'th');
+   cell.style.cssText='padding:8px;border:1px solid #cbd5df;vertical-align:top;text-align:left;'+(index?'':'background:#edf4fa');
+   String(value).split('\n').forEach((line,i)=>{if(i)cell.append(document.createElement('br'));cell.append(line);});
+   tr.append(cell);
+  }
+ }
+ return {plain,html:`<p><strong>${heading}</strong></p>${table.outerHTML}`};
+}
+function CopyActions({data,week}){
+ const [message,setMessage]=useState(''),[manual,setManual]=useState('');
+ useEffect(()=>{if(message){const timer=setTimeout(()=>setMessage(''),5000);return()=>clearTimeout(timer);}},[message]);
+ const copy=async()=>{
+  setMessage('');
+  const {plain,html}=actionSummary(data,week);
+  const clipboard=window.navigator.clipboard;
+  try{
+   if(!clipboard?.write || !window.ClipboardItem)throw new Error('Plain text only');
+   await clipboard.write([new window.ClipboardItem({'text/plain':new Blob([plain],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
+  }catch{
+   try{await clipboard.writeText(plain);}catch{setManual(plain);return;}
+  }
+  setMessage(`Copied ${data.actions.length} action item${data.actions.length===1?'':'s'}`);
+ };
+ return <><Action disabled={!data.actions.length} onClick={copy} startIcon={<ContentCopyOutlinedIcon/>}>Copy action items</Action>
+  {message && <span role="status">{message}</span>}
+  {manual && <Dialog open onClose={()=>setManual('')} fullWidth><DialogTitle>Copy action items</DialogTitle><DialogContent>
+   <p>Clipboard access is unavailable. Select and copy the text below.</p>
+   <textarea readOnly autoFocus onFocus={e=>e.target.select()} aria-label="Action items for email" rows={12} style={{width:'100%'}} value={manual}/>
+   <Action onClick={()=>setManual('')}>Close</Action>
+  </DialogContent></Dialog>}</>;
+}
 
 export default function Agenda() {
  const {store,canNavigate=()=>true,weeklyPanelActive=true}=useWorkspace();
@@ -28,8 +86,22 @@ export default function Agenda() {
      {notes('equity','Collaborative Engagement Using Equity Lens: Information Exchange, Problem Resolution, or Policy Discussion (as needed)')}
      <AgendaTable title="What's Happening This Week & Beyond" columns={[['date','Date'],['who',"Who's Involved"],['detail',"Detail of What's Happening"]]} rows={content.events || []} edit={canEdit?()=>open('events'):null}/>
      <AgendaTable title="PTO" columns={[['who','Who'],['when','When']]} rows={content.pto || []} edit={canEdit?()=>open('pto'):null}/>
-     <Panel className="agenda-section"><div className="agenda-section-heading"><h3>Review of Action Items: What, Who, When</h3>{canAct && <Action onClick={()=>setAction({kind:'meeting',id:crypto.randomUUID(),week,revision:0,title:'',owner:'',due:addDays(week,4),status:'open',note:''})}>Add action item</Action>}</div><p>Submitted weekly-priority action items and meeting action items for the week of {agendaDate(week)}.</p>{!data.isCurrentWeek && <p>Action items are read-only outside the current week.</p>}
-      <div className="agenda-table-wrap"><table><thead><tr>{['Date','What','Who','When/Status update'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{data.actions.map(a=><tr key={[a.kind,a.userId,a.priorityId,a.taskId,a.id].join('/')}><td>{a.date || week}</td><td><strong>{a.title}</strong>{a.priorityTitle && <small className="agenda-source">{a.priorityTitle}</small>}</td><td>{data.positions.find(p=>p.id===a.owner)?.title || a.owner || 'Unassigned'}</td><td>{a.due}<br/>{actionStatuses.find(([s])=>s===a.status)?.[1] || a.status}{a.note && <p className="preserve-lines">{a.note}</p>}{canAct && <Action onClick={()=>setAction(a)}>Edit action item</Action>}</td></tr>)}</tbody></table></div>{!data.actions.length && <p>No action items for this week.</p>}
+     <Panel className="agenda-section"><div className="agenda-section-heading"><h3>Review of Action Items: What, Who, When</h3><div className="agenda-action-tools"><CopyActions key={week} data={data} week={week}/>{canAct && <Action onClick={()=>setAction({kind:'meeting',id:crypto.randomUUID(),week,revision:0,title:'',owner:'',due:addDays(week,4),status:'open',note:''})}>Add action item</Action>}</div></div><p>Submitted weekly-priority action items and meeting action items for the week of {agendaDate(week)}.</p>{!data.isCurrentWeek && <p>Action items are read-only outside the current week.</p>}
+      <div className="agenda-table-wrap agenda-actions"><table aria-label="Review of action items">
+       <thead><tr>{['Date','What','Who','Due / Status'].map(h=><th key={h} scope="col">{h}</th>)}{canAct && <th scope="col" className="agenda-edit-cell">Edit</th>}</tr></thead>
+       <tbody>{data.actions.map(a=>{
+        const edit=canAct ? ()=>setAction(a) : undefined;
+        return <tr key={[a.kind,a.userId,a.priorityId,a.taskId,a.id].join('/')} className={canAct?'agenda-action-editable':undefined}
+         onClick={canAct?e=>{if(!e.target.closest('button, a') && !window.getSelection()?.toString())edit();}:undefined}>
+         <td><ActionDate value={a.date || week}/></td>
+         <td><strong>{a.title}</strong>{a.priorityTitle && <small className="agenda-source">{a.priorityTitle}</small>}</td>
+         <td data-label="Who">{ownerLabel(data,a)}</td>
+         <td data-label="Due"><ActionDate value={a.due} due/><span className="agenda-action-status">{statusLabel(a)}</span>
+          {a.note && <p className="preserve-lines">{a.note}</p>}</td>
+         {canAct && <td className="agenda-edit-cell"><IconButton aria-label={`Edit action item: ${a.title}`} title="Edit action item" onClick={edit}><EditOutlinedIcon fontSize="small"/></IconButton></td>}
+        </tr>;
+       })}</tbody>
+      </table></div>{!data.actions.length && <p>No action items for this week.</p>}
      </Panel>
      <section className="agenda-closing"><h3>Closing</h3>{notes('messages','Cascading messages to the organization')}{notes('forecast','Collaborative Engagement Topic Forecast')}<RatingPoll key={week} week={week} poll={data.poll} canVote={data.canVote && store.workspaceSession?.()?.allowWrites!==false} reload={refresh}/></section>
     </div></div>

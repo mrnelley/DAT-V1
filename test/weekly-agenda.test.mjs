@@ -40,7 +40,7 @@ test('agenda note failures retain edits, background refresh does not overwrite t
 });
 test('agenda updates source action identity and shares quarterly standing updates',async()=>{
  const calls=[],h=await mount('Agenda',storeFor(fixture(),{saveAgendaAction:async p=>calls.push(p),saveCommitment:async p=>calls.push(p)}));
- try{await until(()=>button(h.d,'Edit action item'));click(h.w,button(h.d,'Edit action item'));change(h.w,field(h.d,'What'),'Updated briefing');change(h.w,field(h.d,'Status update'),'Ready for review');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>calls.length===1 && !h.d.querySelector('[role="dialog"]'));
+ try{await until(()=>h.d.querySelector('.agenda-edit-cell button'));click(h.w,h.d.querySelector('.agenda-edit-cell button'));change(h.w,field(h.d,'What'),'Updated briefing');change(h.w,field(h.d,'Status update'),'Ready for review');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>calls.length===1 && !h.d.querySelector('[role="dialog"]'));
  assert.equal(calls[0].kind,'weekly');assert.equal(calls[0].taskId,'task');assert.equal(calls[0].reportRevision,3);assert.equal(calls[0].title,'Updated briefing');
  await until(()=>button(h.d,'Edit standing'));click(h.w,button(h.d,'Edit standing'));change(h.w,field(h.d,'Current standing'),'Launched');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>calls.length===2 && !h.d.querySelector('[role="dialog"]'));assert.equal(calls[1].action,'standing');assert.equal(calls[1].id,'c');
  }finally{h.close();}
@@ -48,7 +48,7 @@ test('agenda updates source action identity and shares quarterly standing update
 test('past agendas and read-only sessions hide action editing and voting',async()=>{
  for(const [isCurrentWeek,allowWrites] of [[false,true],[true,false]]){
   const h=await mount('Agenda',storeFor(fixture({isCurrentWeek,canVote:isCurrentWeek}),{workspaceSession:()=>({allowWrites})}));
-  try{await until(()=>h.d.querySelector('.agenda-poll'));assert.equal(button(h.d,'Edit action item'),undefined);assert.equal(button(h.d,'Add action item'),undefined);assert.equal(button(h.d,'Submit rating'),undefined);if(!allowWrites)assert.equal(button(h.d,'Edit facilitator'),undefined);}finally{h.close();}
+  try{await until(()=>h.d.querySelector('.agenda-poll'));assert.equal(h.d.querySelector('.agenda-edit-cell button'),null);assert.equal(h.d.querySelector('.agenda-action-editable'),null);assert.equal(button(h.d,'Add action item'),undefined);assert.equal(button(h.d,'Submit rating'),undefined);if(!allowWrites)assert.equal(button(h.d,'Edit facilitator'),undefined);}finally{h.close();}
  }
 });
 test('meeting poll submits a rating then renders its live aggregate without inventing zero scores',async()=>{
@@ -109,5 +109,31 @@ test('Weekly carousel blocks a pending save and an open dialog',async()=>{
  try{click(h.w,h.d.querySelector('[data-deck-next]'));await until(()=>h.d.querySelector('[data-agenda-notes]'));change(h.w,field(h.d,'Notes'),'Saving now');submit(h.w,h.d.querySelector('[data-agenda-notes=gratitude]'));await until(()=>complete);
  click(h.w,h.d.querySelector('[data-deck-previous]'));assert.equal(h.d.querySelector('.weekly-deck').dataset.activePanel,'1');assert.match(h.d.querySelector('.weekly-deck-message').textContent,/Finish saving/);complete();await until(()=>!button(h.d,'Save notes'));
  click(h.w,button(h.d,'Edit facilitator'));await until(()=>h.d.querySelector('[role=dialog]'));click(h.w,h.d.querySelector('[data-deck-previous]'));assert.equal(h.d.querySelector('.weekly-deck').dataset.activePanel,'1');
+ }finally{h.close();}
+});
+
+test('agenda separates review and due dates, and the editable row opens its own action',async()=>{
+ const h=await mount('Agenda',storeFor(fixture({actions:[{...action,date:'2026-12-12',due:'2027-01-05'}]})));
+ try{
+  await until(()=>h.d.querySelector('.agenda-action-editable'));
+  const row=h.d.querySelector('.agenda-action-editable');
+  assert.deepEqual([...row.querySelectorAll('time')].map(t=>t.textContent),['DEC 12','Jan 5, 2027']);
+  assert.match(row.cells[4].querySelector('button').getAttribute('aria-label'),/Prepare briefing/);
+  click(h.w,row.cells[1].querySelector('strong'));
+  await until(()=>field(h.d,'What'));
+  assert.equal(field(h.d,'What').value,'Prepare briefing');
+  assert.equal(field(h.d,'When').value,'2027-01-05');
+ }finally{h.close();}
+});
+
+test('agenda copies the selected week and all action types without editor controls',async()=>{
+ const data=fixture({actions:[{...action,due:'2027-01-05',note:'Review by Friday'},{kind:'meeting',id:'m',title:'Check budget',status:'complete',owner:'ops',due:week}]});
+ const h=await mount('Agenda',storeFor(data));let copied;
+ try{
+  Object.defineProperty(h.w.navigator,'clipboard',{value:{writeText:async text=>{copied=text;}}});
+  await until(()=>button(h.d,'Copy action items'));click(h.w,button(h.d,'Copy action items'));
+  await until(()=>copied);
+  assert.match(copied,/Prepare briefing[\s\S]*Operations manager[\s\S]*Jan 5, 2027[\s\S]*Review by Friday[\s\S]*Check budget[\s\S]*Complete/);
+  assert.doesNotMatch(copied,/Edit action item/);
  }finally{h.close();}
 });
