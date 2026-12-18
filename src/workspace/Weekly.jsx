@@ -1130,6 +1130,9 @@ function PriorityEditor({ entry, index, data, disabled, onChange, remove }) {
                     maxWidth: { xs: 'calc(100% - 32px)', sm: 640 },
                     '& .MuiMenuItem-root': { whiteSpace: 'normal', overflowWrap: 'anywhere', py: 1 },
                     '& .MuiListSubheader-root': {
+                      color: 'var(--hdc-indigo)',
+                      fontFamily: 'var(--hdc-heading-font)',
+                      fontWeight: 700,
                       whiteSpace: 'normal',
                       overflowWrap: 'anywhere',
                       lineHeight: 1.5,
