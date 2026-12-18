@@ -1,3 +1,4 @@
+import {workplanGroups} from './workplanOrder.js';
 import ChevronLeft from '@mui/icons-material/esm/ChevronLeft.js';
 import ChevronRight from '@mui/icons-material/esm/ChevronRight.js';
 import AdminEditor, { CreateButton } from './AdminEditor.jsx';
@@ -40,7 +41,7 @@ function PlanShortcuts({tactic,onEdit,onAdd}) {
 }
 
 export default function Workplans() {
- const {store,canNavigate=()=>true}=useWorkspace();
+ const {store,access,canNavigate=()=>true}=useWorkspace();
  const [year,setYear]=useState(()=>{const year=Number(new URLSearchParams(window.location.hash.split('?')[1]).get('year'));return year>=2026&&year<=2100?year:Number(monthNow().slice(0,4));}),[department,setDepartment]=useState(''),[search,setSearch]=useState(''),[editing,setEditing]=useState(null),[linkEditor,setLinkEditor]=useState(false),[selected,setSelected]=useState(''),[adding,setAdding]=useState(''),[creating,setCreating]=useState(false);
  const [routeRevision,setRouteRevision]=useState(0),[workspaceRevision,setWorkspaceRevision]=useState(0);
  useEffect(()=>{const changed=()=>{if(window.location.hash.split('?')[0]!=='#workplans')return;setSelected('');setSearch('');setDepartment('');const requestedYear=Number(new URLSearchParams(window.location.hash.split('?')[1]).get('year'));if(requestedYear>=2026 && requestedYear<=2100)setYear(requestedYear);setRouteRevision(value=>value+1);};window.addEventListener('compass-route-changed',changed);return()=>window.removeEventListener('compass-route-changed',changed);},[]);
@@ -70,13 +71,14 @@ export default function Workplans() {
   <ResourceState resource={resource}>{data=>{
   const metrics=scorecardMetrics(data,month),metric=metrics.find(m=>m.id===selected),readOnly=store.workspaceSession?.()?.allowWrites===false;
   const shown=data.tactics.filter(t=>(!department || t.department===department) && [t.title,t.objectiveTitle,t.content.ownerText,t.content.collaboratorText,...t.kpis.map(k=>k.sourceLabel),...(t.projectLinks || []).map(p=>p.title)].join(' ').toLowerCase().includes(search.toLowerCase()));
-  const groups=[...new Set(shown.map(t=>t.department+'|'+(t.objectiveId || 'unassigned')))];
+  const groups=workplanGroups(shown,access?.userId);
   const kpiLink=id=>{const kpi=metrics.find(m=>m.id===id);return <span className="workplan-kpi-link" key={id}>{!readOnly && store.saveOltWorkspace && kpi && <IconButton size="small" title="Add to workspace" aria-label={'Add '+kpi.name+' to workspace'} onClick={()=>setAdding(id)}><PlaylistAddIcon/></IconButton>}<Action onClick={()=>{if(canNavigate())setSelected(id);}}>{kpi?.name || 'View KPI'}</Action></span>;};
   return <><Notice error={op.failed}>{op.message}</Notice>
    <header className="elt-workspaces-heading"><h3>Department workplans</h3>{data.canCreate && !readOnly && <CreateButton label="Create workplan" onClick={()=>{if(canNavigate())setCreating(true);}}/>}</header>
    <div className="workplan-filters"><Field label="Department" value={department} onChange={e=>setDepartment(e.target.value)}><option value="">All departments</option>{[...new Set(data.tactics.map(t=>t.department))].sort().map(d=><option key={d}>{d}</option>)}</Field><Field type="search" label="Find an objective, tactic, owner or KPI" value={search} onChange={e=>setSearch(e.target.value)}/></div>
    <p>{shown.length} tactics · {year}</p>
-   {groups.map(group=>{const rows=shown.filter(t=>t.department+'|'+(t.objectiveId || 'unassigned')===group),first=rows[0];return <section key={group} className="workplan-objective"><p className="eyebrow">{first.department}</p><h3>{first.objectiveTitle || 'Workplan priorities'}</h3>{first.objectiveContent?.sourceDescriptions?.map((d,i)=><p key={i}>{d}</p>)}
+   {groups.map(({key,mine,rows})=>{const first=rows[0];return <section key={key} className="workplan-objective">
+    <p className="eyebrow">{first.department}{mine && ' · Assigned to me'}</p><h3>{first.objectiveTitle || 'Workplan priorities'}</h3>{first.objectiveContent?.sourceDescriptions?.map((d,i)=><p key={i}>{d}</p>)}
     {rows.map(t=><details key={t.id} className="workplan-tactic" data-tactic={t.id}><summary><span className="workplan-caption">{t.content.navigationCaption || t.title}</span><PlanShortcuts tactic={t}
      onEdit={t.canEdit && !readOnly ? ()=>{if(canNavigate()){setLinkEditor(false);setEditing(t);}} : undefined}
      onAdd={t.canEdit && !readOnly && (t.projectLinks || []).length<30 ? ()=>{if(canNavigate()){setLinkEditor('sharepoint');setEditing(t);}} : undefined}/><span className="workplan-state">{t.status || 'Status not supplied'}</span></summary><div className="workplan-tactic-body"><p className="preserve-lines">{t.title}</p><p><strong>Owner:</strong> {t.ownerIds?.length?t.ownerIds.map(id=>data.people?.find(p=>p.id===id)?.name || 'Assigned owner').join(', '):t.content.ownerText || 'Not supplied'}{t.content.collaboratorText && <><br/><strong>Collaborators:</strong> {t.content.collaboratorText}</>}</p><p><strong>Start:</strong> {t.content.startText || 'Not supplied'} · <strong>End:</strong> {t.content.endText || 'Not supplied'}</p>

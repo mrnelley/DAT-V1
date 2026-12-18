@@ -189,3 +189,18 @@ test('submitted card opens the matching draft by ID while action details remain 
   assert.equal(h.d.querySelectorAll('.weekly-edit-priority').length,0);
  }finally{h.close();}
 });
+
+test('weekly selectors prioritize co-owned work across departments without duplicating choices',async()=>{
+ const data=weeklyFixture();
+ data.userId='finance';
+ data.workplanContext={tactics:[{id:'fin',department:'Finance',objectiveId:'b',objectiveTitle:'Finance initiative',ownerIds:[]},{id:'cr',department:'Community Relations',objectiveId:'a',objectiveTitle:'Community initiative',ownerIds:['other','finance']}]};
+ const h=await setup({},data);
+ try{
+  await mine(h);click(h.w,h.d.querySelector('[name="capacity"][value="capacity"]'));click(h.w,h.d.querySelector('[data-add]'));
+  const select=[...h.d.querySelectorAll('select')].find(s=>s.textContent.includes('All initiatives'));
+  assert.deepEqual([...select.options].map(o=>o.value),['','a','b']);
+  const menu=openDepartmentMenu(h);
+  assert.equal(menu.querySelector('.MuiListSubheader-root').textContent,'Assigned to me');
+  assert.deepEqual([...menu.querySelectorAll('[role="option"][data-value]')].map(o=>o.dataset.value),['','cr','fin']);
+ }finally{h.close();}
+});

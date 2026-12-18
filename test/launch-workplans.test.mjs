@@ -203,3 +203,16 @@ test('shared workspaces follow personal cards on panel two and open KPI details 
   assert.match(h.d.querySelector('.scorecard-drawer').textContent,/Cash KPI/);
  }finally{h.close();}
 });
+
+test('owned and co-owned cards lead across objectives without promoting every editable tactic',async()=>{
+ const rows=structuredClone(tactics.slice(0,4));
+ rows.forEach((t,i)=>{t.objectiveId=i<2?'first':'second';t.ownerIds=[[],['other','me'],['other'],['me']][i];t.canEdit=true;});
+ const h=await mount('Workplans',{workplans:async()=>({tactics:rows}),scorecards:async()=>({metrics:[]})},{access:{userId:'me'}});
+ try{
+  await until(()=>h.d.querySelector('[data-tactic]'));
+  const cards=[...h.d.querySelectorAll('[data-tactic]')];
+  assert.deepEqual(cards.map(c=>c.dataset.tactic),[1,3,0,2].map(i=>rows[i].id));
+  assert.match(cards[0].closest('section').querySelector('.eyebrow').textContent,/Assigned to me/);
+  assert.doesNotMatch(cards[2].closest('section').querySelector('.eyebrow').textContent,/Assigned to me/);
+ }finally{h.close();}
+});

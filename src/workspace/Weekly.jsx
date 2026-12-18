@@ -1,3 +1,4 @@
+import {ownedWorkplanIds} from './workplanOrder.js';
 import SubmissionScoreboard from './SubmissionScoreboard.jsx';
 import WeeklyDeck from './WeeklyDeck.jsx';
 import Agenda from './Agenda.jsx';
@@ -173,10 +174,14 @@ function PriorityEditor({ entry, index, data, position, disabled, onChange, remo
   const [initiativeFilter,setInitiativeFilter]=useState('');
   const plannedTactics=data.workplanContext?.tactics || [], planned=plannedTactics.find(t=>t.id===entry.departmentPriorityId);
   const { isPreferred, compare } = departmentOrder(position);
-  const initiatives=[...new Map(plannedTactics.filter(t=>t.objectiveId).map(t=>[t.objectiveId,{id:t.objectiveId,title:t.objectiveTitle,department:t.department}])).values()].sort((a,b)=>compare(a.department,b.department) || a.title.localeCompare(b.title));
+  const owned = ownedWorkplanIds(plannedTactics,data.userId);
+  const ownedInitiatives = new Set(plannedTactics.filter(t=>owned.has(t.id)).map(t=>t.objectiveId));
+  const initiatives=[...new Map(plannedTactics.filter(t=>t.objectiveId).map(t=>[t.objectiveId,{id:t.objectiveId,title:t.objectiveTitle,department:t.department}])).values()].sort((a,b)=>Number(ownedInitiatives.has(b.id))-Number(ownedInitiatives.has(a.id)) || compare(a.department,b.department) || a.title.localeCompare(b.title));
   const selectedObjective = [...data.objectives,...(data.objectiveHistory || [])].find(o=>o.id===entry.objectiveId);
   const rows = (data.departmentalObjectives || []).filter(o => (o.year == null || Number(o.year) === Number(data.week.slice(0,4))) && (o.active !== false || o.id === entry.departmentPriorityId) && (!initiativeFilter || plannedTactics.some(t=>t.id===o.id && t.objectiveId===initiativeFilter) || o.id===entry.departmentPriorityId));
-  const departments = [...new Set(rows.map(o => o.department))].sort(compare);
+  const assigned = rows.filter(o=>owned.has(o.id) && o.active!==false).sort((a,b)=>compare(a.department,b.department) || a.title.localeCompare(b.title));
+  const others = rows.filter(o=>!owned.has(o.id) || o.active===false);
+  const departments = [...new Set(others.map(o => o.department))].sort(compare);
   return <section id={`weekly-priority-${index}`} className="workspace-priority-editor">{remove && <div className="entry-heading"><h3>Priority {index + 1}</h3><Action data-remove={index} onClick={remove}>Remove priority</Action></div>}<div className="workspace-form">
     {text('title', 'Weekly priority')}
     <div className="weekly-action-heading"><h4>Action items</h4><Action className="weekly-add-action" startIcon={<PlaylistAddOutlinedIcon />} data-add-task={index} onClick={() => onChange({ tasks: [...entry.tasks, { id: crypto.randomUUID(), title: '', owner: data.actionPositions.find(p => p.title === data.positionTitle)?.id || data.actionPositions[0]?.id || '', due: addDays(data.week, 4), status: 'open' }] })}>Add action item</Action></div>{entry.tasks.map((task, taskIndex) => { const change = (key, value) => onChange({ tasks: entry.tasks.map((t, i) => i === taskIndex ? { ...t, [key]: value } : t) }); return <Panel key={task.id} className="workspace-form"><Field label="Action item" value={task.title} inputProps={{ maxLength: 250, 'data-entry': index, 'data-task': taskIndex, 'data-field': 'title' }} onChange={e => change('title', e.target.value)} /><Field label="Responsible position" value={task.owner} onChange={e => change('owner', e.target.value)}>{data.actionPositions.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</Field><Field label="Due date" type="date" value={task.due} onChange={e => change('due', e.target.value)} /><Field label="Status" value={task.status} onChange={e => change('status', e.target.value)}>{['open', 'in_progress', 'complete', 'blocked', 'cancelled'].map(status => <option key={status} value={status}>{actionLabel(status)}</option>)}</Field><Action data-remove-task={taskIndex} onClick={() => onChange({ tasks: entry.tasks.filter((_, i) => i !== taskIndex) })}>Remove action item</Action></Panel>; })}
@@ -204,9 +209,11 @@ function PriorityEditor({ entry, index, data, position, disabled, onChange, remo
       }}
     >
       <MenuItem value="">No department workplan priority selected</MenuItem>
+      {assigned.length>0 && <ListSubheader>Assigned to me</ListSubheader>}
+      {assigned.map(o=><MenuItem key={o.id} value={o.id}>{o.department} · {o.title}</MenuItem>)}
       {departments.flatMap(dep => [
         <ListSubheader key={`department-${dep}`}>{dep || 'Unassigned'}{isPreferred(dep) ? ' · Your department' : ''}</ListSubheader>,
-        ...rows.filter(o => o.department === dep).sort((a, b) => a.title.localeCompare(b.title)).map(o => (
+        ...others.filter(o => o.department === dep).sort((a, b) => a.title.localeCompare(b.title)).map(o => (
           <MenuItem key={o.id} value={o.id}>{o.title}{o.active === false ? ' (retired)' : ''}</MenuItem>
         )),
       ])}
