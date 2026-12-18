@@ -10,7 +10,7 @@ import KpiPicker from './KpiPicker.jsx';
 import { metricReading, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 import { groupStatus } from '../features/scorecards/rollups.js';
 
-export default function EltWorkspace({kind='leadership',embedded=false,reportMonth,onWorkspaceSaved}) {
+export default function EltWorkspace({kind='leadership',embedded=false,reportMonth,onWorkspaceSaved,sharedWorkspaces=[]}) {
   const personal=kind==='olt', label=personal?'OLT':'ELT';
   const { store, canNavigate = () => true } = useWorkspace();
   const [month, setMonth] = useState(reportMonth || monthNow), [dialog, setDialog] = useState(null), [selected, setSelected] = useState('');
@@ -54,6 +54,20 @@ export default function EltWorkspace({kind='leadership',embedded=false,reportMon
       </article>;})}</div>
       <Drawer anchor="right" open={!!metric} onClose={()=>{if(canNavigate())setSelected('');}} PaperProps={{className:'scorecard-drawer react-workspace',sx:{width:{xs:'100%',sm:660},minHeight:0,maxWidth:'100%',background:'var(--hdc-canvas)',color:'var(--hdc-indigo)'}}}><div className="drawer-body"><IconButton aria-label="Close KPI details" onClick={()=>{if(canNavigate())setSelected('');}}>×</IconButton>{metric && <><h2>{metric.name}</h2><KpiDetails key={metric.id+month} metric={metric} observations={data.observations || []} month={month} showOwnership workContributions={data.workContributions || []} relationships={data.relationships || []} allMetrics={allMetrics} reload={resource.reload}/></>}</div></Drawer>
       {!data.workspaces.length && <p className="elt-empty">{edit ? 'No workspaces yet. Use + beside Workspaces to create one, then add its KPIs.' : 'No workspaces for this period yet.'}</p>}
+      {!!sharedWorkspaces?.length && <details className="workspace-panel shared-workspaces">
+        <summary>Shared workspaces</summary>
+        {sharedWorkspaces.map(shared=><section key={shared.id}>
+          <h4>{shared.title}</h4>
+          <div className="workspace-actions">{shared.metricIds.map(id=>{
+            const kpi=allMetrics.find(m=>m.id===id);
+            return <span key={id} className="workplan-kpi-link">
+              <Action onClick={()=>{if(canNavigate())setSelected(id);}}>{kpi?.name || 'View KPI'}</Action>
+              {edit && kpi && data.workspaces.some(w=>!w.metricIds.includes(id)) &&
+                <Action aria-label={'Add '+kpi.name+' to workspace'} onClick={()=>{if(canNavigate())setDialog({type:'copy',metricId:id,title:kpi.name});}}>Add to workspace</Action>}
+            </span>;
+          })}</div>
+        </section>)}
+      </details>}
       {dialog && ['delete','removeMetric'].includes(dialog.type) ? <ConfirmWorkspaceDelete title={dialog.title} summary={dialog.summary} metricOnly={dialog.type==='removeMetric'} onClose={()=>setDialog(null)} onConfirm={()=>save({action:dialog.type,workspaceId:dialog.workspaceId,metricId:dialog.metricId,expectedRevision:dialog.revision})}/> : dialog && <WorkspaceDialog key={dialog.type+(dialog.workspaceId || '')} dialog={dialog} data={data} metrics={metrics} onClose={()=>setDialog(null)} onSave={save}/>}
     </>;
   }}</ResourceState>;

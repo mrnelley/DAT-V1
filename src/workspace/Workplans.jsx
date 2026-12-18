@@ -53,7 +53,6 @@ export default function Workplans() {
   const groups=[...new Set(shown.map(t=>t.department+'|'+(t.objectiveId || 'unassigned')))];
   const kpiLink=id=>{const kpi=metrics.find(m=>m.id===id);return <span className="workplan-kpi-link" key={id}>{!readOnly && store.saveOltWorkspace && kpi && <IconButton size="small" title="Add to workspace" aria-label={'Add '+kpi.name+' to workspace'} onClick={()=>setAdding(id)}><PlaylistAddIcon/></IconButton>}<Action onClick={()=>{if(canNavigate())setSelected(id);}}>{kpi?.name || 'View KPI'}</Action></span>;};
   return <><Notice error={op.failed}>{op.message}</Notice>
-   {!!data.sharedWorkspaces?.length && <details className="workspace-panel"><summary>Shared workspaces</summary>{data.sharedWorkspaces.map(w=><section key={w.id}><h4>{w.title}</h4><div className="workspace-actions">{w.metricIds.map(kpiLink)}</div></section>)}</details>}
    <header className="elt-workspaces-heading"><h3>Department workplans</h3>{data.canCreate && !readOnly && <CreateButton label="Create workplan" onClick={()=>{if(canNavigate())setCreating(true);}}/>}</header>
    <div className="workplan-filters"><Field label="Department" value={department} onChange={e=>setDepartment(e.target.value)}><option value="">All departments</option>{[...new Set(data.tactics.map(t=>t.department))].sort().map(d=><option key={d}>{d}</option>)}</Field><Field type="search" label="Find an objective, tactic, owner or KPI" value={search} onChange={e=>setSearch(e.target.value)}/></div>
    <p>{shown.length} tactics · {year}</p>
@@ -78,7 +77,7 @@ export default function Workplans() {
  }}</ResourceState></>;
  if(!store.oltWorkspace)return plans;
  return <DashboardDeck key={routeRevision} label="Workplans" titles={[year+' Workplans','My Workspaces']}
-  first={plans} second={<EltWorkspace key={month+'-'+workspaceRevision} kind="olt" embedded reportMonth={month} onWorkspaceSaved={resource.reload}/>}/>;
+  first={plans} second={<EltWorkspace key={month+'-'+workspaceRevision} kind="olt" embedded sharedWorkspaces={resource.data?.sharedWorkspaces} reportMonth={month} onWorkspaceSaved={resource.reload}/>}/>;
 
 }
 function SharePointEditor({tactic,save,close}) {

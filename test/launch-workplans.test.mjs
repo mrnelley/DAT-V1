@@ -166,3 +166,24 @@ test('SharePoint shortcut saves only on the chosen priority and preserves its ca
   assert.equal('title' in saved,false);assert.equal('ownerIds' in saved,false);
  }finally{h.close();}
 });
+
+test('shared workspaces follow personal cards on panel two and open KPI details there',async()=>{
+ const metric={id:'cash',name:'Cash KPI',planned:true,unit:'days',aggregation:'latest',ownerDepartments:['Finance'],signals:[]};
+ const h=await mount('Workplans',{
+  workplans:async()=>({tactics:[],sharedWorkspaces:[{id:'team',title:'Shared finance',metricIds:['cash']}]}),
+  scorecards:async()=>({metrics:[metric],observations:[]}),
+  oltWorkspace:async()=>({canEdit:true,workspaces:[{id:'mine',title:'Personal finance',metricIds:[],revision:1}]})
+ });
+ try{
+  await until(()=>h.d.querySelector('.workplan-filters'));
+  assert.doesNotMatch(h.d.querySelector('[data-deck-panel="0"]').textContent,/Shared workspaces/);
+  click(h.w,h.d.querySelector('[data-deck-next]'));
+  await until(()=>h.d.querySelector('.is-active .shared-workspaces'));
+  const shared=h.d.querySelector('.is-active .shared-workspaces');
+  assert.ok(h.d.querySelector('[data-workspace-id="mine"]').compareDocumentPosition(shared) & h.w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(shared.open,false);
+  click(h.w,shared.querySelector('summary'));click(h.w,button(shared,'Cash KPI'));
+  await until(()=>h.d.querySelector('.scorecard-drawer'));
+  assert.match(h.d.querySelector('.scorecard-drawer').textContent,/Cash KPI/);
+ }finally{h.close();}
+});
