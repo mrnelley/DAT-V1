@@ -28,7 +28,7 @@ test('Operations workplans expose supplied deadlines and save On Track without d
   await until(()=>h.d.querySelectorAll('[data-tactic]').length===6);
   for(const t of plan.tactics){const card=h.d.querySelector(`[data-tactic="${t.id}"]`);assert.ok(card.textContent.includes(`Project plan due: ${t.projectPlanDueDateText}`));}
   assert.ok([...h.d.querySelectorAll('.workplan-filters option')].some(o=>o.textContent==='Operations'));
-  click(h.w,button(h.d.querySelector('[data-tactic="2027-ops-tactic-01"]'),'Edit workplan'));
+  click(h.w,h.d.querySelector('[data-tactic="2027-ops-tactic-01"]').querySelector('summary button[title="Edit workplan"]'));
   await until(()=>h.d.querySelector('[role="dialog"] select'));
   assert.equal(h.d.querySelector('[role="dialog"] select').value,'On track');
   submit(h.w,h.d.querySelector('[role="dialog"] form'));

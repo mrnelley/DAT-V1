@@ -38,7 +38,7 @@ test('workplans retain project-specific tactics and source goals while progress 
  const data={year:2027,tactics:structuredClone(tactics)},calls=[];
  const h=await mount('Workplans',{workplans:async()=>structuredClone(data),scorecards:async()=>({metrics:[],observations:[]}),saveWorkplan:async p=>{calls.push(p);const t=data.tactics.find(t=>t.id===p.id);Object.assign(t,{note:p.note,status:p.status,completedMilestones:p.completedMilestones,revision:t.revision+1});}});
  try{await until(()=>h.d.querySelectorAll('[data-tactic]').length===10);assert.ok(h.d.body.textContent.includes('Cornerstone at 6th and Chestnut'));assert.ok(h.d.body.textContent.includes('College Avenue Phase II'));
-  const card=h.d.querySelector('[data-tactic="2027-red-tactic-02"]');click(h.w,card.querySelector('summary'));click(h.w,button(card,'Edit workplan'));await until(()=>h.d.querySelector('[role="dialog"] textarea'));
+  const card=h.d.querySelector('[data-tactic="2027-red-tactic-02"]');click(h.w,card.querySelector('summary'));click(h.w,card.querySelector('summary button[title="Edit workplan"]'));await until(()=>h.d.querySelector('[role="dialog"] textarea'));
   change(h.w,field(h.d,'Progress note'),'Options reviewed');change(h.w,h.d.querySelector('[role="dialog"] select'),'On track');click(h.w,h.d.querySelector('[role="dialog"] input[type="checkbox"]'));click(h.w,button(h.d.querySelector('[role="dialog"]'),'Link project plan'));change(h.w,field(h.d,'Project plan title'),'Development schedule');change(h.w,field(h.d,'Project plan link'),'https://example.com/development');submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
   assert.equal(calls[0].note,'Options reviewed');assert.equal(calls[0].projectLinks[0].url,'https://example.com/development');assert.equal('ownerIds' in calls[0],false);
   assert.equal(calls[0].id,'2027-red-tactic-02');assert.deepEqual(Array.from(calls[0].completedMilestones),['Q1']);assert.equal(data.tactics[1].content.text,map.tactics[1].text);assert.equal(data.tactics[1].metricIds.length,0);
@@ -104,7 +104,7 @@ test('KPI authorizations are explicit in workplan editing and readonly for ordin
  for(const canAssignOwners of [true,false]){
  const tactic={...tactics[0],id:'authorization',metricIds:['cash'],kpis:[],canAssignOwners,authorizableMetricIds:['cash'],kpiOwners:[],ownerIds:['staff']},calls=[];
  const h=await mount('Workplans',{workplans:async()=>({tactics:[tactic],people:[{id:'staff',name:'Named Staff'}]}),scorecards:async()=>({metrics:[{id:'cash',name:'Cash',ownerDepartments:[tactic.department]}]}),saveWorkplan:async p=>calls.push(p)});
- try{await until(()=>h.d.querySelector('[data-tactic]'));click(h.w,button(h.d,'Edit workplan'));assert.match(h.d.querySelector('[role="dialog"]').textContent,/KPI update authorizations/);
+ try{await until(()=>h.d.querySelector('[data-tactic]'));click(h.w,h.d.querySelector('summary button[title="Edit workplan"]'));assert.match(h.d.querySelector('[role="dialog"]').textContent,/KPI update authorizations/);
  const grant=h.d.querySelector('[name="kpiAuthorization"]');assert.equal(!!grant,canAssignOwners);if(grant)click(h.w,grant);
  submit(h.w,h.d.querySelector('[role="dialog"] form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
  if(canAssignOwners)assert.deepEqual(JSON.parse(JSON.stringify(calls[0].kpiOwners)),[{metricId:'cash',userId:'staff'}]);else assert.equal('kpiOwners' in calls[0],false);
@@ -151,9 +151,20 @@ test('SharePoint shortcut saves only on the chosen priority and preserves its ca
  let saved;
  const h=await mount('Workplans',{workplans:async()=>({tactics:structuredClone(plans)}),scorecards:async()=>({metrics:[],observations:[]}),saveWorkplan:async payload=>{saved=payload;target.projectLinks=payload.projectLinks;}});
  try{
-  await until(()=>h.d.querySelector('.plan-shortcuts button'));
-  assert.equal(h.d.querySelectorAll('.plan-shortcuts button').length,1);
-  click(h.w,h.d.querySelector('.plan-shortcuts button'));
+  await until(()=>h.d.querySelector('.plan-shortcuts button[title="Link SharePoint project plan"]'));
+  assert.equal(h.d.querySelectorAll('.plan-shortcuts button[title="Link SharePoint project plan"]').length,1);
+  const edit=h.d.querySelectorAll('summary button[title="Edit workplan"]');
+  assert.equal(edit.length,1);
+  assert.equal(edit[0].parentElement.firstElementChild,edit[0]);
+  assert.equal(edit[0].closest('details').open,false);
+  assert.equal(button(h.d,'Link project plan'),undefined);
+  assert.equal(button(h.d,'Edit workplan'),undefined);
+  click(h.w,edit[0]);
+  await until(()=>h.d.querySelector('#workplan-progress-title'));
+  assert.equal(edit[0].closest('details').open,false);
+  click(h.w,button(h.d.querySelector('[role="dialog"]'),'Cancel'));
+  await until(()=>!h.d.querySelector('[role="dialog"]'));
+  click(h.w,h.d.querySelector('.plan-shortcuts button[title="Link SharePoint project plan"]'));
   await until(()=>field(h.d,'SharePoint link'));
   const url='https://hdc.sharepoint.com/:w:/s/CR/Revenue?e=abc&x=1';
   change(h.w,field(h.d,'SharePoint link'),url);
