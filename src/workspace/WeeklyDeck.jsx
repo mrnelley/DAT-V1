@@ -3,9 +3,13 @@ import ChevronLeft from '@mui/icons-material/esm/ChevronLeft.js';
 import ChevronRight from '@mui/icons-material/esm/ChevronRight.js';
 import {WorkspaceContext,useWorkspace} from './hooks.js';
 
-const titles=['Everyone’s priorities','Meeting agenda'];
+
 const swipeExclusions='input,textarea,select,button,a,[contenteditable="true"],[role="dialog"],[role="slider"],.weekly-priority-list,.agenda-table-wrap,.review-table,.must-get-dones table';
 export default function WeeklyDeck({priorities,agenda}) {
+ return <DashboardDeck label="Weekly" titles={['Everyone’s priorities','Meeting agenda']} captions={['Plan the week','Run the meeting']} backLabel="Priorities" first={priorities} second={agenda}/>;
+}
+
+export function DashboardDeck({label,titles,captions=titles,backLabel=titles[0],first,second}) {
  const [active,setActive]=useState(0),[visited,setVisited]=useState(false),[message,setMessage]=useState('');
  const root=useRef(null),controls=useRef(null),guards=useRef(new Map()),touch=useRef(null),scroll=useRef([null,null]),pending=useRef(false);
  const move=next=>{
@@ -37,24 +41,24 @@ export default function WeeklyDeck({priorities,agenda}) {
   const point=event.changedTouches[0],dx=point.clientX-start.x,dy=point.clientY-start.y;
   if(Date.now()-start.at<900 && Math.abs(dx)>=80 && Math.abs(dx)>Math.abs(dy)*1.6 && Math.abs(dy)<60)move(active+(dx<0?1:-1));
  };
- return <section className="weekly-deck" ref={root} aria-label="Weekly dashboard" aria-roledescription="carousel" data-active-panel={active} data-visited={visited}>
+ return <section className="weekly-deck" ref={root} aria-label={label+' dashboard'} aria-roledescription="carousel" data-active-panel={active} data-visited={visited}>
   <header className="weekly-deck-header">
-   <div className="weekly-deck-title"><span className="weekly-deck-eyebrow">Weekly dashboard</span><span>{active===0?'Plan the week':'Run the meeting'}</span></div>
-   <div className="weekly-deck-controls" ref={controls} role="group" tabIndex={-1} aria-label="Weekly panels. Use the left and right arrow keys." onKeyDown={event=>{if(event.altKey || event.ctrlKey || event.metaKey)return;if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();move(active+(event.key==='ArrowRight'?1:-1));}}}>
-    <button type="button" className="weekly-deck-arrow" data-deck-previous disabled={active===0} aria-label="Previous panel: Everyone’s priorities" onClick={()=>move(0)}><ChevronLeft aria-hidden="true"/>{active===1 && <span>Priorities</span>}</button>
+   <div className="weekly-deck-title"><span className="weekly-deck-eyebrow">{label} dashboard</span><span>{captions[active]}</span></div>
+   <div className="weekly-deck-controls" ref={controls} role="group" tabIndex={-1} aria-label={label+' panels. Use the left and right arrow keys.'} onKeyDown={event=>{if(event.altKey || event.ctrlKey || event.metaKey)return;if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();move(active+(event.key==='ArrowRight'?1:-1));}}}>
+    <button type="button" className="weekly-deck-arrow" data-deck-previous disabled={active===0} aria-label={'Previous panel: '+titles[0]} onClick={()=>move(0)}><ChevronLeft aria-hidden="true"/>{active===1 && <span>{backLabel}</span>}</button>
     <div className="weekly-deck-position" aria-hidden="true"><span className="weekly-deck-count">0{active+1}<span> / 02</span></span><span className="weekly-deck-marks"><i className={active===0?'is-current':''}/><i className={active===1?'is-current':''}/></span></div>
-    <button type="button" className="weekly-deck-arrow" data-deck-next disabled={active===1} aria-label="Next panel: Meeting agenda" onClick={()=>move(1)}>{active===0 && <span>Meeting agenda</span>}<ChevronRight aria-hidden="true"/></button>
+    <button type="button" className="weekly-deck-arrow" data-deck-next disabled={active===1} aria-label={'Next panel: '+titles[1]} onClick={()=>move(1)}>{active===0 && <span>{titles[1]}</span>}<ChevronRight aria-hidden="true"/></button>
    </div>
   </header>
   <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{message || titles[active]+', panel '+(active+1)+' of 2'}</p>
   {message && <p className="weekly-deck-message">{message}</p>}
   <div className="weekly-deck-viewport" onTouchStart={startSwipe} onTouchEnd={endSwipe} onTouchCancel={()=>{touch.current=null;}}>
-   <WeeklyPanel index={0} active={active===0} guards={guards}>{priorities}</WeeklyPanel>
-   {visited && <WeeklyPanel index={1} active={active===1} guards={guards}>{agenda}</WeeklyPanel>}
+   <DashboardPanel titles={titles} index={0} active={active===0} guards={guards}>{first}</DashboardPanel>
+   {visited && <DashboardPanel titles={titles} index={1} active={active===1} guards={guards}>{second}</DashboardPanel>}
   </div>
  </section>;
 }
-function WeeklyPanel({index,active,guards,children}) {
+function DashboardPanel({titles,index,active,guards,children}) {
  const workspace=useWorkspace(),local=useRef(new Set());
  const registerGuard=useCallback((guard,readState)=>{
   local.current.add(guard);guards.current.set(guard,readState);

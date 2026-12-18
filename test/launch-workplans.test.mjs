@@ -130,3 +130,39 @@ test('quarter and year selection keeps themes, commitments and KPI readings in t
  change(h.w,field(h.d,'Year'),2026);change(h.w,field(h.d,'Quarter'),4);await until(()=>boards.at(-1)==='2026-10-01' && h.d.body.textContent.includes('Bringing it Home in Q4'));
  }finally{h.close();}
 });
+
+test('Workplans opens on the selected year and remembers filters across My Workspaces',async()=>{
+ let loads=0;
+ const h=await mount('Workplans',{workplans:async()=>({tactics:structuredClone(tactics)}),scorecards:async()=>({metrics:[],observations:[]}),oltWorkspace:async()=>{loads++;return {canEdit:true,workspaces:[]};}}, {},'#workplans?year=2027');
+ try{
+  await until(()=>h.d.querySelector('.workplan-filters'));
+  assert.equal(loads,0);assert.match(h.d.body.textContent,/2027 Workplans/);
+  change(h.w,h.d.querySelector('.workplan-filters input'),'Cornerstone');
+  click(h.w,h.d.querySelector('[data-deck-next]'));
+  await until(()=>h.d.querySelector('.is-active [aria-label="Create workspace"]'));
+  assert.ok(h.d.querySelector('[data-deck-panel="0"]').hasAttribute('inert'));
+  click(h.w,h.d.querySelector('[data-deck-previous]'));
+  assert.equal(h.d.querySelector('.is-active .workplan-filters input').value,'Cornerstone');
+ }finally{h.close();}
+});
+test('SharePoint shortcut saves only on the chosen priority and preserves its caption and other links',async()=>{
+ const plans=structuredClone(tactics.slice(0,2));plans[0].canEdit=false;
+ const target=plans[1];target.content.navigationCaption='Revenue strategy';target.projectLinks=[{title:'Other',url:'https://example.org/doc'}];target.status='On track';
+ let saved;
+ const h=await mount('Workplans',{workplans:async()=>({tactics:structuredClone(plans)}),scorecards:async()=>({metrics:[],observations:[]}),saveWorkplan:async payload=>{saved=payload;target.projectLinks=payload.projectLinks;}});
+ try{
+  await until(()=>h.d.querySelector('.plan-shortcuts button'));
+  assert.equal(h.d.querySelectorAll('.plan-shortcuts button').length,1);
+  click(h.w,h.d.querySelector('.plan-shortcuts button'));
+  await until(()=>field(h.d,'SharePoint link'));
+  const url='https://hdc.sharepoint.com/:w:/s/CR/Revenue?e=abc&x=1';
+  change(h.w,field(h.d,'SharePoint link'),url);
+  submit(h.w,h.d.querySelector('[role="dialog"] form'));
+  await until(()=>h.d.querySelector('summary .plan-sharepoint'));
+  const shortcut=h.d.querySelector('summary .plan-sharepoint');
+  assert.equal(shortcut.closest('details').dataset.tactic,target.id);
+  assert.equal(shortcut.href,url);assert.equal(shortcut.target,'_blank');
+  assert.equal(saved.projectLinks.length,2);assert.equal(saved.projectLinks[1].title,'Revenue strategy');
+  assert.equal('title' in saved,false);assert.equal('ownerIds' in saved,false);
+ }finally{h.close();}
+});

@@ -10,7 +10,7 @@ import KpiPicker from './KpiPicker.jsx';
 import { metricReading, scorecardMetrics } from '../features/scorecards/scorecardGroups.js';
 import { groupStatus } from '../features/scorecards/rollups.js';
 
-export default function EltWorkspace({kind='leadership',embedded=false,reportMonth}) {
+export default function EltWorkspace({kind='leadership',embedded=false,reportMonth,onWorkspaceSaved}) {
   const personal=kind==='olt', label=personal?'OLT':'ELT';
   const { store, canNavigate = () => true } = useWorkspace();
   const [month, setMonth] = useState(reportMonth || monthNow), [dialog, setDialog] = useState(null), [selected, setSelected] = useState('');
@@ -23,6 +23,7 @@ export default function EltWorkspace({kind='leadership',embedded=false,reportMon
   const edit = resource.data?.canEdit && store.workspaceSession?.()?.allowWrites !== false;
   const save = async payload => {
     await (personal ? store.saveOltWorkspace(payload) : store.saveEltWorkspace(payload));
+    onWorkspaceSaved?.();
     if (!await resource.reload()) throw new Error('Saved, but the workspace could not reload. Please try again.');
   };
   const addMetric = (workspaceId, metricId) => {if(resource.data?.workspaces.find(w=>w.id===workspaceId)?.metricIds.includes(metricId)){op.setMessage('This KPI is already in that workspace.');return;}return op.run(() => save({action:'addMetric',workspaceId,metricId}), 'KPI added.', {focus:false});};

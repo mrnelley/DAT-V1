@@ -318,3 +318,13 @@
 
 .agenda-section-heading:has(.agenda-action-tools),.agenda-action-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .agenda-action-tools [role=status]{font-size:.85rem;color:var(--hdc-grass)}
+
+.react-workspace .workplan-tactic>summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.workplan-tactic>summary::before{content:'›';color:var(--hdc-grass);font-size:1.35rem;line-height:1}
+.workplan-tactic[open]>summary::before{transform:rotate(90deg)}
+.workplan-tactic .workplan-caption{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+.workplan-tactic>summary .plan-shortcuts,.workplan-tactic>summary .workplan-state{float:none;margin:0}
+.workplan-tactic .plan-shortcuts{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
+.plan-shortcuts .plan-sharepoint,.plan-shortcuts .MuiIconButton-root{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border-radius:10px;color:var(--hdc-indigo)}
+.plan-shortcuts .plan-sharepoint:is(:hover,:focus-visible),.plan-shortcuts .MuiIconButton-root:is(:hover,:focus-visible){background:var(--hdc-sky-tint);outline:2px solid var(--hdc-grass);outline-offset:1px}
+.workplan-tactic .workplan-state{font-size:.85rem;color:var(--hdc-muted)}
