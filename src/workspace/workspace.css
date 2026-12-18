@@ -328,3 +328,10 @@
 .plan-shortcuts .plan-sharepoint,.plan-shortcuts .MuiIconButton-root{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border-radius:10px;color:var(--hdc-indigo)}
 .plan-shortcuts .plan-sharepoint:is(:hover,:focus-visible),.plan-shortcuts .MuiIconButton-root:is(:hover,:focus-visible){background:var(--hdc-sky-tint);outline:2px solid var(--hdc-grass);outline-offset:1px}
 .workplan-tactic .workplan-state{font-size:.85rem;color:var(--hdc-muted)}
+
+.react-workspace .hero:has(.workplan-year){display:flex;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:6px 16px}
+.react-workspace .hero .workplan-year{display:inline-flex;align-items:center;flex:none;width:auto;gap:4px;color:var(--hdc-white);font:700 1.5rem/1.2 var(--hdc-heading-font);font-variant-numeric:tabular-nums}
+.react-workspace .workplan-year .MuiIconButton-root{width:44px;height:44px;color:inherit}
+.react-workspace .workplan-year .MuiIconButton-root.Mui-disabled{opacity:.35}
+.react-workspace .workplan-year .MuiIconButton-root:hover{background:rgba(255,255,255,.14)}
+.react-workspace .workplan-year .MuiIconButton-root:focus-visible{outline:2px solid var(--hdc-sunshine);outline-offset:1px}

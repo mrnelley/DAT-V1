@@ -1,3 +1,5 @@
+import ChevronLeft from '@mui/icons-material/esm/ChevronLeft.js';
+import ChevronRight from '@mui/icons-material/esm/ChevronRight.js';
 import AdminEditor, { CreateButton } from './AdminEditor.jsx';
 import {revealEvidence} from './KpiOwnership.jsx';
 import { useEffect, useState } from 'react';
@@ -47,7 +49,23 @@ export default function Workplans() {
  useEffect(()=>{const target=new URLSearchParams(window.location.hash.split('?')[1]).get('workplan');if(!target || !resource.data)return;const row=[...document.querySelectorAll('[data-tactic]')].find(el=>el.dataset.tactic===target);if(row){row.open=true;revealEvidence(row);}},[resource.data,routeRevision]);
  const save=async payload=>{await store.saveWorkplan(payload);if(!await resource.reload())throw new Error('Saved, but the workplan could not reload. Refresh before editing again.');};
  const add=(workspaceId,metricId)=>op.run(async()=>{await store.saveOltWorkspace({action:'addMetric',workspaceId,metricId});setAdding('');setWorkspaceRevision(v=>v+1);window.dispatchEvent(new Event('compass-action-updated'));if(!await resource.reload())throw Error('KPI added. Refresh to see your workspace.');},'KPI added to your workspace.',{focus:false});
- const plans=<><Hero title={year+' Workplans'} aside={<Field label="Plan year" type="number" value={year} inputProps={{min:2026,max:2100}} onChange={e=>{const n=Number(e.target.value);if(n>=2026 && n<=2100 && canNavigate()){setYear(n);setSelected('');}}}/>}/>
+ const changeYear=step=>{
+  const next=year+step;
+  if(next<2026 || next>2100 || !canNavigate())return;
+  setYear(next);
+  setSelected('');
+ };
+ const plans=<><Hero title="Workplans" aside={
+  <div className="workplan-year" role="group" aria-label="Plan year" onKeyDown={event=>{
+   if(event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key))return;
+   event.preventDefault();
+   changeYear(event.key==='ArrowLeft'?-1:1);
+  }}>
+   <IconButton aria-label="Previous plan year" disabled={year<=2026} onClick={()=>changeYear(-1)}><ChevronLeft/></IconButton>
+   <strong aria-live="polite" aria-atomic="true">{year}</strong>
+   <IconButton aria-label="Next plan year" disabled={year>=2100} onClick={()=>changeYear(1)}><ChevronRight/></IconButton>
+  </div>
+ }/>
 
   <ResourceState resource={resource}>{data=>{
   const metrics=scorecardMetrics(data,month),metric=metrics.find(m=>m.id===selected),readOnly=store.workspaceSession?.()?.allowWrites===false;

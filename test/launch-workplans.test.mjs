@@ -92,9 +92,9 @@ test('an empty Q1 supports new commitments without changing the preserved Q4 pan
 
 test('workplan creation is exposed by leadership capability, uses the chosen year and closes after saving',async()=>{
  for(const [canCreate,allowWrites,visible] of [[true,true,true],[false,true,false],[true,false,false]]){
- const calls=[],h=await mount('Workplans',{workplans:async()=>({tactics:[],departments:['Finance'],canCreate}),scorecards:async()=>({metrics:[]}),workspaceSession:()=>({allowWrites}),createWorkplan:async p=>calls.push(p)});
+ const calls=[],h=await mount('Workplans',{workplans:async()=>({tactics:[],departments:['Finance'],canCreate}),scorecards:async()=>({metrics:[]}),workspaceSession:()=>({allowWrites}),createWorkplan:async p=>calls.push(p)}, {},'#workplans?year=2026');
  try{await until(()=>h.d.querySelector('.workplan-filters'));const plus=h.d.querySelector('[aria-label="Create workplan"]');assert.equal(!!plus,visible);if(!visible)continue;
- change(h.w,field(h.d,'Plan year'),'2027');await until(()=>h.d.querySelector('[aria-label="Create workplan"]'));click(h.w,h.d.querySelector('[aria-label="Create workplan"]'));
+ assert.ok(h.d.querySelector('[aria-label="Previous plan year"]').disabled);click(h.w,h.d.querySelector('[aria-label="Next plan year"]'));await until(()=>h.d.querySelector('[aria-label="Create workplan"]'));click(h.w,h.d.querySelector('[aria-label="Create workplan"]'));
  const modal=h.d.querySelector('[role="dialog"]');change(h.w,modal.querySelector('select'),'Finance');change(h.w,modal.querySelector('textarea'),'Improve forecasting');submit(h.w,modal.querySelector('form'));await until(()=>!h.d.querySelector('[role="dialog"]'));
  assert.equal(calls[0].year,2027);assert.equal(calls[0].department,'Finance');assert.equal(calls[0].title,'Improve forecasting');assert.equal('kpiOwners' in calls[0],false);
  }finally{h.close();}
@@ -137,6 +137,11 @@ test('Workplans opens on the selected year and remembers filters across My Works
  try{
   await until(()=>h.d.querySelector('.workplan-filters'));
   assert.equal(loads,0);assert.match(h.d.body.textContent,/2027 Workplans/);
+  const year=h.d.querySelector('.workplan-year');
+  click(h.w,year.querySelector('[aria-label="Previous plan year"]'));
+  await until(()=>year.textContent==='2026' && h.d.querySelector('.workplan-filters'));
+  h.w.flushTest(()=>year.querySelector('[aria-label="Next plan year"]').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})));
+  await until(()=>year.textContent==='2027' && h.d.querySelector('.workplan-filters'));
   change(h.w,h.d.querySelector('.workplan-filters input'),'Cornerstone');
   click(h.w,h.d.querySelector('[data-deck-next]'));
   await until(()=>h.d.querySelector('.is-active [aria-label="Create workspace"]'));
