@@ -204,15 +204,28 @@ test('shared workspaces follow personal cards on panel two and open KPI details 
  }finally{h.close();}
 });
 
-test('owned and co-owned cards lead across objectives without promoting every editable tactic',async()=>{
- const rows=structuredClone(tactics.slice(0,4));
- rows.forEach((t,i)=>{t.objectiveId=i<2?'first':'second';t.ownerIds=[[],['other','me'],['other'],['me']][i];t.canEdit=true;});
- const h=await mount('Workplans',{workplans:async()=>({tactics:rows}),scorecards:async()=>({metrics:[]})},{access:{userId:'me'}});
- try{
+test('department work stays together before assignments, linked KPIs and other work', async () => {
+ const rows = structuredClone(tactics.slice(0, 8));
+ const departments = ['Community Relations','Finance','Finance','Operations','Human Resources','Resident Services','Development','Finance'];
+ rows.forEach((row, index) => {
+  row.department = departments[index];
+  row.objectiveId = index === 7 ? '1' : String(index);
+  row.ownerIds = [3, 7].includes(index) ? ['other','me'] : [];
+  row.metricIds = index === 4 ? ['managed'] : index === 5 ? ['reported'] : [];
+  row.kpiOwners = index === 2 ? [{userId:'me',metricId:'reported'}] : [];
+  row.canEdit = true;
+ });
+ const store = {
+  workplans: async () => ({tactics:rows,headDepartments:['Development']}),
+  scorecards: async () => ({metrics:[]}),
+ };
+ const access = {userId:'me',department:'Finance',departments:['Finance','Community Relations'],managedMetricIds:['managed']};
+ const h = await mount('Workplans',store,{access});
+ try {
   await until(()=>h.d.querySelector('[data-tactic]'));
-  const cards=[...h.d.querySelectorAll('[data-tactic]')];
-  assert.deepEqual(cards.map(c=>c.dataset.tactic),[1,3,0,2].map(i=>rows[i].id));
-  assert.match(cards[0].closest('section').querySelector('.eyebrow').textContent,/Assigned to me/);
-  assert.doesNotMatch(cards[2].closest('section').querySelector('.eyebrow').textContent,/Assigned to me/);
- }finally{h.close();}
+  const cards = [...h.d.querySelectorAll('[data-tactic]')];
+  assert.deepEqual(cards.map(c=>c.dataset.tactic),[7,1,2,6,3,4,5,0].map(i=>rows[i].id));
+  assert.equal(cards[0].closest('section'),cards[1].closest('section'));
+  assert.doesNotMatch(h.d.body.textContent,/Assigned to me|My department|Connected to my work|Other departments/i);
+ } finally {h.close();}
 });

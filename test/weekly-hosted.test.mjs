@@ -22,7 +22,7 @@ test('failed refresh retains the board and older week requests cannot replace ne
  const data=weeklyFixture();let fail=false,pending=[];const h=await setup({weekly:async week=>{if(fail)throw new Error('Connection interrupted');if(week&&week!==data.week)return new Promise(resolve=>pending.push({week,resolve}));return structuredClone(data);}},data);try{fail=true;click(h.w,h.d.querySelector('[data-refresh]'));await until(()=>h.d.body.textContent.includes('Refresh failed'));assert.equal(h.d.querySelector('[data-refresh]').disabled,false);fail=false;change(h.w,h.d.querySelector('#weekly-week'),'2026-09-21');change(h.w,h.d.querySelector('#weekly-week'),'2026-09-28');await until(()=>pending.length===2);pending[1].resolve({...structuredClone(data),week:pending[1].week});await until(()=>h.d.querySelector('#weekly-week').value==='2026-09-28');pending[0].resolve({...structuredClone(data),week:pending[0].week});await tick();assert.equal(h.d.querySelector('#weekly-week').value,'2026-09-28');}finally{h.close();}
 });
 test('department choices put own department first and persist cross-department commitments',async()=>{
- const data=weeklyFixture();let saved;const h=await setup({saveWeekly:async p=>{saved=p;data.records=[{positionId:'finance',revision:1,submittedRevision:1,draft:p.draft,submitted:p.draft}];}},data);try{await mine(h);click(h.w,h.d.querySelector('[name="capacity"][value="capacity"]'));click(h.w,h.d.querySelector('[data-add]'));const menu=openDepartmentMenu(h);assert.deepEqual([...menu.querySelectorAll('.MuiListSubheader-root')].map(g=>g.textContent),['Finance · Your department','Community Relations']);click(h.w,menu.querySelector('[data-value="cr"]'));change(h.w,h.d.querySelector('[data-field="title"]'),'Follow up sponsorships');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'Renewals confirmed');submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>h.d.body.textContent.includes('Submitted to Compass.'));assert.equal(saved.draft.entries[0].departmentPriorityId,'cr');assert.equal(saved.draft.entries[0].objectiveId,'');assert.equal(saved.draft.entries[0].commitmentType,'department');click(h.w,h.d.querySelector('[data-view="rollup"]'));await tick();assert.match(h.d.body.textContent,/Community Relations · Retain corporate sponsors/);}finally{h.close();}
+ const data=weeklyFixture();let saved;const h=await setup({saveWeekly:async p=>{saved=p;data.records=[{positionId:'finance',revision:1,submittedRevision:1,draft:p.draft,submitted:p.draft}];}},data);try{await mine(h);click(h.w,h.d.querySelector('[name="capacity"][value="capacity"]'));click(h.w,h.d.querySelector('[data-add]'));const menu=openDepartmentMenu(h);assert.deepEqual([...menu.querySelectorAll('.MuiListSubheader-root')].map(g=>g.textContent),['Finance','Community Relations']);click(h.w,menu.querySelector('[data-value="cr"]'));change(h.w,h.d.querySelector('[data-field="title"]'),'Follow up sponsorships');change(h.w,h.d.querySelector('[data-field="desiredResult"]'),'Renewals confirmed');submit(h.w,h.d.querySelector('#weekly-form'));await until(()=>h.d.body.textContent.includes('Submitted to Compass.'));assert.equal(saved.draft.entries[0].departmentPriorityId,'cr');assert.equal(saved.draft.entries[0].objectiveId,'');assert.equal(saved.draft.entries[0].commitmentType,'department');click(h.w,h.d.querySelector('[data-view="rollup"]'));await tick();assert.match(h.d.body.textContent,/Community Relations · Retain corporate sponsors/);}finally{h.close();}
 });
 test('one weekly priority saves both alignments and displays both after refresh',async()=>{
  const data=weeklyFixture();let saved;
@@ -60,12 +60,12 @@ test('successful save followed by failed reload blocks editing until a fresh rev
 });
 
 for (const [label, person, expected] of [
- ['direct assignment without a position', {department:null,departments:['Finance']}, ['Finance · Your department','Community Relations']],
- ['assignment overrides a different position department', {department:'Community Relations',departments:[' finance ']}, ['Finance · Your department','Community Relations']],
+ ['department head without a primary position', {department:null,headDepartments:['Finance']}, ['Finance','Community Relations']],
+ ['secondary affiliation cannot displace primary department', {department:'Community Relations',departments:[' finance ']}, ['Community Relations','Finance']],
  ['no assignment', {department:null,departments:[]}, ['Community Relations','Finance']],
- ['multiple assigned departments', {department:null,departments:['Finance','Community Relations']}, ['Community Relations · Your department','Finance · Your department']],
+ ['multiple assigned departments', {department:null,departments:['Finance','Community Relations']}, ['Community Relations','Finance']],
 ]) test('weekly priority order: '+label,async()=>{
- const data=weeklyFixture();Object.assign(data.positions[0],person);
+ const data=weeklyFixture();Object.assign(data.positions[0],person);data.workplanContext={headDepartments:person.headDepartments};
  data.departmentalObjectives.push({id:'old',title:'Previous year',department:'Finance',year:2025,active:true});
  const h=await setup({},data);
  try{await mine(h);click(h.w,h.d.querySelector('[name="capacity"][value="capacity"]'));click(h.w,h.d.querySelector('[data-add]'));
@@ -73,12 +73,12 @@ for (const [label, person, expected] of [
  assert.equal(menu.querySelectorAll('[role="option"][data-value]').length,3);
  }finally{h.close();}
 });
-test('initiative choices put assigned departments first and retain other departments',async()=>{
+test('initiative choices without a primary department ignore secondary affiliations and still filter',async()=>{
  const data=weeklyFixture();data.positions[0].department=null;data.positions[0].departments=['Finance'];
  data.workplanContext={tactics:[{id:'cr',objectiveId:'a',objectiveTitle:'Community initiative',department:'Community Relations'},{id:'fin',objectiveId:'b',objectiveTitle:'Finance initiative',department:'Finance'}]};
  const h=await setup({},data);try{await mine(h);click(h.w,h.d.querySelector('[name="capacity"][value="capacity"]'));click(h.w,h.d.querySelector('[data-add]'));
  const select=[...h.d.querySelectorAll('select')].find(s=>s.textContent.includes('All initiatives'));
- assert.deepEqual([...select.options].map(o=>o.value),['','b','a']);change(h.w,select,'b');const menu=openDepartmentMenu(h);assert.ok(menu.querySelector('[data-value="fin"]'));assert.equal(menu.querySelector('[data-value="cr"]'),null);
+ assert.deepEqual([...select.options].map(o=>o.value),['','a','b']);change(h.w,select,'b');const menu=openDepartmentMenu(h);assert.ok(menu.querySelector('[data-value="fin"]'));assert.equal(menu.querySelector('[data-value="cr"]'),null);
  }finally{h.close();}
 });
 
@@ -190,7 +190,7 @@ test('submitted card opens the matching draft by ID while action details remain 
  }finally{h.close();}
 });
 
-test('weekly selectors prioritize co-owned work across departments without duplicating choices',async()=>{
+test('weekly selectors put primary department before co-owned work without ranking labels',async()=>{
  const data=weeklyFixture();
  data.userId='finance';
  data.workplanContext={tactics:[{id:'fin',department:'Finance',objectiveId:'b',objectiveTitle:'Finance initiative',ownerIds:[]},{id:'cr',department:'Community Relations',objectiveId:'a',objectiveTitle:'Community initiative',ownerIds:['other','finance']}]};
@@ -198,9 +198,9 @@ test('weekly selectors prioritize co-owned work across departments without dupli
  try{
   await mine(h);click(h.w,h.d.querySelector('[name="capacity"][value="capacity"]'));click(h.w,h.d.querySelector('[data-add]'));
   const select=[...h.d.querySelectorAll('select')].find(s=>s.textContent.includes('All initiatives'));
-  assert.deepEqual([...select.options].map(o=>o.value),['','a','b']);
+  assert.deepEqual([...select.options].map(o=>o.value),['','b','a']);
   const menu=openDepartmentMenu(h);
-  assert.equal(menu.querySelector('.MuiListSubheader-root').textContent,'Assigned to me');
-  assert.deepEqual([...menu.querySelectorAll('[role="option"][data-value]')].map(o=>o.dataset.value),['','cr','fin']);
+  assert.deepEqual([...menu.querySelectorAll('.MuiListSubheader-root')].map(n=>n.textContent),['Finance','Community Relations']);
+  assert.deepEqual([...menu.querySelectorAll('[role="option"][data-value]')].map(o=>o.dataset.value),['','fin','cr']);
  }finally{h.close();}
 });

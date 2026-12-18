@@ -1,7 +1,19 @@
-const normalize = value => (value || '').trim().toLocaleLowerCase();
-export function departmentOrder(person) {
-  const assigned = (person?.departments || []).filter(d => normalize(d));
-  const preferred = new Set((assigned.length ? assigned : [person?.department]).map(normalize).filter(Boolean));
-  const isPreferred = department => preferred.has(normalize(department));
-  return { isPreferred, compare: (a, b) => Number(isPreferred(b)) - Number(isPreferred(a)) || (a || '').localeCompare(b || '') };
+const normalize = (name) => (name || '').trim().toLowerCase();
+
+// Secondary KPI affiliations are not a user's home department.
+export function departmentOrder(person = {}) {
+  const primary = normalize(person.primaryDepartment || person.department);
+  const headed = new Set((person.headDepartments || []).map(normalize).filter(Boolean));
+
+  function rank(department) {
+    const name = normalize(department);
+    if (primary && name === primary) return 0;
+    if (headed.has(name)) return 1;
+    return 2;
+  }
+
+  return {
+    isPreferred: (department) => rank(department) < 2,
+    compare: (a, b) => rank(a) - rank(b) || (a || '').localeCompare(b || ''),
+  };
 }
